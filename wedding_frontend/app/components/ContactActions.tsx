@@ -1,0 +1,143 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { MessageCircle, Phone } from 'lucide-react';
+import LeadCaptureModal from './LeadCaptureModal';
+
+interface ContactActionsProps {
+         vendorId: string;
+         vendorName: string;
+         vendorPhone: string;
+         vendorOwner: string;
+}
+
+export default function ContactActions({ vendorId, vendorName, vendorPhone, vendorOwner }: ContactActionsProps) {
+         const [isModalOpen, setIsModalOpen] = useState(false);
+         const [pendingAction, setPendingAction] = useState<'whatsapp' | 'call' | null>(null);
+         const [hasLeadCaptured, setHasLeadCaptured] = useState(false);
+
+         const [isPhoneRevealed, setIsPhoneRevealed] = useState(false);
+
+         // Check localStorage on mount
+         useEffect(() => {
+                  const captured = localStorage.getItem('functionwale_lead_captured');
+                  if (captured === 'true') {
+                           setHasLeadCaptured(true);
+                  }
+
+                  // If someone came back explicitly having revealed it
+                  const revealed = sessionStorage.getItem(`phone_revealed_${vendorId}`);
+                  if (revealed === 'true') {
+                           setIsPhoneRevealed(true);
+                  }
+         }, [vendorId]);
+
+         const handleWhatsApp = () => {
+                  setIsPhoneRevealed(true);
+                  sessionStorage.setItem(`phone_revealed_${vendorId}`, 'true');
+                  const waUrl = `https://wa.me/91${vendorPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${vendorName}, I saw your profile on Functionwale. What are your charges for a wedding on [Date]?`)}`;
+                  window.open(waUrl, '_blank', 'noopener,noreferrer');
+         };
+
+         const handleCall = () => {
+                  setIsPhoneRevealed(true);
+                  sessionStorage.setItem(`phone_revealed_${vendorId}`, 'true');
+                  window.location.href = `tel:${vendorPhone}`;
+         };
+
+         const executeAction = (action: 'whatsapp' | 'call') => {
+                  if (action === 'whatsapp') {
+                           handleWhatsApp();
+                  } else {
+                           handleCall();
+                  }
+         };
+
+         const handleActionClick = (action: 'whatsapp' | 'call', e: React.MouseEvent) => {
+                  e.preventDefault();
+
+                  if (hasLeadCaptured) {
+                           // If already captured previously, just execute
+                           executeAction(action);
+                  } else {
+                           // Show modal
+                           setPendingAction(action);
+                           setIsModalOpen(true);
+                  }
+         };
+
+         const handleModalSuccess = () => {
+                  // Save flag in local storage
+                  localStorage.setItem('functionwale_lead_captured', 'true');
+                  setHasLeadCaptured(true);
+                  setIsModalOpen(false);
+
+                  // Execute the pending action
+                  if (pendingAction) {
+                           executeAction(pendingAction);
+                  }
+                  setPendingAction(null);
+         };
+
+         const maskedPhone = vendorPhone && vendorPhone.length >= 10
+                  ? `${vendorPhone.substring(0, 5)}*****`
+                  : 'Number Hidden';
+
+         return (
+                  <>
+                           {/* Contact Details */}
+                           <div className="space-y-4 mb-4">
+                                    <h3 className="font-bold text-slate-800 mb-2">Contact Information</h3>
+                                    <div className="flex items-center text-slate-700">
+                                             <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mr-3 shrink-0">
+                                                      <Phone size={18} />
+                                             </div>
+                                             <div>
+                                                      <p className="text-xs text-slate-500 hover:text-amber-500 cursor-pointer transition-colors" onClick={() => setIsPhoneRevealed(true)}>Phone Number</p>
+                                                      <p className="font-bold tracking-wide text-lg text-slate-800">
+                                                               {isPhoneRevealed ? vendorPhone : maskedPhone}
+                                                      </p>
+                                             </div>
+                                    </div>
+
+                                    {vendorOwner && (
+                                             <div className="flex items-center text-slate-700 mt-4">
+                                                      <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center mr-3 shrink-0 uppercase">
+                                                               <span className="font-bold">{vendorOwner.charAt(0)}</span>
+                                                      </div>
+                                                      <div>
+                                                               <p className="text-xs text-slate-500">Owner / Contact</p>
+                                                               <p className="font-medium">{vendorOwner}</p>
+                                                      </div>
+                                             </div>
+                                    )}
+                           </div>
+
+                           <div className="flex flex-col gap-3 mt-4">
+                                    <button
+                                             onClick={(e) => handleActionClick('whatsapp', e)}
+                                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-lg text-white bg-green-500 hover:bg-green-600 shadow-green-500/30 shadow-lg hover:shadow-green-500/50 transition-all duration-300"
+                                    >
+                                             <MessageCircle size={20} />
+                                             WhatsApp Us
+                                    </button>
+                                    <button
+                                             onClick={(e) => handleActionClick('call', e)}
+                                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-lg text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-300"
+                                    >
+                                             <Phone size={18} />
+                                             Call Vendor
+                                    </button>
+                           </div>
+
+                           <LeadCaptureModal
+                                    isOpen={isModalOpen}
+                                    onClose={() => { setIsModalOpen(false); setPendingAction(null); }}
+                                    onSuccess={handleModalSuccess}
+                                    vendorId={vendorId}
+                                    vendorName={vendorName}
+                                    actionType={pendingAction || 'whatsapp'}
+                           />
+                  </>
+         );
+}

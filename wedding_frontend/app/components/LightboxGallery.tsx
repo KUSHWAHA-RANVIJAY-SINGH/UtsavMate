@@ -1,0 +1,103 @@
+"use client";
+
+import React, { useState } from 'react';
+import { X, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
+
+interface LightboxGalleryProps {
+         images: string[];
+}
+
+export default function LightboxGallery({ images }: LightboxGalleryProps) {
+         const [isOpen, setIsOpen] = useState(false);
+         const [currentIndex, setCurrentIndex] = useState(0);
+
+         const openLightbox = (index: number) => {
+                  setCurrentIndex(index);
+                  setIsOpen(true);
+         };
+
+         const closeLightbox = () => {
+                  setIsOpen(false);
+         };
+
+         const prevImage = (e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+         };
+
+         const nextImage = (e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+         };
+
+         if (!images || images.length === 0) return null;
+
+         return (
+                  <section>
+                           <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                                    <ImageIcon size={20} className="mr-2 text-amber-500" />
+                                    Portfolio Gallery
+                           </h2>
+                           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                    {images.map((img, idx) => (
+                                             <div
+                                                      key={idx}
+                                                      onClick={() => openLightbox(idx)}
+                                                      className="aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 bg-slate-50 group relative cursor-pointer"
+                                             >
+                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                      <img
+                                                               src={img}
+                                                               alt={`Portfolio ${idx + 2}`}
+                                                               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                                                               loading="lazy"
+                                                      />
+                                                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+                                             </div>
+                                    ))}
+                           </div>
+
+                           {isOpen && (
+                                    <div
+                                             className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
+                                             onClick={closeLightbox}
+                                    >
+                                             <button
+                                                      onClick={closeLightbox}
+                                                      className="absolute top-4 right-4 text-white hover:text-rose-400 p-2 z-50"
+                                             >
+                                                      <X size={32} />
+                                             </button>
+
+                                             <button
+                                                      onClick={prevImage}
+                                                      className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-amber-400 p-2 z-50 bg-black/50 hover:bg-black/80 rounded-full transition-colors"
+                                             >
+                                                      <ChevronLeft size={36} />
+                                             </button>
+
+                                             <div className="relative max-w-5xl w-full h-[80vh] flex items-center justify-center p-4">
+                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                      <img
+                                                               src={images[currentIndex]}
+                                                               alt={`Expanded ${currentIndex}`}
+                                                               className="max-w-full max-h-full object-contain shadow-2xl rounded-sm"
+                                                               onClick={(e) => e.stopPropagation()}
+                                                      />
+                                             </div>
+
+                                             <button
+                                                      onClick={nextImage}
+                                                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-amber-400 p-2 z-50 bg-black/50 hover:bg-black/80 rounded-full transition-colors"
+                                             >
+                                                      <ChevronRight size={36} />
+                                             </button>
+
+                                             <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/90 bg-black/60 px-5 py-2 rounded-full text-sm font-medium tracking-wider">
+                                                      {currentIndex + 1} / {images.length}
+                                             </div>
+                                    </div>
+                           )}
+                  </section>
+         );
+}
