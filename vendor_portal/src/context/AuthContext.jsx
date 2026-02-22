@@ -22,7 +22,8 @@ export const AuthProvider = ({ children }) => {
                   setLoading(false);
          }, []);
 
-         const API_BASE = 'http://localhost:5000'; // Should use env var in prod
+         // Allow overriding via VITE_API_BASE_URL (for local dev) or use the deployed Render backend by default
+         const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://functionwale.onrender.com';
 
          const signup = async (userData) => {
                   try {

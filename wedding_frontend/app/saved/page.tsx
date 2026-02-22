@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Heart, Search, Loader2 } from 'lucide-react';
 import VendorCard, { Vendor } from '../components/VendorCard';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
 export default function SavedPage() {
          const [savedVendors, setSavedVendors] = useState<Vendor[]>([]);
