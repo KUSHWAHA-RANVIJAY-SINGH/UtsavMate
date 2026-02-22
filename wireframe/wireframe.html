@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+         <meta charset="utf-8">
+         <meta name="viewport" content="width=device-width,initial-scale=1">
+         <title>Detailed Wireframes — Wedding Platform</title>
+         <style>
+                  :root {
+                           --blueprint-bg: #e0e8f0;
+                           --blueprint-line: #2c3e50;
+                           --blueprint-grid: rgba(44, 62, 80, 0.1);
+                  }
+
+                  body {
+                           font-family: 'Courier New', Courier, monospace;
+                           background-color: var(--blueprint-bg);
+                           background-image:
+                                    linear-gradient(var(--blueprint-grid) 1px, transparent 1px),
+                                    linear-gradient(90deg, var(--blueprint-grid) 1px, transparent 1px);
+                           background-size: 20px 20px;
+                           margin: 0;
+                           padding: 40px;
+                           color: var(--blueprint-line);
+                  }
+
+                  .container {
+                           max-width: 1200px;
+                           margin: 0 auto;
+                  }
+
+                  h1 {
+                           text-align: center;
+                           text-transform: uppercase;
+                           letter-spacing: 2px;
+                           border-bottom: 3px double var(--blueprint-line);
+                           padding-bottom: 10px;
+                           margin-bottom: 40px;
+                  }
+
+                  .screen-container {
+                           display: flex;
+                           flex-wrap: wrap;
+                           gap: 40px;
+                           justify-content: center;
+                  }
+
+                  .screen {
+                           background: #fff;
+                           width: 100%;
+                           max-width: 350px;
+                           /* Mobile-ish view */
+                           border: 2px solid var(--blueprint-line);
+                           box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.1);
+                           position: relative;
+                           display: flex;
+                           flex-direction: column;
+                  }
+
+                  .screen-label {
+                           position: absolute;
+                           top: -30px;
+                           left: 0;
+                           background: var(--blueprint-line);
+                           color: #fff;
+                           padding: 4px 10px;
+                           font-size: 12px;
+                           font-weight: bold;
+                  }
+
+                  /* Wireframe Elements */
+                  .wf-header {
+                           border-bottom: 1px solid var(--blueprint-line);
+                           padding: 10px;
+                           display: flex;
+                           justify-content: space-between;
+                           align-items: center;
+                  }
+
+                  .wf-logo {
+                           font-weight: bold;
+                           font-size: 14px;
+                  }
+
+                  .wf-nav {
+                           font-size: 10px;
+                           text-decoration: underline;
+                  }
+
+                  .wf-hero {
+                           background: repeating-linear-gradient(45deg,
+                                             #f0f0f0,
+                                             #f0f0f0 10px,
+                                             #fff 10px,
+                                             #fff 20px);
+                           padding: 30px 10px;
+                           text-align: center;
+                           border-bottom: 1px solid var(--blueprint-line);
+                  }
+
+                  .wf-search-bar {
+                           border: 1px solid var(--blueprint-line);
+                           background: #fff;
+                           padding: 5px;
+                           margin-top: 10px;
+                           font-size: 10px;
+                           text-align: left;
+                           color: #999;
+                  }
+
+                  .wf-section-title {
+                           font-size: 12px;
+                           font-weight: bold;
+                           text-align: center;
+                           margin: 15px 0 10px;
+                           text-transform: uppercase;
+                  }
+
+                  /* Grid for Categories */
+                  .wf-grid-3 {
+                           display: grid;
+                           grid-template-columns: repeat(3, 1fr);
+                           gap: 5px;
+                           padding: 0 10px 10px;
+                  }
+
+                  .wf-cat-box {
+                           border: 1px solid var(--blueprint-line);
+                           padding: 10px 2px;
+                           text-align: center;
+                           font-size: 9px;
+                           display: flex;
+                           flex-direction: column;
+                           align-items: center;
+                           gap: 3px;
+                  }
+
+                  .wf-cat-icon {
+                           font-size: 14px;
+                  }
+
+                  /* Dashboard specific */
+                  .wf-layout-split {
+                           display: flex;
+                           height: 400px;
+                  }
+
+                  .wf-sidebar {
+                           width: 60px;
+                           background: #f0f0f0;
+                           border-right: 1px solid var(--blueprint-line);
+                           padding: 10px 5px;
+                           font-size: 9px;
+                  }
+
+                  .wf-sidebar-item {
+                           margin-bottom: 8px;
+                  }
+
+                  .wf-sidebar-item.active {
+                           font-weight: bold;
+                           text-decoration: underline;
+                  }
+
+                  .wf-content {
+                           flex: 1;
+                           padding: 15px;
+                  }
+
+                  .wf-form-group {
+                           margin-bottom: 10px;
+                  }
+
+                  .wf-label {
+                           display: block;
+                           font-size: 9px;
+                           margin-bottom: 2px;
+                           font-weight: bold;
+                  }
+
+                  .wf-input {
+                           width: 100%;
+                           border: 1px solid #999;
+                           height: 20px;
+                           background: #fff;
+                  }
+
+                  .wf-input-lg {
+                           height: 40px;
+                  }
+
+                  .wf-btn {
+                           background: var(--blueprint-line);
+                           color: #fff;
+                           border: none;
+                           padding: 5px 10px;
+                           font-size: 10px;
+                           margin-top: 5px;
+                           width: 100%;
+                  }
+
+                  /* Profile specific */
+                  .wf-cover {
+                           height: 80px;
+                           background: #ccc;
+                           border-bottom: 1px solid var(--blueprint-line);
+                           position: relative;
+                  }
+
+                  .wf-profile-info {
+                           padding: 10px;
+                           text-align: center;
+                  }
+
+                  .wf-profile-title {
+                           font-weight: bold;
+                           font-size: 14px;
+                  }
+
+                  .wf-profile-cat {
+                           font-size: 10px;
+                           font-style: italic;
+                  }
+
+                  .wf-details-row {
+                           display: flex;
+                           padding: 10px;
+                           gap: 10px;
+                  }
+
+                  .wf-desc {
+                           flex: 2;
+                           font-size: 9px;
+                           text-align: justify;
+                  }
+
+                  .wf-lead-box {
+                           flex: 1;
+                           border: 1px dashed var(--blueprint-line);
+                           padding: 5px;
+                  }
+
+                  /* Annotations */
+                  .note {
+                           font-size: 10px;
+                           color: #d35400;
+                           margin-top: 5px;
+                           border-top: 1px dotted #d35400;
+                           padding-top: 2px;
+                  }
+         </style>
+</head>
+
+<body>
+         <div class="container">
+                  <h1>Wedding Platform Wireframes</h1>
+
+                  <div class="screen-container">
+
+                           <!-- SCREEN 1: HOME PAGE -->
+                           <div class="screen">
+                                    <span class="screen-label">1. Home Page & Discovery</span>
+
+                                    <div class="wf-header">
+                                             <span class="wf-logo">WeddingWire</span>
+                                             <span class="wf-nav">Login</span>
+                                    </div>
+
+                                    <div class="wf-hero">
+                                             <div style="font-size:12px; font-weight:bold;">Find Best Vendors in Ara
+                                             </div>
+                                             <div class="wf-search-bar">Search for Tents, Makeup... (🔍)</div>
+                                    </div>
+
+                                    <div class="wf-section-title">One-Stop Solution (Categories)</div>
+
+                                    <div class="wf-grid-3">
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">🏛️</span>Hall/Lawn</div>
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">🍛</span>Catering</div>
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">🍢</span>Chaat</div>
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">🍦</span>Sweets</div>
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">🌸</span>Decor</div>
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">🎺</span>Band/DJ</div>
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">💄</span>Makeup</div>
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">📸</span>Photo</div>
+                                             <div class="wf-cat-box"><span class="wf-cat-icon">👗</span>Rentals</div>
+                                    </div>
+
+                                    <div class="wf-section-title">Featured Vendors</div>
+                                    <div style="padding:0 10px 10px;">
+                                             <div
+                                                      style="border:1px solid #000; height:40px; margin-bottom:5px; display:flex; align-items:center; justify-content:center; font-size:9px;">
+                                                      Vendor Card 1</div>
+                                             <div
+                                                      style="border:1px solid #000; height:40px; margin-bottom:5px; display:flex; align-items:center; justify-content:center; font-size:9px;">
+                                                      Vendor Card 2</div>
+                                    </div>
+
+                           </div>
+
+
+                           <!-- SCREEN 2: VENDOR DASHBOARD -->
+                           <div class="screen">
+                                    <span class="screen-label">2. Vendor Dashboard (Profile)</span>
+
+                                    <div class="wf-header">
+                                             <span class="wf-logo">VendorPanel</span>
+                                             <span class="wf-nav">Logout</span>
+                                    </div>
+
+                                    <div class="wf-layout-split">
+                                             <div class="wf-sidebar">
+                                                      <div class="wf-sidebar-item">Dash</div>
+                                                      <div class="wf-sidebar-item">Leads</div>
+                                                      <div class="wf-sidebar-item active">Profile</div>
+                                                      <div class="wf-sidebar-item">Wallet</div>
+                                             </div>
+                                             <div class="wf-content">
+                                                      <div
+                                                               style="font-weight:bold; margin-bottom:10px; font-size:12px;">
+                                                               Edit Profile</div>
+
+                                                      <div class="wf-form-group">
+                                                               <span class="wf-label">Business Name</span>
+                                                               <div class="wf-input"></div>
+                                                      </div>
+
+                                                      <div class="wf-form-group">
+                                                               <span class="wf-label">Category (Dropdown)</span>
+                                                               <div class="wf-input" style="position:relative;">
+                                                                        <span
+                                                                                 style="position:absolute; right:2px; top:2px;">▼</span>
+                                                               </div>
+                                                               <div class="note">Contains all 9 services</div>
+                                                      </div>
+
+                                                      <div class="wf-form-group">
+                                                               <span class="wf-label">Description</span>
+                                                               <div class="wf-input wf-input-lg"></div>
+                                                      </div>
+
+                                                      <div class="wf-form-group">
+                                                               <span class="wf-label">Base Price</span>
+                                                               <div class="wf-input"></div>
+                                                      </div>
+
+                                                      <div class="wf-btn">SAVE PROFILE</div>
+                                             </div>
+                                    </div>
+                           </div>
+
+
+                           <!-- SCREEN 3: VENDOR PUBLIC PROFILE -->
+                           <div class="screen">
+                                    <span class="screen-label">3. Vendor Public Profile</span>
+
+                                    <div class="wf-header">
+                                             <span class="wf-logo">WeddingWire</span>
+                                             <span class="wf-nav">Back</span>
+                                    </div>
+
+                                    <div class="wf-cover">
+                                             <!-- Image placeholder -->
+                                    </div>
+
+                                    <div class="wf-profile-info">
+                                             <div class="wf-profile-title">Rockstar DJ</div>
+                                             <div class="wf-profile-cat">Band / DJ / Orchestra</div>
+                                             <div style="font-size:10px; margin-top:5px;">Starts from $500</div>
+                                    </div>
+
+                                    <div class="wf-details-row">
+                                             <div class="wf-desc">
+                                                      <b>About Us</b><br>
+                                                      We provide top-notch DJ services... <br><br>
+                                                      <b>Services</b>: Sound, Lights, Fog...
+                                             </div>
+                                             <div class="wf-lead-box">
+                                                      <div
+                                                               style="font-weight:bold; font-size:9px; text-align:center; margin-bottom:5px;">
+                                                               Get Quote</div>
+                                                      <div class="wf-input" style="margin-bottom:3px; height:15px;">
+                                                      </div>
+                                                      <div class="wf-input" style="margin-bottom:3px; height:15px;">
+                                                      </div>
+                                                      <div class="wf-btn" style="padding:2px; font-size:8px;">SEND</div>
+                                             </div>
+                                    </div>
+
+                                    <div style="padding:10px;">
+                                             <div class="wf-section-title" style="margin:0 0 5px; text-align:left;">
+                                                      Reviews</div>
+                                             <div
+                                                      style="font-size:8px; border-bottom:1px solid #eee; padding-bottom:5px;">
+                                                      ⭐⭐⭐⭐⭐ "Great music!"
+                                             </div>
+                                    </div>
+
+                           </div>
+
+                  </div>
+         </div>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+         .glass {
+                  @apply bg-white bg-opacity-90 backdrop-blur-lg border border-white/20 shadow-xl;
+         }
+
+         .input-primary {
+                  @apply block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all duration-200 bg-slate-50 focus:bg-white;
+         }
+}

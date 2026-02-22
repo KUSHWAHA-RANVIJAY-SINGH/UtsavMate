@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+         <meta charset="utf-8">
+         <meta name="viewport" content="width=device-width,initial-scale=1">
+         <title>Admin — Wedding Platform</title>
+         <link rel="stylesheet" href="css/style.css">
+         <link rel="stylesheet" href="css/admin.css">
+         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+         <div class="admin-app">
+                  <aside class="sidebar">
+                           <div class="brand">Wedding Admin</div>
+                           <nav>
+                                    <a class="active" href="#">Dashboard</a>
+                                    <a href="#users">Users</a>
+                                    <a href="#vendors">Vendors</a>
+                                    <a href="#orders">Orders</a>
+                                    <a href="#settings">Settings</a>
+                           </nav>
+                  </aside>
+
+                  <main class="main">
+                           <header class="topbar">
+                                    <button id="toggleSidebar">☰</button>
+                                    <div class="search"><input placeholder="Search users, vendors..." /></div>
+                                    <div class="profile">Admin</div>
+                           </header>
+
+                           <section class="content">
+                                    <div class="cards">
+                                             <div class="card">Users<br><span class="num">1,250</span></div>
+                                             <div class="card">Vendors<br><span class="num">420</span></div>
+                                             <div class="card">Bookings<br><span class="num">3,890</span></div>
+                                             <div class="card">Revenue<br><span class="num">$48,200</span></div>
+                                    </div>
+
+                                    <div class="chart-card">
+                                             <h3>Weekly Bookings</h3>
+                                             <canvas id="bookingsChart" height="120"></canvas>
+                                    </div>
+
+                                    <div class="table-card" id="users">
+                                             <h3>Recent Users</h3>
+                                             <table>
+                                                      <thead>
+                                                               <tr>
+                                                                        <th>ID</th>
+                                                                        <th>Name</th>
+                                                                        <th>Email</th>
+                                                                        <th>Role</th>
+                                                                        <th>Actions</th>
+                                                               </tr>
+                                                      </thead>
+                                                      <tbody>
+                                                               <tr>
+                                                                        <td>101</td>
+                                                                        <td>Asha</td>
+                                                                        <td>asha@example.com</td>
+                                                                        <td>User</td>
+                                                                        <td><button class="btn small">View</button></td>
+                                                               </tr>
+                                                               <tr>
+                                                                        <td>102</td>
+                                                                        <td>Ravi</td>
+                                                                        <td>ravi@example.com</td>
+                                                                        <td>Vendor</td>
+                                                                        <td><button class="btn small">View</button></td>
+                                                               </tr>
+                                                               <tr>
+                                                                        <td>103</td>
+                                                                        <td>Meera</td>
+                                                                        <td>meera@example.com</td>
+                                                                        <td>User</td>
+                                                                        <td><button class="btn small">View</button></td>
+                                                               </tr>
+                                                      </tbody>
+                                             </table>
+                                    </div>
+                           </section>
+                  </main>
+         </div>
+
+         <script src="js/admin.js"></script>
+</body>
+
+</html>

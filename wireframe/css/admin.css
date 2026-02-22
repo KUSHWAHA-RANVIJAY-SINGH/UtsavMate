@@ -1,0 +1,177 @@
+:root {
+         --bg: #f4f6f8;
+         --muted: #6b7280;
+         --accent: #6c5ce7;
+         --card: #ffffff
+}
+
+* {
+         box-sizing: border-box;
+         font-family: Inter, Segoe UI, Arial, Helvetica, sans-serif
+}
+
+body {
+         margin: 0;
+         background: var(--bg);
+         color: #111
+}
+
+.admin-app {
+         display: flex;
+         min-height: 100vh
+}
+
+.sidebar {
+         width: 220px;
+         background: #111827;
+         color: #fff;
+         padding: 20px 12px;
+         flex-shrink: 0
+}
+
+.sidebar .brand {
+         font-weight: 700;
+         margin-bottom: 18px
+}
+
+.sidebar nav a {
+         display: block;
+         color: #cbd5e1;
+         padding: 10px;
+         border-radius: 6px;
+         margin: 6px 0;
+         text-decoration: none
+}
+
+.sidebar nav a.active,
+.sidebar nav a:hover {
+         background: rgba(255, 255, 255, 0.06);
+         color: #fff
+}
+
+.main {
+         flex: 1;
+         display: flex;
+         flex-direction: column
+}
+
+.topbar {
+         display: flex;
+         align-items: center;
+         gap: 12px;
+         padding: 12px 20px;
+         background: #fff;
+         border-bottom: 1px solid #e6e6e6
+}
+
+.topbar #toggleSidebar {
+         background: none;
+         border: none;
+         font-size: 18px
+}
+
+.topbar .search input {
+         padding: 8px 10px;
+         border: 1px solid #e2e8f0;
+         border-radius: 6px;
+         width: 320px
+}
+
+.topbar .profile {
+         margin-left: auto;
+         color: var(--muted)
+}
+
+.content {
+         padding: 20px;
+         max-width: 1200px;
+         margin: 0 auto;
+         width: 100%
+}
+
+.cards {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+         gap: 12px;
+         margin-bottom: 18px
+}
+
+.card {
+         background: var(--card);
+         padding: 16px;
+         border-radius: 8px;
+         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04)
+}
+
+.card .num {
+         font-size: 20px;
+         font-weight: 700;
+         color: var(--accent)
+}
+
+.chart-card {
+         background: var(--card);
+         padding: 16px;
+         border-radius: 8px;
+         margin-bottom: 18px
+}
+
+.table-card {
+         background: var(--card);
+         padding: 16px;
+         border-radius: 8px
+}
+
+table {
+         width: 100%;
+         border-collapse: collapse
+}
+
+thead th {
+         font-weight: 600;
+         text-align: left;
+         padding: 8px;
+         border-bottom: 1px solid #eef2f7;
+         color: var(--muted)
+}
+
+tbody td {
+         padding: 10px;
+         border-bottom: 1px solid #f3f4f6
+}
+
+.btn {
+         background: var(--accent);
+         color: #fff;
+         border: none;
+         padding: 8px 10px;
+         border-radius: 6px
+}
+
+.btn.small {
+         padding: 6px 8px;
+         font-size: 13px
+}
+
+/* Responsive: collapse sidebar */
+@media (max-width:880px) {
+         .sidebar {
+                  display: none
+         }
+
+         .admin-app.sidebar-open .sidebar {
+                  display: block;
+                  position: fixed;
+                  z-index: 40;
+                  height: 100%
+         }
+
+         .topbar .search input {
+                  width: 160px
+         }
+}
+
+/* Wireframe page little tweaks */
+.wireframes {
+         background: transparent
+}

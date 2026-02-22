@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Profile</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <a href="index.html" class="logo">WeddingWire</a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="vendor-login.html">For Vendors</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="vendor-profile-header">
+            <img src="https://via.placeholder.com/800x400.png?text=Vendor+Cover" alt="Vendor Cover Image"
+                class="cover-image">
+            <h1 id="profile-business-name">Rockstar DJ</h1>
+            <p class="vendor-category" id="profile-category">DJ & Music Services</p>
+        </section>
+
+        <section class="vendor-details">
+            <div class="vendor-about">
+                <h2>About Us</h2>
+                <p id="profile-description">We provide the best DJ and music services in the city. With over 10 years of
+                    experience, we know how to make your event unforgettable.</p>
+                <h3>Pricing</h3>
+                <p>Starts from $<span id="profile-price">500</span> per event.</p>
+            </div>
+            <div class="lead-form-container">
+                <h2>Get a Free Quote</h2>
+                <form id="lead-form">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-date">Event Date</label>
+                        <input type="date" id="event-date" required>
+                    </div>
+                    <button type="submit" class="btn">Send Request</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 WeddingWire. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>
