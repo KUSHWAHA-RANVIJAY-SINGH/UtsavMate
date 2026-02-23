@@ -7,7 +7,7 @@ import VendorCard, { Vendor } from './components/VendorCard';
 import HeroSearch from './components/HeroSearch';
 import Link from 'next/link';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://UtsavMate.onrender.com';
 
 async function getFeaturedVendors(): Promise<Vendor[]> {
          try {
@@ -66,7 +66,7 @@ export default async function CustomerHomePage() {
                                                                Your Dream Wedding
                                                       </span>
                                                       <span className="block text-3xl md:text-5xl lg:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200">
-                                                               Starts With Functionwale
+                                                               Starts With UtsavMate
                                                       </span>
                                              </h1>
 
@@ -123,14 +123,14 @@ export default async function CustomerHomePage() {
                                     </section>
                            )}
 
-                           {/* ── Why Functionwale (Improved) ───────────────────── */}
+                           {/* ── Why UtsavMate (Improved) ───────────────────── */}
                            <section className="py-24 bg-slate-900 text-white relative overflow-hidden">
                                     {/* Background Pattern */}
                                     <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
 
                                     <div className="max-w-7xl mx-auto px-4 relative z-10">
                                              <div className="text-center mb-16">
-                                                      <h2 className="section-title text-white">Why Choose Functionwale?</h2>
+                                                      <h2 className="section-title text-white">Why Choose UtsavMate?</h2>
                                                       <div className="w-20 h-1 bg-amber-500 mx-auto mt-6 rounded-full"></div>
                                              </div>
 

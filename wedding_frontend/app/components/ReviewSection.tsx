@@ -12,7 +12,7 @@ interface Review {
          createdAt: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://functionwale.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://UtsavMate.onrender.com';
 
 export default function ReviewSection({ vendorId, vendorName }: { vendorId: string; vendorName: string }) {
          const { user, loginWithGoogle } = useCustomerAuth();

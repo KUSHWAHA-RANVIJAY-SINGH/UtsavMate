@@ -16,7 +16,7 @@ export default function WishlistButton({ vendorId, className = '', size = 20 }: 
          useEffect(() => {
                   setIsClient(true);
                   if (typeof window !== 'undefined') {
-                           const wishlistStr = localStorage.getItem('functionwale_wishlist');
+                           const wishlistStr = localStorage.getItem('UtsavMate_wishlist');
                            if (wishlistStr) {
                                     try {
                                              const wishlist: string[] = JSON.parse(wishlistStr);
@@ -35,7 +35,7 @@ export default function WishlistButton({ vendorId, className = '', size = 20 }: 
                   if (typeof window === 'undefined') return;
 
                   try {
-                           const wishlistStr = localStorage.getItem('functionwale_wishlist');
+                           const wishlistStr = localStorage.getItem('UtsavMate_wishlist');
                            let wishlist: string[] = wishlistStr ? JSON.parse(wishlistStr) : [];
 
                            if (isWishlisted) {
@@ -46,7 +46,7 @@ export default function WishlistButton({ vendorId, className = '', size = 20 }: 
                                     }
                            }
 
-                           localStorage.setItem('functionwale_wishlist', JSON.stringify(wishlist));
+                           localStorage.setItem('UtsavMate_wishlist', JSON.stringify(wishlist));
                            setIsWishlisted(!isWishlisted);
                   } catch (e) {
                            console.error('Failed to update wishlist', e);

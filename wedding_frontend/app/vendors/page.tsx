@@ -3,7 +3,7 @@ import VendorCard, { Vendor } from '../components/VendorCard';
 import HeroSearch from '../components/HeroSearch';
 import Link from 'next/link';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://UtsavMate.onrender.com';
 
 interface SearchParams {
          category?: string;

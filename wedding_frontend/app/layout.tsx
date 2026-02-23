@@ -4,8 +4,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Functionwale – Wedding Services in Ara, Bhojpur',
-    template: '%s | Functionwale',
+    default: 'UtsavMate – Wedding Services in Ara, Bhojpur',
+    template: '%s | UtsavMate',
   },
   description:
     'Find the best wedding vendors in Ara and Bhojpur – Marriage Halls, Catering, Decoration, Photography, Band/DJ, Makeup Artists and more. Book local wedding services easily.',
@@ -16,14 +16,14 @@ export const metadata: Metadata = {
     'wedding photographer Bhojpur',
     'catering Ara Bihar',
     'wedding decoration Ara',
-    'Functionwale',
+    'UtsavMate',
   ],
-  authors: [{ name: 'Functionwale' }],
+  authors: [{ name: 'UtsavMate' }],
   openGraph: {
     type: 'website',
     locale: 'hi_IN',
-    siteName: 'Functionwale',
-    title: 'Functionwale – Wedding Services in Ara, Bhojpur',
+    siteName: 'UtsavMate',
+    title: 'UtsavMate – Wedding Services in Ara, Bhojpur',
     description: 'Book trusted local wedding vendors in Ara & Bhojpur, Bihar.',
   },
 };

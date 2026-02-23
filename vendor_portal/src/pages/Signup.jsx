@@ -83,7 +83,7 @@ const Signup = () => {
 
                                              <div className="relative z-10">
                                                       <div className="flex items-center space-x-2 mb-6">
-                                                               <img src="/logo.png" alt="Functionwale" className="h-12 w-auto bg-white/90 rounded-lg p-1" />
+                                                               <img src="/logo.png" alt="UtsavMate" className="h-12 w-auto bg-white/90 rounded-lg p-1" />
                                                       </div>
                                                       <h2 className="text-3xl font-bold leading-tight mb-4">
                                                                Grow Your Wedding Business

@@ -287,7 +287,7 @@ const VendorDashboard = () => {
                         >
                                 <div className="p-8 pb-4">
                                         <div className="flex items-center space-x-2 mb-8">
-                                                <img src="/logo.png" alt="Functionwale" className="h-10 w-auto bg-white rounded-lg p-1" />
+                                                <img src="/logo.png" alt="UtsavMate" className="h-10 w-auto bg-white rounded-lg p-1" />
                                         </div>
 
                                         <div className="bg-slate-800/50 rounded-xl p-4 mb-2 flex items-center space-x-3 border border-slate-700/50">

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Heart, Search, Loader2 } from 'lucide-react';
 import VendorCard, { Vendor } from '../components/VendorCard';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://UtsavMate.onrender.com';
 
 export default function SavedPage() {
          const [savedVendors, setSavedVendors] = useState<Vendor[]>([]);
@@ -14,7 +14,7 @@ export default function SavedPage() {
          useEffect(() => {
                   const fetchVendors = async () => {
                            try {
-                                    const wishlistStr = localStorage.getItem('functionwale_wishlist');
+                                    const wishlistStr = localStorage.getItem('UtsavMate_wishlist');
                                     let wishlist: string[] = wishlistStr ? JSON.parse(wishlistStr) : [];
 
                                     if (wishlist.length === 0) {
@@ -41,7 +41,7 @@ export default function SavedPage() {
 
                   // Optional: listen for storage events to update UI if user removes item in another tab
                   const handleStorageChange = (e: StorageEvent) => {
-                           if (e.key === 'functionwale_wishlist') {
+                           if (e.key === 'UtsavMate_wishlist') {
                                     fetchVendors();
                            }
                   };

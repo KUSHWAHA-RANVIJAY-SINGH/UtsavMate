@@ -7,7 +7,7 @@ interface LeadFormProps {
          vendorName: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://UtsavMate.onrender.com';
 
 export default function LeadForm({ vendorId, vendorName }: LeadFormProps) {
          const [form, setForm] = useState({

@@ -15,7 +15,7 @@ export default function Footer() {
                                     <div>
                                              <div className="flex items-center gap-2 mb-4">
                                                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                      <img src="/logo.png" alt="Functionwale" className="h-12 w-auto bg-white/10 rounded p-1" />
+                                                      <img src="/logo.png" alt="UtsavMate" className="h-12 w-auto bg-white/10 rounded p-1" />
                                              </div>
                                              <p className="text-sm leading-relaxed text-gray-400">
                                                       Ara &amp; Bhojpur's trusted wedding marketplace. Find local vendors for
@@ -60,7 +60,7 @@ export default function Footer() {
                            </div>
 
                            <div className="border-t border-white/10 py-4 text-center text-xs text-gray-500">
-                                    © {new Date().getFullYear()} Functionwale. Made with ❤️ for Ara, Bhojpur.
+                                    © {new Date().getFullYear()} UtsavMate. Made with ❤️ for Ara, Bhojpur.
                            </div>
                   </footer>
          );

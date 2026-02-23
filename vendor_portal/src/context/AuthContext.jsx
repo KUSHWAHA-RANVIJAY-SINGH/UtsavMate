@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
          }, []);
 
          // Allow overriding via VITE_API_BASE_URL (for local dev) or use the deployed Render backend by default
-         const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://functionwale.onrender.com';
+         const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://UtsavMate.onrender.com';
 
          const signup = async (userData) => {
                   try {

@@ -58,7 +58,7 @@ const Login = () => {
                            <div className="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden">
                                     <div className="p-8">
                                              <div className="text-center mb-8">
-                                                      <img src="/logo.png" alt="Functionwale" className="h-12 w-auto mx-auto mb-4" />
+                                                      <img src="/logo.png" alt="UtsavMate" className="h-12 w-auto mx-auto mb-4" />
                                                       <h1 className="text-3xl font-bold text-slate-900">Sign In</h1>
                                                       <p className="text-slate-600 mt-2">Access your portal</p>
                                              </div>
@@ -144,7 +144,7 @@ const Login = () => {
                                                       </a>
                                              </p>
                                              <p className="text-sm text-slate-600 mt-3">
-                                                      New to Functionwale?{' '}
+                                                      New to UtsavMate?{' '}
                                                       <Link to="/signup" className="text-blue-600 hover:text-blue-500 font-medium">
                                                                Create an account
                                                       </Link>

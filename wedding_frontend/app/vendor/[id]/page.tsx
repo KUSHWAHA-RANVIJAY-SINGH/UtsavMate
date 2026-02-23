@@ -8,7 +8,7 @@ import WishlistButton from '../../components/WishlistButton';
 import LightboxGallery from '../../components/LightboxGallery';
 import ReviewSection from '../../components/ReviewSection';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://UtsavMate.onrender.com';
 
 const CATEGORY_EMOJI: Record<string, string> = {
          'Marriage Hall': '🏛️',

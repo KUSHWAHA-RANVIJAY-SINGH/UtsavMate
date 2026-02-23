@@ -1,464 +1,464 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
-         LayoutDashboard,
-         Users,
-         FileText,
-         LogOut,
-         CheckCircle,
-         XCircle,
-         Menu,
-         X,
-         MessageSquare,
-         Trash2
+        LayoutDashboard,
+        Users,
+        FileText,
+        LogOut,
+        CheckCircle,
+        XCircle,
+        Menu,
+        X,
+        MessageSquare,
+        Trash2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const AdminDashboard = () => {
-         const { logout, user, API_BASE } = useAuth();
-         const navigate = useNavigate();
-         const [sidebarOpen, setSidebarOpen] = useState(false);
-         const [activeTab, setActiveTab] = useState('dashboard');
-         const [vendors, setVendors] = useState([]);
-         const [leads, setLeads] = useState([]);
-         const [reviews, setReviews] = useState([]);
-         const [isLoading, setIsLoading] = useState(true);
+        const { logout, user, API_BASE } = useAuth();
+        const navigate = useNavigate();
+        const [sidebarOpen, setSidebarOpen] = useState(false);
+        const [activeTab, setActiveTab] = useState('dashboard');
+        const [vendors, setVendors] = useState([]);
+        const [leads, setLeads] = useState([]);
+        const [reviews, setReviews] = useState([]);
+        const [isLoading, setIsLoading] = useState(true);
 
-         useEffect(() => {
-                  fetchDashboardData();
-         }, []);
+        useEffect(() => {
+                fetchDashboardData();
+        }, []);
 
-         const fetchDashboardData = async () => {
-                  setIsLoading(true);
-                  try {
-                           const [vendorsRes, leadsRes, reviewsRes] = await Promise.all([
-                                    fetch(`${API_BASE}/api/vendors?limit=1000`),
-                                    fetch(`${API_BASE}/api/leads/all`),
-                                    fetch(`${API_BASE}/api/reviews/all`)
-                           ]);
+        const fetchDashboardData = async () => {
+                setIsLoading(true);
+                try {
+                        const [vendorsRes, leadsRes, reviewsRes] = await Promise.all([
+                                fetch(`${API_BASE}/api/vendors?limit=1000`),
+                                fetch(`${API_BASE}/api/leads/all`),
+                                fetch(`${API_BASE}/api/reviews/all`)
+                        ]);
 
-                           const vendorsData = await vendorsRes.json();
-                           const leadsData = await leadsRes.json();
-                           const reviewsData = await reviewsRes.json();
+                        const vendorsData = await vendorsRes.json();
+                        const leadsData = await leadsRes.json();
+                        const reviewsData = await reviewsRes.json();
 
-                           setVendors(vendorsData.vendors || []);
-                           setLeads(leadsData || []);
-                           setReviews(reviewsData || []);
-                  } catch (error) {
-                           console.error('Error fetching admin data:', error);
-                  } finally {
-                           setIsLoading(false);
-                  }
-         };
+                        setVendors(vendorsData.vendors || []);
+                        setLeads(leadsData || []);
+                        setReviews(reviewsData || []);
+                } catch (error) {
+                        console.error('Error fetching admin data:', error);
+                } finally {
+                        setIsLoading(false);
+                }
+        };
 
-         const handleLogout = () => {
-                  logout();
-                  navigate('/login');
-         };
+        const handleLogout = () => {
+                logout();
+                navigate('/login');
+        };
 
-         const handleVendorVerification = async (vendorId, status) => {
-                  try {
-                           const res = await fetch(`${API_BASE}/api/vendors/${vendorId}`, {
-                                    method: 'PUT',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ isVerified: status })
-                           });
+        const handleVendorVerification = async (vendorId, status) => {
+                try {
+                        const res = await fetch(`${API_BASE}/api/vendors/${vendorId}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ isVerified: status })
+                        });
 
-                           if (res.ok) {
-                                    setVendors(vendors.map(v => v._id === vendorId ? { ...v, isVerified: status } : v));
-                           }
-                  } catch (error) {
-                           console.error('Failed to update vendor verification status', error);
-                  }
-         };
+                        if (res.ok) {
+                                setVendors(vendors.map(v => v._id === vendorId ? { ...v, isVerified: status } : v));
+                        }
+                } catch (error) {
+                        console.error('Failed to update vendor verification status', error);
+                }
+        };
 
-         const handleReviewApproval = async (reviewId, status) => {
-                  try {
-                           const res = await fetch(`${API_BASE}/api/reviews/${reviewId}/status`, {
-                                    method: 'PATCH',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ isApproved: status })
-                           });
-                           if (res.ok) {
-                                    setReviews(reviews.map(r => r._id === reviewId ? { ...r, isApproved: status } : r));
-                           }
-                  } catch (error) {
-                           console.error('Failed to update review status', error);
-                  }
-         };
+        const handleReviewApproval = async (reviewId, status) => {
+                try {
+                        const res = await fetch(`${API_BASE}/api/reviews/${reviewId}/status`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ isApproved: status })
+                        });
+                        if (res.ok) {
+                                setReviews(reviews.map(r => r._id === reviewId ? { ...r, isApproved: status } : r));
+                        }
+                } catch (error) {
+                        console.error('Failed to update review status', error);
+                }
+        };
 
-         const handleDeleteReview = async (reviewId) => {
-                  if (!window.confirm('Are you sure you want to permanently delete this review?')) return;
-                  try {
-                           const res = await fetch(`${API_BASE}/api/reviews/${reviewId}`, { method: 'DELETE' });
-                           if (res.ok) {
-                                    setReviews(reviews.filter(r => r._id !== reviewId));
-                           }
-                  } catch (error) {
-                           console.error('Failed to delete review', error);
-                  }
-         };
+        const handleDeleteReview = async (reviewId) => {
+                if (!window.confirm('Are you sure you want to permanently delete this review?')) return;
+                try {
+                        const res = await fetch(`${API_BASE}/api/reviews/${reviewId}`, { method: 'DELETE' });
+                        if (res.ok) {
+                                setReviews(reviews.filter(r => r._id !== reviewId));
+                        }
+                } catch (error) {
+                        console.error('Failed to delete review', error);
+                }
+        };
 
-         const handleDeleteVendor = async (vendorId) => {
-                  if (!window.confirm('Are you sure you want to delete this vendor? This action cannot be undone.')) return;
-                  try {
-                           const res = await fetch(`${API_BASE}/api/vendors/${vendorId}`, { method: 'DELETE' });
-                           if (res.ok) {
-                                    setVendors(vendors.filter(v => v._id !== vendorId));
-                           }
-                  } catch (error) {
-                           console.error('Failed to delete vendor', error);
-                  }
-         };
+        const handleDeleteVendor = async (vendorId) => {
+                if (!window.confirm('Are you sure you want to delete this vendor? This action cannot be undone.')) return;
+                try {
+                        const res = await fetch(`${API_BASE}/api/vendors/${vendorId}`, { method: 'DELETE' });
+                        if (res.ok) {
+                                setVendors(vendors.filter(v => v._id !== vendorId));
+                        }
+                } catch (error) {
+                        console.error('Failed to delete vendor', error);
+                }
+        };
 
-         const handleDeleteLead = async (leadId) => {
-                  if (!window.confirm('Are you sure you want to delete this lead?')) return;
-                  try {
-                           const res = await fetch(`${API_BASE}/api/leads/${leadId}`, { method: 'DELETE' });
-                           if (res.ok) {
-                                    setLeads(leads.filter(l => l._id !== leadId));
-                           }
-                  } catch (error) {
-                           console.error('Failed to delete lead', error);
-                  }
-         };
+        const handleDeleteLead = async (leadId) => {
+                if (!window.confirm('Are you sure you want to delete this lead?')) return;
+                try {
+                        const res = await fetch(`${API_BASE}/api/leads/${leadId}`, { method: 'DELETE' });
+                        if (res.ok) {
+                                setLeads(leads.filter(l => l._id !== leadId));
+                        }
+                } catch (error) {
+                        console.error('Failed to delete lead', error);
+                }
+        };
 
-         const SidebarItem = ({ icon: Icon, label, id }) => (
-                  <button
-                           onClick={() => {
-                                    setActiveTab(id);
-                                    setSidebarOpen(false);
-                           }}
-                           className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 ${activeTab === id
-                                    ? 'bg-blue-600 text-white'
-                                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                                    }`}
-                  >
-                           <Icon size={20} />
-                           <span className="font-medium">{label}</span>
-                  </button>
-         );
+        const SidebarItem = ({ icon: Icon, label, id }) => (
+                <button
+                        onClick={() => {
+                                setActiveTab(id);
+                                setSidebarOpen(false);
+                        }}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 ${activeTab === id
+                                ? 'bg-blue-600 text-white'
+                                : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                                }`}
+                >
+                        <Icon size={20} />
+                        <span className="font-medium">{label}</span>
+                </button>
+        );
 
-         return (
-                  <div className="flex h-screen bg-slate-100">
-                           {/* Mobile Sidebar Overlay */}
-                           {sidebarOpen && (
-                                    <div
-                                             className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
-                                             onClick={() => setSidebarOpen(false)}
-                                    />
-                           )}
+        return (
+                <div className="flex h-screen bg-slate-100">
+                        {/* Mobile Sidebar Overlay */}
+                        {sidebarOpen && (
+                                <div
+                                        className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
+                                        onClick={() => setSidebarOpen(false)}
+                                />
+                        )}
 
-                           {/* Sidebar */}
-                           <aside
-                                    className={`fixed inset-y-0 left-0 z-30 w-64 bg-slate-900 text-white transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-                                             }`}
-                           >
-                                    <div className="h-full flex flex-col">
-                                             <div className="p-6 border-b border-slate-800">
-                                                      <div className="flex items-center gap-2 mb-2">
-                                                               <img src="/logo.png" alt="Functionwale" className="h-8 w-auto bg-white rounded p-0.5" />
-                                                               <span className="text-xl font-bold text-white">Admin</span>
-                                                      </div>
-                                                      <p className="text-sm text-slate-400 mt-1">Welcome, Admin</p>
-                                             </div>
+                        {/* Sidebar */}
+                        <aside
+                                className={`fixed inset-y-0 left-0 z-30 w-64 bg-slate-900 text-white transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+                                        }`}
+                        >
+                                <div className="h-full flex flex-col">
+                                        <div className="p-6 border-b border-slate-800">
+                                                <div className="flex items-center gap-2 mb-2">
+                                                        <img src="/logo.png" alt="UtsavMate" className="h-8 w-auto bg-white rounded p-0.5" />
+                                                        <span className="text-xl font-bold text-white">Admin</span>
+                                                </div>
+                                                <p className="text-sm text-slate-400 mt-1">Welcome, Admin</p>
+                                        </div>
 
-                                             <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-                                                      <SidebarItem icon={LayoutDashboard} label="Dashboard" id="dashboard" />
-                                                      <SidebarItem icon={Users} label="Manage Vendors" id="vendors" />
-                                                      <SidebarItem icon={FileText} label="Platform Leads" id="leads" />
-                                                      <SidebarItem icon={MessageSquare} label="Customer Reviews" id="reviews" />
-                                             </nav>
+                                        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+                                                <SidebarItem icon={LayoutDashboard} label="Dashboard" id="dashboard" />
+                                                <SidebarItem icon={Users} label="Manage Vendors" id="vendors" />
+                                                <SidebarItem icon={FileText} label="Platform Leads" id="leads" />
+                                                <SidebarItem icon={MessageSquare} label="Customer Reviews" id="reviews" />
+                                        </nav>
 
-                                             <div className="p-4 border-t border-slate-800">
-                                                      <button
-                                                               onClick={handleLogout}
-                                                               className="w-full flex items-center space-x-3 px-4 py-3 text-red-400 hover:bg-slate-800 hover:text-red-300 rounded-lg transition-colors"
-                                                      >
-                                                               <LogOut size={20} />
-                                                               <span className="font-medium">Sign Out</span>
-                                                      </button>
-                                             </div>
-                                    </div>
-                           </aside>
+                                        <div className="p-4 border-t border-slate-800">
+                                                <button
+                                                        onClick={handleLogout}
+                                                        className="w-full flex items-center space-x-3 px-4 py-3 text-red-400 hover:bg-slate-800 hover:text-red-300 rounded-lg transition-colors"
+                                                >
+                                                        <LogOut size={20} />
+                                                        <span className="font-medium">Sign Out</span>
+                                                </button>
+                                        </div>
+                                </div>
+                        </aside>
 
-                           {/* Main Content */}
-                           <div className="flex-1 flex flex-col overflow-hidden">
-                                    {/* Top Header */}
-                                    <header className="bg-white shadow-sm h-16 flex items-center justify-between px-6 lg:px-8">
-                                             <button
-                                                      onClick={() => setSidebarOpen(true)}
-                                                      className="lg:hidden text-slate-600 hover:text-slate-900"
-                                             >
-                                                      <Menu size={24} />
-                                             </button>
-                                             <div className="flex items-center space-x-4">
-                                                      {/* Add header content if needed */}
-                                             </div>
-                                    </header>
+                        {/* Main Content */}
+                        <div className="flex-1 flex flex-col overflow-hidden">
+                                {/* Top Header */}
+                                <header className="bg-white shadow-sm h-16 flex items-center justify-between px-6 lg:px-8">
+                                        <button
+                                                onClick={() => setSidebarOpen(true)}
+                                                className="lg:hidden text-slate-600 hover:text-slate-900"
+                                        >
+                                                <Menu size={24} />
+                                        </button>
+                                        <div className="flex items-center space-x-4">
+                                                {/* Add header content if needed */}
+                                        </div>
+                                </header>
 
-                                    {/* Dashboard Content */}
-                                    <main className="flex-1 overflow-y-auto p-6 lg:p-8">
-                                             <div className="max-w-7xl mx-auto">
-                                                      <h1 className="text-2xl font-bold text-slate-900 mb-8">
-                                                               {activeTab === 'dashboard' && 'Dashboard Overview'}
-                                                               {activeTab === 'vendors' && 'All Vendors'}
-                                                               {activeTab === 'leads' && 'Platform Leads'}
-                                                               {activeTab === 'reviews' && 'Customer Reviews'}
-                                                      </h1>
+                                {/* Dashboard Content */}
+                                <main className="flex-1 overflow-y-auto p-6 lg:p-8">
+                                        <div className="max-w-7xl mx-auto">
+                                                <h1 className="text-2xl font-bold text-slate-900 mb-8">
+                                                        {activeTab === 'dashboard' && 'Dashboard Overview'}
+                                                        {activeTab === 'vendors' && 'All Vendors'}
+                                                        {activeTab === 'leads' && 'Platform Leads'}
+                                                        {activeTab === 'reviews' && 'Customer Reviews'}
+                                                </h1>
 
-                                                      {activeTab === 'dashboard' && (
-                                                               <div className="space-y-6">
-                                                                        {/* Stats Cards */}
-                                                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                                                                 <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                                                                                          <h3 className="text-slate-500 text-sm font-medium uppercase">Total Vendors</h3>
-                                                                                          <p className="text-3xl font-bold text-slate-900 mt-2">{vendors.length}</p>
-                                                                                 </div>
-                                                                                 <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                                                                                          <h3 className="text-slate-500 text-sm font-medium uppercase">Pending Approvals</h3>
-                                                                                          <p className="text-3xl font-bold text-blue-600 mt-2">{vendors.filter(v => !v.isVerified).length}</p>
-                                                                                 </div>
-                                                                                 <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                                                                                          <h3 className="text-slate-500 text-sm font-medium uppercase">Total Leads</h3>
-                                                                                          <p className="text-3xl font-bold text-green-600 mt-2">{leads.length}</p>
-                                                                                 </div>
+                                                {activeTab === 'dashboard' && (
+                                                        <div className="space-y-6">
+                                                                {/* Stats Cards */}
+                                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                                        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                                                                                <h3 className="text-slate-500 text-sm font-medium uppercase">Total Vendors</h3>
+                                                                                <p className="text-3xl font-bold text-slate-900 mt-2">{vendors.length}</p>
                                                                         </div>
-
-                                                                        {/* Approvals Table */}
-                                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                                                                 <div className="px-6 py-4 border-b border-slate-200">
-                                                                                          <h3 className="text-lg font-semibold text-slate-900">New Vendor Approvals</h3>
-                                                                                 </div>
-                                                                                 <div className="overflow-x-auto">
-                                                                                          <table className="min-w-full divide-y divide-slate-200">
-                                                                                                   <thead className="bg-slate-50">
-                                                                                                            <tr>
-                                                                                                                     <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor Name</th>
-                                                                                                                     <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category</th>
-                                                                                                                     <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
-                                                                                                                     <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                                                                                                                     <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                                                                                                            </tr>
-                                                                                                   </thead>
-                                                                                                   <tbody className="bg-white divide-y divide-slate-200">
-                                                                                                            {vendors.filter(v => !v.isVerified).slice(0, 5).map((vendor) => (
-                                                                                                                     <tr key={vendor._id}>
-                                                                                                                              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{vendor.businessName}</td>
-                                                                                                                              <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.serviceCategory}</td>
-                                                                                                                              <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{new Date(vendor.createdAt).toLocaleDateString()}</td>
-                                                                                                                              <td className="px-6 py-4 whitespace-nowrap">
-                                                                                                                                       <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
-                                                                                                                                                Pending
-                                                                                                                                       </span>
-                                                                                                                              </td>
-                                                                                                                              <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                                                                                                       <div className="flex justify-end space-x-2">
-                                                                                                                                                <button
-                                                                                                                                                         onClick={() => handleVendorVerification(vendor._id, true)}
-                                                                                                                                                         className="text-green-600 hover:text-green-900 bg-green-50 hover:bg-green-100 p-1 rounded transition-colors"
-                                                                                                                                                         title="Approve"
-                                                                                                                                                >
-                                                                                                                                                         <CheckCircle size={20} />
-                                                                                                                                                 </button>
-                                                                                                                                                 <button
-                                                                                                                                                          onClick={() => handleDeleteVendor(vendor._id)}
-                                                                                                                                                          className="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1 rounded transition-colors"
-                                                                                                                                                          title="Reject / Delete"
-                                                                                                                                                 >
-                                                                                                                                                          <Trash2 size={20} />
-                                                                                                                                                 </button>
-                                                                                                                                       </div>
-                                                                                                                              </td>
-                                                                                                                     </tr>
-                                                                                                            ))}
-                                                                                                   </tbody>
-                                                                                          </table>
-                                                                                          {vendors.filter(v => !v.isVerified).length === 0 && (
-                                                                                                   <div className="p-6 text-center text-slate-500">
-                                                                                                            No pending approvals
-                                                                                                   </div>
-                                                                                          )}
-                                                                                 </div>
+                                                                        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                                                                                <h3 className="text-slate-500 text-sm font-medium uppercase">Pending Approvals</h3>
+                                                                                <p className="text-3xl font-bold text-blue-600 mt-2">{vendors.filter(v => !v.isVerified).length}</p>
                                                                         </div>
-                                                               </div>
-                                                      )}
+                                                                        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                                                                                <h3 className="text-slate-500 text-sm font-medium uppercase">Total Leads</h3>
+                                                                                <p className="text-3xl font-bold text-green-600 mt-2">{leads.length}</p>
+                                                                        </div>
+                                                                </div>
 
-                                                      {activeTab === 'vendors' && (
-                                                               <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                {/* Approvals Table */}
+                                                                <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                        <div className="px-6 py-4 border-b border-slate-200">
+                                                                                <h3 className="text-lg font-semibold text-slate-900">New Vendor Approvals</h3>
+                                                                        </div>
                                                                         <div className="overflow-x-auto">
-                                                                                 <table className="min-w-full divide-y divide-slate-200">
-                                                                                          <thead className="bg-slate-50">
-                                                                                                   <tr>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Business Name</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Owner / Phone</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                                                                                                            <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                                                                                                   </tr>
-                                                                                          </thead>
-                                                                                          <tbody className="bg-white divide-y divide-slate-200">
-                                                                                                   {vendors.map((vendor) => (
-                                                                                                            <tr key={vendor._id}>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{vendor.businessName}</td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.ownerName} <br /> <span className="text-xs">{vendor.phone}</span></td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.serviceCategory}</td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap">
-                                                                                                                              <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${vendor.isVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                                                                                                                                       {vendor.isVerified ? 'Verified' : 'Pending'}
-                                                                                                                              </span>
-                                                                                                                     </td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                                                                                              <button
-                                                                                                                                       onClick={() => handleVendorVerification(vendor._id, !vendor.isVerified)}
-                                                                                                                                       className={`text-xs px-3 py-1 rounded transition-colors ${vendor.isVerified ? 'text-red-600 bg-red-50 hover:bg-red-100 border border-red-200' : 'text-green-600 bg-green-50 hover:bg-green-100'}`}
-                                                                                                                              >
-                                                                                                                                       {vendor.isVerified ? 'Revoke Verification' : 'Verify'}
-                                                                                                                              </button>
-                                                                                                                     </td>
-                                                                                                            </tr>
-                                                                                                   ))}
-                                                                                          </tbody>
-                                                                                 </table>
-                                                                                 {vendors.length === 0 && (
-                                                                                          <div className="p-6 text-center text-slate-500">No vendors found</div>
-                                                                                 )}
+                                                                                <table className="min-w-full divide-y divide-slate-200">
+                                                                                        <thead className="bg-slate-50">
+                                                                                                <tr>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor Name</th>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category</th>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                        <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                                                                                                </tr>
+                                                                                        </thead>
+                                                                                        <tbody className="bg-white divide-y divide-slate-200">
+                                                                                                {vendors.filter(v => !v.isVerified).slice(0, 5).map((vendor) => (
+                                                                                                        <tr key={vendor._id}>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{vendor.businessName}</td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.serviceCategory}</td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{new Date(vendor.createdAt).toLocaleDateString()}</td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                                                                                                Pending
+                                                                                                                        </span>
+                                                                                                                </td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                        <div className="flex justify-end space-x-2">
+                                                                                                                                <button
+                                                                                                                                        onClick={() => handleVendorVerification(vendor._id, true)}
+                                                                                                                                        className="text-green-600 hover:text-green-900 bg-green-50 hover:bg-green-100 p-1 rounded transition-colors"
+                                                                                                                                        title="Approve"
+                                                                                                                                >
+                                                                                                                                        <CheckCircle size={20} />
+                                                                                                                                </button>
+                                                                                                                                <button
+                                                                                                                                        onClick={() => handleDeleteVendor(vendor._id)}
+                                                                                                                                        className="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1 rounded transition-colors"
+                                                                                                                                        title="Reject / Delete"
+                                                                                                                                >
+                                                                                                                                        <Trash2 size={20} />
+                                                                                                                                </button>
+                                                                                                                        </div>
+                                                                                                                </td>
+                                                                                                        </tr>
+                                                                                                ))}
+                                                                                        </tbody>
+                                                                                </table>
+                                                                                {vendors.filter(v => !v.isVerified).length === 0 && (
+                                                                                        <div className="p-6 text-center text-slate-500">
+                                                                                                No pending approvals
+                                                                                        </div>
+                                                                                )}
                                                                         </div>
-                                                               </div>
-                                                      )}
+                                                                </div>
+                                                        </div>
+                                                )}
 
-                                                      {activeTab === 'leads' && (
-                                                               <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                                                        <div className="overflow-x-auto">
-                                                                                 <table className="min-w-full divide-y divide-slate-200">
-                                                                                          <thead className="bg-slate-50">
-                                                                                                   <tr>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Customer Name</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Phone / Event Date</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                                                                                                            <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                                                                                                   </tr>
-                                                                                          </thead>
-                                                                                          <tbody className="bg-white divide-y divide-slate-200">
-                                                                                                   {leads.map((lead) => (
-                                                                                                            <tr key={lead._id}>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{new Date(lead.createdAt).toLocaleDateString()}</td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{lead.customerName}</td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{lead.customerPhone} <br /> <span className="text-xs">{new Date(lead.eventDate).toLocaleDateString()}</span></td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                                                                                                                              {lead.vendorId ? (
-                                                                                                                                       <>
-                                                                                                                                                <span className="font-medium text-slate-800">{lead.vendorId.businessName}</span><br />
-                                                                                                                                                <span className="text-xs">{lead.vendorId.serviceCategory}</span>
-                                                                                                                                       </>
-                                                                                                                              ) : 'Unknown Vendor'}
-                                                                                                                     </td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap">
-                                                                                                                              <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${lead.status === 'Accepted' ? 'bg-green-100 text-green-800' :
-                                                                                                                                       lead.status === 'Declined' ? 'bg-red-100 text-red-800' :
-                                                                                                                                                'bg-yellow-100 text-yellow-800'
-                                                                                                                                       }`}>
-                                                                                                                                       {lead.status}
-                                                                                                                                        </span>
-                                                                                                                               </td>
-                                                                                                                               <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                                                                                                        <button
-                                                                                                                                                 onClick={() => handleDeleteLead(lead._id)}
-                                                                                                                                                 className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors inline-block"
-                                                                                                                                                 title="Delete Lead"
-                                                                                                                                        >
-                                                                                                                                                 <Trash2 size={18} />
-                                                                                                                                        </button>
-                                                                                                                               </td>
-                                                                                                                            </tr>
-                                                                                                   ))}
-                                                                                          </tbody>
-                                                                                 </table>
-                                                                                 {leads.length === 0 && (
-                                                                                          <div className="p-6 text-center text-slate-500">No leads found</div>
-                                                                                 )}
-                                                                        </div>
-                                                               </div>
-                                                      )}
+                                                {activeTab === 'vendors' && (
+                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                <div className="overflow-x-auto">
+                                                                        <table className="min-w-full divide-y divide-slate-200">
+                                                                                <thead className="bg-slate-50">
+                                                                                        <tr>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Business Name</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Owner / Phone</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                                                                                        </tr>
+                                                                                </thead>
+                                                                                <tbody className="bg-white divide-y divide-slate-200">
+                                                                                        {vendors.map((vendor) => (
+                                                                                                <tr key={vendor._id}>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{vendor.businessName}</td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.ownerName} <br /> <span className="text-xs">{vendor.phone}</span></td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.serviceCategory}</td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${vendor.isVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                                                                                                        {vendor.isVerified ? 'Verified' : 'Pending'}
+                                                                                                                </span>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                <button
+                                                                                                                        onClick={() => handleVendorVerification(vendor._id, !vendor.isVerified)}
+                                                                                                                        className={`text-xs px-3 py-1 rounded transition-colors ${vendor.isVerified ? 'text-red-600 bg-red-50 hover:bg-red-100 border border-red-200' : 'text-green-600 bg-green-50 hover:bg-green-100'}`}
+                                                                                                                >
+                                                                                                                        {vendor.isVerified ? 'Revoke Verification' : 'Verify'}
+                                                                                                                </button>
+                                                                                                        </td>
+                                                                                                </tr>
+                                                                                        ))}
+                                                                                </tbody>
+                                                                        </table>
+                                                                        {vendors.length === 0 && (
+                                                                                <div className="p-6 text-center text-slate-500">No vendors found</div>
+                                                                        )}
+                                                                </div>
+                                                        </div>
+                                                )}
 
-                                                      {activeTab === 'reviews' && (
-                                                               <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                                                        <div className="overflow-x-auto">
-                                                                                 <table className="min-w-full divide-y divide-slate-200">
-                                                                                          <thead className="bg-slate-50">
-                                                                                                   <tr>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Customer</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Review</th>
-                                                                                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                                                                                                            <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                                                                                                   </tr>
-                                                                                          </thead>
-                                                                                          <tbody className="bg-white divide-y divide-slate-200">
-                                                                                                   {reviews.map((review) => (
-                                                                                                            <tr key={review._id}>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                                                                                                                              {new Date(review.createdAt).toLocaleDateString()}
-                                                                                                                     </td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm">
-                                                                                                                              <div className="font-medium text-slate-900">{review.customerName}</div>
-                                                                                                                              <div className="text-slate-500 text-xs">{review.customerEmail}</div>
-                                                                                                                     </td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-sm">
-                                                                                                                              {review.vendorId ? (
-                                                                                                                                       <>
-                                                                                                                                                <span className="font-medium text-slate-800">{review.vendorId.businessName}</span><br />
-                                                                                                                                                <span className="text-xs text-slate-500">{review.vendorId.category}</span>
-                                                                                                                                       </>
-                                                                                                                              ) : <span className="text-slate-400">Vendor Deleted</span>}
-                                                                                                                     </td>
-                                                                                                                     <td className="px-6 py-4 text-sm text-slate-600 max-w-xs">
-                                                                                                                              <div className="flex items-center text-amber-500 mb-1 text-xs">
-                                                                                                                                       {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
-                                                                                                                              </div>
-                                                                                                                              <p className="truncate" title={review.comment}>{review.comment}</p>
-                                                                                                                     </td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap">
-                                                                                                                              <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${review.isApproved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                                                                                                                                       {review.isApproved ? 'Approved' : 'Pending'}
-                                                                                                                              </span>
-                                                                                                                     </td>
-                                                                                                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                                                                                              <div className="flex justify-end space-x-2">
-                                                                                                                                       <button
-                                                                                                                                                onClick={() => handleReviewApproval(review._id, !review.isApproved)}
-                                                                                                                                                className={`p-1.5 rounded transition-colors ${review.isApproved ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-green-600 bg-green-50 hover:bg-green-100'}`}
-                                                                                                                                                title={review.isApproved ? 'Revoke Approval' : 'Approve Review'}
-                                                                                                                                       >
-                                                                                                                                                {review.isApproved ? <XCircle size={18} /> : <CheckCircle size={18} />}
-                                                                                                                                       </button>
-                                                                                                                                       <button
-                                                                                                                                                onClick={() => handleDeleteReview(review._id)}
-                                                                                                                                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors"
-                                                                                                                                                title="Permanently Delete"
-                                                                                                                                       >
-                                                                                                                                                <Trash2 size={18} />
-                                                                                                                                       </button>
-                                                                                                                              </div>
-                                                                                                                     </td>
-                                                                                                            </tr>
-                                                                                                   ))}
-                                                                                          </tbody>
-                                                                                 </table>
-                                                                                 {reviews.length === 0 && (
-                                                                                          <div className="p-6 text-center text-slate-500">No reviews found</div>
-                                                                                 )}
-                                                                        </div>
-                                                               </div>
-                                                      )}
-                                             </div>
-                                    </main>
-                           </div>
-                  </div>
-         );
+                                                {activeTab === 'leads' && (
+                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                <div className="overflow-x-auto">
+                                                                        <table className="min-w-full divide-y divide-slate-200">
+                                                                                <thead className="bg-slate-50">
+                                                                                        <tr>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Customer Name</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Phone / Event Date</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                                                                                        </tr>
+                                                                                </thead>
+                                                                                <tbody className="bg-white divide-y divide-slate-200">
+                                                                                        {leads.map((lead) => (
+                                                                                                <tr key={lead._id}>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{new Date(lead.createdAt).toLocaleDateString()}</td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{lead.customerName}</td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{lead.customerPhone} <br /> <span className="text-xs">{new Date(lead.eventDate).toLocaleDateString()}</span></td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                                                                                                {lead.vendorId ? (
+                                                                                                                        <>
+                                                                                                                                <span className="font-medium text-slate-800">{lead.vendorId.businessName}</span><br />
+                                                                                                                                <span className="text-xs">{lead.vendorId.serviceCategory}</span>
+                                                                                                                        </>
+                                                                                                                ) : 'Unknown Vendor'}
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${lead.status === 'Accepted' ? 'bg-green-100 text-green-800' :
+                                                                                                                        lead.status === 'Declined' ? 'bg-red-100 text-red-800' :
+                                                                                                                                'bg-yellow-100 text-yellow-800'
+                                                                                                                        }`}>
+                                                                                                                        {lead.status}
+                                                                                                                </span>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                <button
+                                                                                                                        onClick={() => handleDeleteLead(lead._id)}
+                                                                                                                        className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors inline-block"
+                                                                                                                        title="Delete Lead"
+                                                                                                                >
+                                                                                                                        <Trash2 size={18} />
+                                                                                                                </button>
+                                                                                                        </td>
+                                                                                                </tr>
+                                                                                        ))}
+                                                                                </tbody>
+                                                                        </table>
+                                                                        {leads.length === 0 && (
+                                                                                <div className="p-6 text-center text-slate-500">No leads found</div>
+                                                                        )}
+                                                                </div>
+                                                        </div>
+                                                )}
+
+                                                {activeTab === 'reviews' && (
+                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                <div className="overflow-x-auto">
+                                                                        <table className="min-w-full divide-y divide-slate-200">
+                                                                                <thead className="bg-slate-50">
+                                                                                        <tr>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Customer</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Review</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                                                                                        </tr>
+                                                                                </thead>
+                                                                                <tbody className="bg-white divide-y divide-slate-200">
+                                                                                        {reviews.map((review) => (
+                                                                                                <tr key={review._id}>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                                                                                                {new Date(review.createdAt).toLocaleDateString()}
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                                                                                <div className="font-medium text-slate-900">{review.customerName}</div>
+                                                                                                                <div className="text-slate-500 text-xs">{review.customerEmail}</div>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                                                                                {review.vendorId ? (
+                                                                                                                        <>
+                                                                                                                                <span className="font-medium text-slate-800">{review.vendorId.businessName}</span><br />
+                                                                                                                                <span className="text-xs text-slate-500">{review.vendorId.category}</span>
+                                                                                                                        </>
+                                                                                                                ) : <span className="text-slate-400">Vendor Deleted</span>}
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 text-sm text-slate-600 max-w-xs">
+                                                                                                                <div className="flex items-center text-amber-500 mb-1 text-xs">
+                                                                                                                        {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+                                                                                                                </div>
+                                                                                                                <p className="truncate" title={review.comment}>{review.comment}</p>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${review.isApproved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                                                                                                        {review.isApproved ? 'Approved' : 'Pending'}
+                                                                                                                </span>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                <div className="flex justify-end space-x-2">
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleReviewApproval(review._id, !review.isApproved)}
+                                                                                                                                className={`p-1.5 rounded transition-colors ${review.isApproved ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-green-600 bg-green-50 hover:bg-green-100'}`}
+                                                                                                                                title={review.isApproved ? 'Revoke Approval' : 'Approve Review'}
+                                                                                                                        >
+                                                                                                                                {review.isApproved ? <XCircle size={18} /> : <CheckCircle size={18} />}
+                                                                                                                        </button>
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleDeleteReview(review._id)}
+                                                                                                                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors"
+                                                                                                                                title="Permanently Delete"
+                                                                                                                        >
+                                                                                                                                <Trash2 size={18} />
+                                                                                                                        </button>
+                                                                                                                </div>
+                                                                                                        </td>
+                                                                                                </tr>
+                                                                                        ))}
+                                                                                </tbody>
+                                                                        </table>
+                                                                        {reviews.length === 0 && (
+                                                                                <div className="p-6 text-center text-slate-500">No reviews found</div>
+                                                                        )}
+                                                                </div>
+                                                        </div>
+                                                )}
+                                        </div>
+                                </main>
+                        </div>
+                </div>
+        );
 };
 
 export default AdminDashboard;

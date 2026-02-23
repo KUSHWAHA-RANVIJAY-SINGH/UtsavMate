@@ -20,7 +20,7 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
 
          // Check localStorage on mount
          useEffect(() => {
-                  const captured = localStorage.getItem('functionwale_lead_captured');
+                  const captured = localStorage.getItem('UtsavMate_lead_captured');
                   if (captured === 'true') {
                            setHasLeadCaptured(true);
                   }
@@ -35,7 +35,7 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
          const handleWhatsApp = () => {
                   setIsPhoneRevealed(true);
                   sessionStorage.setItem(`phone_revealed_${vendorId}`, 'true');
-                  const waUrl = `https://wa.me/91${vendorPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${vendorName}, I saw your profile on Functionwale. What are your charges for a wedding on [Date]?`)}`;
+                  const waUrl = `https://wa.me/91${vendorPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${vendorName}, I saw your profile on UtsavMate. What are your charges for a wedding on [Date]?`)}`;
                   window.open(waUrl, '_blank', 'noopener,noreferrer');
          };
 
@@ -68,7 +68,7 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
 
          const handleModalSuccess = () => {
                   // Save flag in local storage
-                  localStorage.setItem('functionwale_lead_captured', 'true');
+                  localStorage.setItem('UtsavMate_lead_captured', 'true');
                   setHasLeadCaptured(true);
                   setIsModalOpen(false);
 
