@@ -38,9 +38,11 @@ export default function Navbar() {
                                     {/* 1. Left Section (Brand & Location) */}
                                     <div className="flex items-center gap-3 md:gap-5">
                                              {/* Logo */}
-                                             <Link href="/" className="flex items-center text-2xl md:text-3xl font-extrabold tracking-tight focus:outline-none">
-                                                      <span className="text-gray-900">Function</span>
-                                                      <span className="text-orange-500">wale</span>
+                                             <Link href="/" className="flex items-center focus:outline-none">
+                                                      <img src="/logo.png" alt="UtsavMate Logo" className="h-10 md:h-12 w-auto object-contain" />
+                                                      <span className="ml-2 text-xl md:text-2xl font-extrabold tracking-tight hidden sm:block">
+                                                               <span className="text-gray-900">Utsav</span><span className="text-orange-500">Mate</span>
+                                                      </span>
                                              </Link>
 
                                              {/* Location Badge */}
