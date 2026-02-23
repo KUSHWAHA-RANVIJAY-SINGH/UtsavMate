@@ -12,7 +12,7 @@ interface LeadCaptureModalProps {
          actionType: 'whatsapp' | 'call';
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://UtsavMate.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
 export default function LeadCaptureModal({ isOpen, onClose, onSuccess, vendorId, vendorName, actionType }: LeadCaptureModalProps) {
          const [formData, setFormData] = useState({
