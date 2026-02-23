@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { Lock, Mail } from 'lucide-react';
 
@@ -18,13 +19,14 @@ const Login = () => {
 
                   try {
                            const user = await login(email, password);
+                           toast.success('Login Successful!');
                            if (user.role === 'admin') {
                                     navigate('/admin/dashboard');
                            } else {
                                     navigate('/vendor/dashboard');
                            }
                   } catch (err) {
-                           setError('Failed to log in');
+                           toast.error(err.message || 'Failed to log in');
                   } finally {
                            setLoading(false);
                   }
@@ -42,12 +44,14 @@ const Login = () => {
                                              state: { email: result.email, ownerName: result.ownerName }
                                     });
                            } else if (result.role === 'admin') {
+                                    toast.success('Login Successful!');
                                     navigate('/admin/dashboard');
                            } else {
+                                    toast.success('Login Successful!');
                                     navigate('/vendor/dashboard');
                            }
                   } catch (err) {
-                           setError('Failed to log in with Google');
+                           toast.error(err.message || 'Failed to log in with Google');
                   } finally {
                            setLoading(false);
                   }

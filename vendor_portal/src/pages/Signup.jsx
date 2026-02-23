@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { User, Mail, Lock, Phone, Building2, MapPin, ArrowRight, ArrowLeft, Heart, Star } from 'lucide-react';
 
@@ -39,7 +40,7 @@ const Signup = () => {
          const handleNext = (e) => {
                   e.preventDefault();
                   if (!formData.ownerName || !formData.email || !formData.password || !formData.whatsapp) {
-                           alert("Please fill in all required fields.");
+                           toast.error("Please fill in all required fields.");
                            return;
                   }
                   setCurrentStep(2);
@@ -52,16 +53,16 @@ const Signup = () => {
          const handleSubmit = async (e) => {
                   e.preventDefault();
                   if (!formData.businessName || !formData.category || !formData.block) {
-                           alert("Please fill in all required fields.");
+                           toast.error("Please fill in all required fields.");
                            return;
                   }
                   try {
                            await signup(formData);
-                           alert("Registration Successful!");
+                           toast.success("Registration Successful!");
                            navigate('/vendor/dashboard');
                   } catch (error) {
                            console.error("Signup failed:", error);
-                           alert("Failed to register. Please try again.");
+                           toast.error(error.message || "Failed to register. Please try again.");
                   }
          };
 

@@ -1,6 +1,7 @@
 const Vendor = require('../models/Vendor');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { sendWelcomeEmail } = require('../utils/emailService');
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -47,6 +48,13 @@ const registerVendor = async (req, res) => {
                   });
 
                   if (vendor) {
+                           // Send welcome email asynchronously without blocking signup response
+                           sendWelcomeEmail({
+                                    email: vendor.email,
+                                    ownerName: vendor.ownerName,
+                                    businessName: vendor.businessName
+                           });
+
                            res.status(201).json({
                                     _id: vendor.id,
                                     ownerName: vendor.ownerName,

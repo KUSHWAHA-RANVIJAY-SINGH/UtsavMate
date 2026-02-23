@@ -1,5 +1,6 @@
 // app/layout.tsx – Root layout with SEO metadata
 import type { Metadata } from 'next';
+import { Toaster } from 'react-hot-toast';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <Navbar />
           {children}
+          <Toaster position="top-center" />
         </AuthProvider>
       </body>
     </html>
