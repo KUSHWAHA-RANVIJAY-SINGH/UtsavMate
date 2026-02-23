@@ -30,6 +30,7 @@ export const metadata: Metadata = {
 };
 
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import { AuthProvider } from './context/AuthContext';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <Navbar />
           {children}
+          <Footer />
           <Toaster position="top-center" />
         </AuthProvider>
       </body>

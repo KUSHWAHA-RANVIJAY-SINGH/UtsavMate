@@ -1,66 +1,94 @@
-// app/components/Footer.tsx
 import Link from 'next/link';
-
-const categories = [
-         'Marriage Hall', 'Catering', 'Gol-Gappa/Chaat', 'Ice-Cream Stalls',
-         'Decoration', 'Band/DJ/Orchestra', 'Makeup Artist',
-         'Photography & Video', 'Clothes on Rent',
-];
+import { MapPin, Mail, Phone, Instagram, Facebook } from 'lucide-react';
 
 export default function Footer() {
          return (
-                  <footer style={{ background: 'var(--navy)' }} className="text-gray-300 mt-20">
-                           <div className="max-w-6xl mx-auto px-4 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
-                                    {/* Brand */}
-                                    <div>
-                                             <div className="flex items-center gap-2 mb-4">
-                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                      <img src="/logo.png" alt="UtsavMate" className="h-12 w-auto bg-white/10 rounded p-1" />
+                  <footer className="bg-gray-900 text-gray-300 mt-20">
+                           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                                    <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                                             {/* Column 1: Brand Info */}
+                                             <div className="space-y-4">
+                                                      <h2 className="text-3xl font-bold text-orange-500">UtsavMate</h2>
+                                                      <p className="text-lg font-medium text-gray-200">
+                                                               Har Utsav Ka Perfect Saathi ✨
+                                                      </p>
+                                                      <p className="text-sm text-gray-400 leading-relaxed">
+                                                               Discover &amp; book the finest wedding vendors in Ara &amp; Bhojpur. Your dream wedding starts here.
+                                                      </p>
                                              </div>
-                                             <p className="text-sm leading-relaxed text-gray-400">
-                                                      Ara &amp; Bhojpur's trusted wedding marketplace. Find local vendors for
-                                                      every wedding need — from halls to halwai.
-                                             </p>
-                                             <p className="text-xs text-gray-500 mt-4">📍 Ara, Bhojpur, Bihar</p>
-                                    </div>
 
-                                    {/* Categories */}
-                                    <div>
-                                             <h4 className="text-white font-semibold mb-4 text-sm tracking-wider uppercase">Services</h4>
-                                             <ul className="space-y-2">
-                                                      {categories.map((cat) => (
-                                                               <li key={cat}>
-                                                                        <Link
-                                                                                 href={`/vendors?serviceCategory=${encodeURIComponent(cat)}`}
-                                                                                 className="text-sm text-gray-400 hover:text-[#C9A84C] transition-colors"
-                                                                        >
-                                                                                 {cat}
-                                                                        </Link>
+                                             {/* Column 2: Quick Links */}
+                                             <div>
+                                                      <h3 className="text-lg font-semibold text-white mb-4">Quick Links</h3>
+                                                      <ul className="space-y-3">
+                                                               <li>
+                                                                        <Link href="/" className="hover:text-orange-400 transition-colors">Home</Link>
                                                                </li>
-                                                      ))}
-                                             </ul>
-                                    </div>
+                                                               <li>
+                                                                        <Link href="/categories" className="hover:text-orange-400 transition-colors">Categories</Link>
+                                                               </li>
+                                                               <li>
+                                                                        <Link href="/saved" className="hover:text-orange-400 transition-colors">Saved</Link>
+                                                               </li>
+                                                               <li>
+                                                                        <a href="https://vendor.utsavmate.in/login" className="hover:text-orange-400 transition-colors">Vendor Login</a>
+                                                               </li>
+                                                      </ul>
+                                             </div>
 
-                                    {/* Quick links */}
-                                    <div>
-                                             <h4 className="text-white font-semibold mb-4 text-sm tracking-wider uppercase">Quick Links</h4>
-                                             <ul className="space-y-2 text-sm text-gray-400">
-                                                      <li><Link href="/" className="hover:text-[#C9A84C] transition-colors">Home</Link></li>
-                                                      <li><Link href="/vendors" className="hover:text-[#C9A84C] transition-colors">Browse Vendors</Link></li>
-                                                      <li><Link href="/dashboard" className="hover:text-[#C9A84C] transition-colors">Vendor Dashboard</Link></li>
-                                                      <li><a href="tel:+91XXXXXXXXXX" className="hover:text-[#C9A84C] transition-colors">Contact Us</a></li>
-                                             </ul>
-                                             <div className="mt-6 p-4 rounded-xl bg-white/5 border border-white/10">
-                                                      <p className="text-xs text-gray-400">Are you a vendor?</p>
-                                                      <Link href="/dashboard" className="btn-gold mt-2 text-xs px-4 py-2 block text-center">
-                                                               List Your Business Free
-                                                      </Link>
+                                             {/* Column 3: Support & Legal */}
+                                             <div>
+                                                      <h3 className="text-lg font-semibold text-white mb-4">Support &amp; Legal</h3>
+                                                      <ul className="space-y-3">
+                                                               <li>
+                                                                        <Link href="#" className="hover:text-orange-400 transition-colors">About Us</Link>
+                                                               </li>
+                                                               <li>
+                                                                        <Link href="#" className="hover:text-orange-400 transition-colors">Contact Us</Link>
+                                                               </li>
+                                                               <li>
+                                                                        <Link href="#" className="hover:text-orange-400 transition-colors">Privacy Policy</Link>
+                                                               </li>
+                                                               <li>
+                                                                        <Link href="#" className="hover:text-orange-400 transition-colors">Terms &amp; Conditions</Link>
+                                                               </li>
+                                                      </ul>
+                                             </div>
+
+                                             {/* Column 4: Contact & Socials */}
+                                             <div>
+                                                      <h3 className="text-lg font-semibold text-white mb-4">Contact &amp; Socials</h3>
+                                                      <ul className="space-y-3 mb-6">
+                                                               <li className="flex items-start gap-3">
+                                                                        <MapPin className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
+                                                                        <span>Ara, Bhojpur, Bihar</span>
+                                                               </li>
+                                                               <li className="flex items-center gap-3">
+                                                                        <Mail className="w-5 h-5 text-orange-500 shrink-0" />
+                                                                        <a href="mailto:contact@utsavmate.in" className="hover:text-orange-400 transition-colors">contact@utsavmate.in</a>
+                                                               </li>
+                                                               <li className="flex items-center gap-3">
+                                                                        <Phone className="w-5 h-5 text-orange-500 shrink-0" />
+                                                                        <a href="tel:+919876543210" className="hover:text-orange-400 transition-colors">+91 9876543210</a>
+                                                               </li>
+                                                      </ul>
+                                                      <div className="flex gap-4">
+                                                               <a href="https://www.instagram.com/utsavmate?igsh=cjF2NXh0YzdqMzA1" className="p-2 bg-gray-800 rounded-full hover:bg-orange-500 hover:text-white transition-colors" aria-label="Instagram">
+                                                                        <Instagram className="w-5 h-5" />
+                                                               </a>
+                                                               <a href="https://www.facebook.com/share/1C5n36bdMR/" className="p-2 bg-gray-800 rounded-full hover:bg-orange-500 hover:text-white transition-colors" aria-label="Facebook">
+                                                                        <Facebook className="w-5 h-5" />
+                                                               </a>
+                                                      </div>
                                              </div>
                                     </div>
-                           </div>
 
-                           <div className="border-t border-white/10 py-4 text-center text-xs text-gray-500">
-                                    © {new Date().getFullYear()} UtsavMate. Made with ❤️ for Ara, Bhojpur.
+                                    {/* Bottom Bar */}
+                                    <div className="border-t border-gray-800 mt-12 pt-8 text-center bg-gray-900">
+                                             <p className="text-sm text-gray-500">
+                                                      © 2026 UtsavMate. All rights reserved.
+                                             </p>
+                                    </div>
                            </div>
                   </footer>
          );
