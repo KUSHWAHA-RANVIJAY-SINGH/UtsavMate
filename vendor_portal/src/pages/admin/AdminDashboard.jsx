@@ -11,9 +11,12 @@ import {
         X,
         MessageSquare,
         Trash2,
-        Mail
+        Mail,
+        Archive,
+        RefreshCw
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 const AdminDashboard = () => {
         const { logout, user, API_BASE } = useAuth();
@@ -21,6 +24,7 @@ const AdminDashboard = () => {
         const [sidebarOpen, setSidebarOpen] = useState(false);
         const [activeTab, setActiveTab] = useState('dashboard');
         const [vendors, setVendors] = useState([]);
+        const [archivedVendors, setArchivedVendors] = useState([]);
         const [leads, setLeads] = useState([]);
         const [reviews, setReviews] = useState([]);
         const [messages, setMessages] = useState([]);
@@ -33,19 +37,22 @@ const AdminDashboard = () => {
         const fetchDashboardData = async () => {
                 setIsLoading(true);
                 try {
-                        const [vendorsRes, leadsRes, reviewsRes, messagesRes] = await Promise.all([
-                                fetch(`${API_BASE}/api/vendors?limit=1000`),
+                        const [vendorsRes, archivedRes, leadsRes, reviewsRes, messagesRes] = await Promise.all([
+                                fetch(`${API_BASE}/api/vendors?limit=1000&isDeleted=false`),
+                                fetch(`${API_BASE}/api/vendors?limit=1000&isDeleted=true`),
                                 fetch(`${API_BASE}/api/leads/all`),
                                 fetch(`${API_BASE}/api/reviews/all`),
                                 fetch(`${API_BASE}/api/contact/all`)
                         ]);
 
                         const vendorsData = await vendorsRes.json();
+                        const archivedData = await archivedRes.json();
                         const leadsData = await leadsRes.json();
                         const reviewsData = await reviewsRes.json();
                         const messagesData = await messagesRes.json();
 
                         setVendors(vendorsData.vendors || []);
+                        setArchivedVendors(archivedData.vendors || []);
                         setLeads(leadsData || []);
                         setReviews(reviewsData || []);
                         setMessages(messagesData.data || []);
@@ -104,15 +111,93 @@ const AdminDashboard = () => {
                 }
         };
 
+        const handleSoftDelete = async (vendorId) => {
+                toast((t) => (
+                        <div className="flex flex-col gap-3">
+                                <p className="text-sm font-medium text-slate-800">
+                                        Are you sure you want to archive this vendor? They will be hidden from the platform but their data will be saved.
+                                </p>
+                                <div className="flex gap-2 justify-end">
+                                        <button
+                                                onClick={() => toast.dismiss(t.id)}
+                                                className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors"
+                                        >
+                                                Cancel
+                                        </button>
+                                        <button
+                                                onClick={async () => {
+                                                        toast.dismiss(t.id);
+                                                        try {
+                                                                const res = await fetch(`${API_BASE}/api/vendors/${vendorId}/archive`, { method: 'PATCH' });
+                                                                if (res.ok) {
+                                                                        const archivedVendor = vendors.find(v => v._id === vendorId);
+                                                                        setVendors(vendors.filter(v => v._id !== vendorId));
+                                                                        if (archivedVendor) setArchivedVendors([...archivedVendors, archivedVendor]);
+                                                                        toast.success("Vendor archived successfully");
+                                                                }
+                                                        } catch (error) {
+                                                                console.error('Failed to archive vendor', error);
+                                                                toast.error("Failed to archive vendor");
+                                                        }
+                                                }}
+                                                className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"
+                                        >
+                                                Archive
+                                        </button>
+                                </div>
+                        </div>
+                ), { duration: Infinity });
+        };
+
         const handleDeleteVendor = async (vendorId) => {
-                if (!window.confirm('Are you sure you want to delete this vendor? This action cannot be undone.')) return;
+                toast((t) => (
+                        <div className="flex flex-col gap-3">
+                                <p className="text-sm font-medium text-slate-800">
+                                        Are you sure you want to delete this vendor account? This action cannot be undone.
+                                </p>
+                                <div className="flex gap-2 justify-end">
+                                        <button
+                                                onClick={() => toast.dismiss(t.id)}
+                                                className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors"
+                                        >
+                                                Cancel
+                                        </button>
+                                        <button
+                                                onClick={async () => {
+                                                        toast.dismiss(t.id);
+                                                        try {
+                                                                const res = await fetch(`${API_BASE}/api/vendors/${vendorId}`, { method: 'DELETE' });
+                                                                if (res.ok) {
+                                                                        setVendors(vendors.filter(v => v._id !== vendorId));
+                                                                        setArchivedVendors(archivedVendors.filter(v => v._id !== vendorId));
+                                                                        toast.success("Vendor deleted successfully");
+                                                                }
+                                                        } catch (error) {
+                                                                console.error('Failed to delete vendor', error);
+                                                                toast.error("Failed to delete vendor");
+                                                        }
+                                                }}
+                                                className="px-3 py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors"
+                                        >
+                                                Delete
+                                        </button>
+                                </div>
+                        </div>
+                ), { duration: Infinity });
+        };
+
+        const handleRestoreVendor = async (vendorId) => {
                 try {
-                        const res = await fetch(`${API_BASE}/api/vendors/${vendorId}`, { method: 'DELETE' });
+                        const res = await fetch(`${API_BASE}/api/vendors/${vendorId}/restore`, { method: 'PATCH' });
                         if (res.ok) {
-                                setVendors(vendors.filter(v => v._id !== vendorId));
+                                const restoredVendor = archivedVendors.find(v => v._id === vendorId);
+                                setArchivedVendors(archivedVendors.filter(v => v._id !== vendorId));
+                                if (restoredVendor) setVendors([...vendors, restoredVendor]);
+                                toast.success("Vendor restored successfully");
                         }
                 } catch (error) {
-                        console.error('Failed to delete vendor', error);
+                        console.error('Failed to restore vendor', error);
+                        toast.error("Failed to restore vendor");
                 }
         };
 
@@ -198,6 +283,7 @@ const AdminDashboard = () => {
                                         <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
                                                 <SidebarItem icon={LayoutDashboard} label="Dashboard" id="dashboard" />
                                                 <SidebarItem icon={Users} label="Manage Vendors" id="vendors" />
+                                                <SidebarItem icon={Archive} label="Archived Vendors" id="archived" />
                                                 <SidebarItem icon={FileText} label="Platform Leads" id="leads" />
                                                 <SidebarItem icon={MessageSquare} label="Customer Reviews" id="reviews" />
                                                 <SidebarItem icon={Mail} label="Contact Messages" id="messages" />
@@ -236,6 +322,7 @@ const AdminDashboard = () => {
                                                 <h1 className="text-2xl font-bold text-slate-900 mb-8">
                                                         {activeTab === 'dashboard' && 'Dashboard Overview'}
                                                         {activeTab === 'vendors' && 'All Vendors'}
+                                                        {activeTab === 'archived' && 'Archived Vendors'}
                                                         {activeTab === 'leads' && 'Platform Leads'}
                                                         {activeTab === 'reviews' && 'Customer Reviews'}
                                                         {activeTab === 'messages' && 'Contact Messages'}
@@ -347,12 +434,28 @@ const AdminDashboard = () => {
                                                                                                                 </span>
                                                                                                         </td>
                                                                                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                                                                                <button
-                                                                                                                        onClick={() => handleVendorVerification(vendor._id, !vendor.isVerified)}
-                                                                                                                        className={`text-xs px-3 py-1 rounded transition-colors ${vendor.isVerified ? 'text-red-600 bg-red-50 hover:bg-red-100 border border-red-200' : 'text-green-600 bg-green-50 hover:bg-green-100'}`}
-                                                                                                                >
-                                                                                                                        {vendor.isVerified ? 'Revoke Verification' : 'Verify'}
-                                                                                                                </button>
+                                                                                                                <div className="flex justify-end items-center space-x-2">
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleVendorVerification(vendor._id, !vendor.isVerified)}
+                                                                                                                                className={`text-xs px-3 py-1.5 rounded transition-colors ${vendor.isVerified ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200' : 'text-green-600 bg-green-50 hover:bg-green-100 border border-green-200'}`}
+                                                                                                                        >
+                                                                                                                                {vendor.isVerified ? 'Revoke Verification' : 'Verify'}
+                                                                                                                        </button>
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleSoftDelete(vendor._id)}
+                                                                                                                                className="p-1.5 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded transition-colors"
+                                                                                                                                title="Archive Vendor"
+                                                                                                                        >
+                                                                                                                                <Archive size={16} />
+                                                                                                                        </button>
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleDeleteVendor(vendor._id)}
+                                                                                                                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors"
+                                                                                                                                title="Delete Vendor"
+                                                                                                                        >
+                                                                                                                                <Trash2 size={16} />
+                                                                                                                        </button>
+                                                                                                                </div>
                                                                                                         </td>
                                                                                                 </tr>
                                                                                         ))}
@@ -360,6 +463,59 @@ const AdminDashboard = () => {
                                                                         </table>
                                                                         {vendors.length === 0 && (
                                                                                 <div className="p-6 text-center text-slate-500">No vendors found</div>
+                                                                        )}
+                                                                </div>
+                                                        </div>
+                                                )}
+
+                                                {activeTab === 'archived' && (
+                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                <div className="overflow-x-auto">
+                                                                        <table className="min-w-full divide-y divide-slate-200">
+                                                                                <thead className="bg-slate-50">
+                                                                                        <tr>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Business Name</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Owner / Phone</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                                                                                        </tr>
+                                                                                </thead>
+                                                                                <tbody className="bg-white divide-y divide-slate-200">
+                                                                                        {archivedVendors.map((vendor) => (
+                                                                                                <tr key={vendor._id}>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{vendor.businessName}</td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.ownerName} <br /> <span className="text-xs">{vendor.phone}</span></td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.serviceCategory}</td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-slate-100 text-slate-800">
+                                                                                                                        Archived
+                                                                                                                </span>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                <div className="flex justify-end items-center space-x-2">
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleRestoreVendor(vendor._id)}
+                                                                                                                                className="p-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded transition-colors"
+                                                                                                                                title="Restore Vendor"
+                                                                                                                        >
+                                                                                                                                <RefreshCw size={16} />
+                                                                                                                        </button>
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleDeleteVendor(vendor._id)}
+                                                                                                                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors"
+                                                                                                                                title="Permanently Delete"
+                                                                                                                        >
+                                                                                                                                <Trash2 size={16} />
+                                                                                                                        </button>
+                                                                                                                </div>
+                                                                                                        </td>
+                                                                                                </tr>
+                                                                                        ))}
+                                                                                </tbody>
+                                                                        </table>
+                                                                        {archivedVendors.length === 0 && (
+                                                                                <div className="p-6 text-center text-slate-500">No archived vendors found</div>
                                                                         )}
                                                                 </div>
                                                         </div>

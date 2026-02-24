@@ -1,13 +1,21 @@
 // controllers/vendorController.js – CRUD operations for Vendors
 const Vendor = require('../models/Vendor');
+const Lead = require('../models/Lead');
+const Review = require('../models/Review');
 
 // @desc  Get all vendors (with optional filters)
 // @route GET /api/vendors
 const getAllVendors = async (req, res) => {
          try {
-                  const { serviceCategory, block, category, location, isPremium, search, page = 1, limit = 12 } = req.query;
+                  const { serviceCategory, block, category, location, isPremium, search, isDeleted, page = 1, limit = 12 } = req.query;
 
                   const filter = {};
+                  if (isDeleted === 'true') {
+                           filter.isDeleted = true;
+                  } else {
+                           filter.isDeleted = { $ne: true };
+                  }
+
                   // Support both old and new query parameters for category
                   const filterCategory = category || serviceCategory;
                   if (filterCategory) filter.serviceCategory = filterCategory;
@@ -41,8 +49,8 @@ const getAllVendors = async (req, res) => {
 const getFilters = async (req, res) => {
          try {
                   const [categories, locations] = await Promise.all([
-                           Vendor.distinct('serviceCategory', { isVerified: true }),
-                           Vendor.distinct('location.block', { isVerified: true })
+                           Vendor.distinct('serviceCategory', { isVerified: true, isDeleted: { $ne: true } }),
+                           Vendor.distinct('location.block', { isVerified: true, isDeleted: { $ne: true } })
                   ]);
 
                   // Filter out any null or empty strings
@@ -62,7 +70,7 @@ const getFilters = async (req, res) => {
 // @route GET /api/vendors/:id
 const getVendorById = async (req, res) => {
          try {
-                  const vendor = await Vendor.findById(req.params.id);
+                  const vendor = await Vendor.findOne({ _id: req.params.id, isDeleted: { $ne: true } });
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
                   res.json(vendor);
          } catch (error) {
@@ -102,10 +110,47 @@ const deleteVendor = async (req, res) => {
          try {
                   const vendor = await Vendor.findByIdAndDelete(req.params.id);
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
+
+                  // Cascade delete associated leads and reviews
+                  await Lead.deleteMany({ vendorId: req.params.id });
+                  await Review.deleteMany({ vendorId: req.params.id });
+
                   res.json({ message: 'Vendor deleted successfully' });
          } catch (error) {
                   res.status(500).json({ message: 'Failed to delete vendor', error: error.message });
          }
 };
 
-module.exports = { getAllVendors, getFilters, getVendorById, createVendor, updateVendor, deleteVendor };
+// @desc  Soft delete vendor
+// @route PATCH /api/vendors/:id/archive
+const softDeleteVendor = async (req, res) => {
+         try {
+                  const vendor = await Vendor.findByIdAndUpdate(
+                           req.params.id,
+                           { isDeleted: true },
+                           { new: true }
+                  );
+                  if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
+                  res.json({ message: 'Vendor archived successfully' });
+         } catch (error) {
+                  res.status(500).json({ message: 'Failed to archive vendor', error: error.message });
+         }
+};
+
+// @desc  Restore vendor
+// @route PATCH /api/vendors/:id/restore
+const restoreVendor = async (req, res) => {
+         try {
+                  const vendor = await Vendor.findByIdAndUpdate(
+                           req.params.id,
+                           { isDeleted: false },
+                           { new: true }
+                  );
+                  if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
+                  res.json({ message: 'Vendor restored successfully' });
+         } catch (error) {
+                  res.status(500).json({ message: 'Failed to restore vendor', error: error.message });
+         }
+};
+
+module.exports = { getAllVendors, getFilters, getVendorById, createVendor, updateVendor, deleteVendor, softDeleteVendor, restoreVendor };

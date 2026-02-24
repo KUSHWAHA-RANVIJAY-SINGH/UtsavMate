@@ -8,6 +8,8 @@ const {
          createVendor,
          updateVendor,
          deleteVendor,
+         softDeleteVendor,
+         restoreVendor,
 } = require('../controllers/vendorController');
 
 // GET  /api/vendors/filters - get unique filters
@@ -21,5 +23,11 @@ router.route('/').get(getAllVendors).post(createVendor);
 // PUT    /api/vendors/:id   – update
 // DELETE /api/vendors/:id   – delete
 router.route('/:id').get(getVendorById).put(updateVendor).delete(deleteVendor);
+
+// PATCH  /api/vendors/:id/archive - soft delete
+router.route('/:id/archive').patch(softDeleteVendor);
+
+// PATCH  /api/vendors/:id/restore - restore soft deleted vendor
+router.route('/:id/restore').patch(restoreVendor);
 
 module.exports = router;
