@@ -41,16 +41,16 @@ export default function Footer() {
                                                       <h3 className="text-lg font-semibold text-white mb-4">Support &amp; Legal</h3>
                                                       <ul className="space-y-3">
                                                                <li>
-                                                                        <Link href="#" className="hover:text-orange-400 transition-colors">About Us</Link>
+                                                                        <Link href="/about" className="hover:text-orange-400 transition-colors">About Us</Link>
                                                                </li>
                                                                <li>
-                                                                        <Link href="#" className="hover:text-orange-400 transition-colors">Contact Us</Link>
+                                                                        <Link href="/contact" className="hover:text-orange-400 transition-colors">Contact Us</Link>
                                                                </li>
                                                                <li>
-                                                                        <Link href="#" className="hover:text-orange-400 transition-colors">Privacy Policy</Link>
+                                                                        <Link href="/privacy-policy" className="hover:text-orange-400 transition-colors">Privacy Policy</Link>
                                                                </li>
                                                                <li>
-                                                                        <Link href="#" className="hover:text-orange-400 transition-colors">Terms &amp; Conditions</Link>
+                                                                        <Link href="/terms" className="hover:text-orange-400 transition-colors">Terms &amp; Conditions</Link>
                                                                </li>
                                                       </ul>
                                              </div>

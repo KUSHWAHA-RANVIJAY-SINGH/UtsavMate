@@ -20,6 +20,7 @@ app.use('/api/upload', require('./routes/uploadRoutes'));
 app.use('/api/reviews', require('./routes/reviewRoutes'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 
+app.use('/api/contact', require('./routes/contactRoutes'));
 app.use('/api/leads', require('./routes/leads'));
 
 // ── Health Check ────────────────────────────────────────────

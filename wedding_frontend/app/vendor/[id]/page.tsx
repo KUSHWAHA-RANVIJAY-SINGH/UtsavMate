@@ -1,12 +1,18 @@
 // app/vendor/[id]/page.tsx
-import { MapPin, Phone, Star, Shield, ArrowLeft, Image as ImageIcon, CheckCircle, MessageCircle, BadgeCheck } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { Vendor } from '../../components/VendorCard';
 import ContactActions from '../../components/ContactActions';
-import WishlistButton from '../../components/WishlistButton';
 import LightboxGallery from '../../components/LightboxGallery';
 import ReviewSection from '../../components/ReviewSection';
+
+// New Components
+import HeroSection from '../../components/vendor-profile/HeroSection';
+import TabNavigation from '../../components/vendor-profile/TabNavigation';
+import VendorHighlights from '../../components/vendor-profile/VendorHighlights';
+import PricingSection from '../../components/vendor-profile/PricingSection';
+import MobileStickyCTA from '../../components/vendor-profile/MobileStickyCTA';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
@@ -34,8 +40,6 @@ const PLACEHOLDER_COLORS: Record<string, string> = {
          'Clothes on Rent': 'from-emerald-100 to-emerald-200',
 };
 
-
-
 async function getVendor(id: string): Promise<Vendor | null> {
          try {
                   const res = await fetch(`${API_BASE}/api/vendors/${id}`, {
@@ -62,145 +66,76 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
 
          const emoji = CATEGORY_EMOJI[vendor.serviceCategory] ?? '🎊';
          const gradient = PLACEHOLDER_COLORS[vendor.serviceCategory] ?? 'from-gray-100 to-gray-200';
-         const locationStr = [vendor.location.village, vendor.location.block, vendor.location.district]
-                  .filter(Boolean)
-                  .join(', ');
-
-
 
          return (
-                  <div className="min-h-screen bg-slate-50 pt-20 pb-12">
-                           <div className="max-w-5xl mx-auto px-4 mt-8">
+                  <div className="min-h-screen bg-slate-50 relative pb-20 md:pb-12">
+                           <div className="pt-20"></div>
+
+                           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                                     {/* Back Link */}
-                                    <Link href="/vendors" className="inline-flex items-center text-slate-500 hover:text-amber-600 mb-6 transition-colors">
+                                    <Link href="/vendors" className="inline-flex items-center text-slate-500 hover:text-amber-600 mb-4 md:mb-6 transition-colors font-medium">
                                              <ArrowLeft size={16} className="mr-2" />
                                              Back to Vendors
                                     </Link>
 
-                                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                                             {/* Header Image */}
-                                             <div className={`relative h-64 md:h-96 bg-gradient-to-br ${gradient} flex items-center justify-center`}>
-                                                      {vendor.portfolioImages && vendor.portfolioImages.length > 0 ? (
-                                                               // eslint-disable-next-line @next/next/no-img-element
-                                                               <img
-                                                                        src={vendor.portfolioImages[0]}
-                                                                        alt={vendor.businessName}
-                                                                        className="w-full h-full object-cover object-center"
-                                                               />
-                                                      ) : (
-                                                               <span className="text-8xl md:text-9xl drop-shadow-md">{emoji}</span>
-                                                      )}
+                                    {/* Hero Section */}
+                                    <HeroSection vendor={vendor} emoji={emoji} gradient={gradient} />
+                           </div>
 
-                                                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                           {/* Sticky Tabs Navigation */}
+                           <TabNavigation />
 
-                                                      {vendor.isPremium && (
-                                                               <span className="absolute top-4 left-4 badge-premium shadow-lg backdrop-blur-md bg-white/20 border border-white/30 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center">
-                                                                        <Shield size={14} className="mr-1 text-amber-300" /> Premium
-                                                               </span>
-                                                      )}
+                           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-                                                      <div className="absolute top-4 right-4">
-                                                               <WishlistButton vendorId={vendor._id} size={24} className="shadow-lg backdrop-blur-md hover:scale-105" />
-                                                      </div>
+                                             {/* Left Main Content Column */}
+                                             <div className="lg:col-span-2 space-y-12">
 
-                                                      <div className="absolute bottom-6 left-6 right-6 text-white">
-                                                               <span className="inline-block px-3 py-1 rounded-md bg-white/20 backdrop-blur-md border border-white/20 text-sm font-bold mb-3">
-                                                                        {vendor.serviceCategory}
-                                                               </span>
-                                                               <div className="flex items-center gap-3 mb-2">
-                                                                        <h1 className="text-3xl md:text-5xl font-display font-bold shadow-sm inline-flex items-center">
-                                                                                 {vendor.businessName}
-                                                                                 {vendor.isVerified && (
-                                                                                          <BadgeCheck className="text-blue-400 fill-white ml-3 drop-shadow-sm flex-shrink-0" size={32} />
-                                                                                 )}
-                                                                        </h1>
-                                                               </div>
-                                                               <div className="flex flex-wrap items-center gap-4 text-white/90 text-sm md:text-base">
-                                                                        <span className="flex items-center">
-                                                                                 <MapPin size={16} className="mr-1 text-amber-400" /> {locationStr || 'Bhojpur'}
-                                                                        </span>
-                                                                        {vendor.reviewCount > 0 && (
-                                                                                 <span className="flex items-center">
-                                                                                          <Star size={16} className="mr-1 text-amber-400 fill-amber-400" />
-                                                                                          {vendor.rating.toFixed(1)} ({vendor.reviewCount} reviews)
+                                                      {/* Overview Section */}
+                                                      <section id="overview" className="scroll-mt-40">
+                                                               <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center pt-2">
+                                                                        <CheckCircle size={20} className="mr-2 text-amber-500" />
+                                                                        About {vendor.businessName}
+                                                               </h2>
+                                                               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 text-slate-600 leading-relaxed whitespace-pre-line text-[15px] md:text-base">
+                                                                        {vendor.description || (
+                                                                                 <span className="italic text-slate-400">
+                                                                                          This vendor hasn't provided a description yet. Please contact them directly for more details about their services.
                                                                                  </span>
                                                                         )}
                                                                </div>
-                                                      </div>
+                                                      </section>
+
+                                                      {/* Services Section */}
+                                                      <section id="services" className="scroll-mt-40 pt-2">
+                                                               <VendorHighlights vendor={vendor} />
+                                                      </section>
+
+                                                      {/* Gallery Section */}
+                                                      <section id="gallery" className="scroll-mt-40 pt-2">
+                                                               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                                                                        <LightboxGallery images={vendor.portfolioImages} />
+                                                               </div>
+                                                      </section>
+
+                                                      {/* Pricing Section */}
+                                                      <section id="pricing" className="scroll-mt-40 pt-2">
+                                                               <PricingSection pricingStartingAt={vendor.pricingStartingAt} />
+                                                      </section>
+
+                                                      {/* Reviews Section */}
+                                                      <section id="reviews" className="scroll-mt-40 pt-2">
+                                                               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                                                                        <ReviewSection vendorId={vendor._id} vendorName={vendor.businessName} />
+                                                               </div>
+                                                      </section>
+
                                              </div>
 
-                                             {/* Content Area */}
-                                             <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-
-                                                      {/* Left Column (Main Details) */}
-                                                      <div className="md:col-span-2 space-y-8">
-                                                               {/* About */}
-                                                               <section>
-                                                                        <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center">
-                                                                                 <CheckCircle size={20} className="mr-2 text-amber-500" />
-                                                                                 About {vendor.businessName}
-                                                                        </h2>
-                                                                        <div className="text-slate-600 leading-relaxed whitespace-pre-line">
-                                                                                 {vendor.description || (
-                                                                                          <span className="italic text-slate-400">
-                                                                                                   This vendor hasn't provided a description yet. Please contact them directly for more details about their services.
-                                                                                          </span>
-                                                                                 )}
-                                                                        </div>
-                                                               </section>
-
-                                                               {/* Portfolio Images Gallery */}
-                                                               {vendor.portfolioImages && vendor.portfolioImages.length > 1 && (
-                                                                        <LightboxGallery images={vendor.portfolioImages.slice(1)} />
-                                                               )}
-
-                                                               {/* Customer Reviews Section */}
-                                                               <section className="mt-12 pt-8 border-t border-slate-200">
-                                                                        <ReviewSection vendorId={vendor._id} vendorName={vendor.businessName} />
-                                                               </section>
-                                                      </div>
-
-                                                      {/* Right Column (Contact & Pricing Card) */}
-                                                      <div className="md:col-span-1">
-                                                               <div className="bg-slate-50 rounded-xl p-6 border border-slate-200 md:sticky md:top-24">
-                                                                        {/* Pricing */}
-                                                                        <div className="mb-6 pb-6 border-b border-slate-200 text-center">
-                                                                                 <p className="text-sm text-slate-500 uppercase tracking-wider font-semibold mb-1">Starting At</p>
-                                                                                 {vendor.pricingStartingAt > 0 ? (
-                                                                                          <p className="text-3xl font-bold text-slate-900">
-                                                                                                   ₹{vendor.pricingStartingAt.toLocaleString('en-IN')}
-                                                                                          </p>
-                                                                                 ) : (
-                                                                                          <p className="text-lg font-medium text-slate-600 italic mt-2">Price on Request</p>
-                                                                                 )}
-                                                                        </div>
-
-                                                                        {/* Services Provided */}
-                                                                        {(vendor.servicesProvided && vendor.servicesProvided.length > 0) ? (
-                                                                                 <div className="mb-6 pb-6 border-b border-slate-200">
-                                                                                          <h3 className="font-bold text-slate-800 text-sm mb-3">Services Provided:</h3>
-                                                                                          <ul className="space-y-2 text-sm">
-                                                                                                   {vendor.servicesProvided.map((service, idx) => (
-                                                                                                            <li key={idx} className="flex items-start text-slate-700">
-                                                                                                                     <span className="mr-2 mt-0.5">✅</span>
-                                                                                                                     <span className="font-medium">{service}</span>
-                                                                                                            </li>
-                                                                                                   ))}
-                                                                                          </ul>
-                                                                                 </div>
-                                                                        ) : (
-                                                                                 <div className="mb-6 pb-6 border-b border-slate-200">
-                                                                                          <h3 className="font-bold text-slate-800 text-sm mb-3">Services Included:</h3>
-                                                                                          <p className="text-sm text-slate-500 italic flex items-center gap-2">
-                                                                                                   <CheckCircle size={14} className="text-green-500" /> Basic services included
-                                                                                          </p>
-                                                                                 </div>
-                                                                        )}
-
-                                                               </div>
-
-                                                               {/* Contact Details & Actions */}
-                                                               <div className="flex flex-col gap-3 mt-4">
+                                             {/* Right Sidebar Column */}
+                                             <div className="lg:col-span-1 hidden md:block">
+                                                      <div className="sticky top-[150px] space-y-6">
+                                                               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                                                                         <ContactActions
                                                                                  vendorId={vendor._id}
                                                                                  vendorName={vendor.businessName}
@@ -208,11 +143,25 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                                  vendorOwner={vendor.ownerName}
                                                                         />
                                                                </div>
+
+                                                               <div className="bg-slate-800 rounded-2xl p-6 text-white text-center shadow-md border border-slate-700">
+                                                                        <h4 className="font-bold text-amber-400 mb-2">Book via UtsavMate</h4>
+                                                                        <p className="text-sm text-slate-300 leading-relaxed">
+                                                                                 Trusted by thousands of families for their special occasions. Secure & verify.
+                                                                        </p>
+                                                               </div>
                                                       </div>
                                              </div>
 
                                     </div>
                            </div>
+
+                           {/* Mobile Sticky CTA */}
+                           <MobileStickyCTA
+                                    vendorPhone={vendor.phone}
+                                    vendorId={vendor._id}
+                                    vendorName={vendor.businessName}
+                           />
                   </div>
          );
 }

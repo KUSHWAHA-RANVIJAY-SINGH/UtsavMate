@@ -116,17 +116,17 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
                            <div className="flex flex-col gap-3 mt-4">
                                     <button
                                              onClick={(e) => handleActionClick('whatsapp', e)}
-                                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-lg text-white bg-green-500 hover:bg-green-600 shadow-green-500/30 shadow-lg hover:shadow-green-500/50 transition-all duration-300"
+                                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-white bg-[#25D366] hover:bg-[#1ebd5c] shadow-[#25D366]/30 shadow-lg hover:shadow-[#25D366]/50 transition-all duration-300 active:scale-95"
                                     >
-                                             <MessageCircle size={20} />
-                                             WhatsApp Us
+                                             <MessageCircle size={20} className="fill-white" />
+                                             WhatsApp krein
                                     </button>
                                     <button
                                              onClick={(e) => handleActionClick('call', e)}
-                                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-lg text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-300"
+                                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-300 active:scale-95"
                                     >
-                                             <Phone size={18} />
-                                             Call Vendor
+                                             <Phone size={18} className="fill-amber-600" />
+                                             Call karein
                                     </button>
                            </div>
 

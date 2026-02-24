@@ -10,7 +10,8 @@ import {
         Menu,
         X,
         MessageSquare,
-        Trash2
+        Trash2,
+        Mail
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -22,6 +23,7 @@ const AdminDashboard = () => {
         const [vendors, setVendors] = useState([]);
         const [leads, setLeads] = useState([]);
         const [reviews, setReviews] = useState([]);
+        const [messages, setMessages] = useState([]);
         const [isLoading, setIsLoading] = useState(true);
 
         useEffect(() => {
@@ -31,19 +33,22 @@ const AdminDashboard = () => {
         const fetchDashboardData = async () => {
                 setIsLoading(true);
                 try {
-                        const [vendorsRes, leadsRes, reviewsRes] = await Promise.all([
+                        const [vendorsRes, leadsRes, reviewsRes, messagesRes] = await Promise.all([
                                 fetch(`${API_BASE}/api/vendors?limit=1000`),
                                 fetch(`${API_BASE}/api/leads/all`),
-                                fetch(`${API_BASE}/api/reviews/all`)
+                                fetch(`${API_BASE}/api/reviews/all`),
+                                fetch(`${API_BASE}/api/contact/all`)
                         ]);
 
                         const vendorsData = await vendorsRes.json();
                         const leadsData = await leadsRes.json();
                         const reviewsData = await reviewsRes.json();
+                        const messagesData = await messagesRes.json();
 
                         setVendors(vendorsData.vendors || []);
                         setLeads(leadsData || []);
                         setReviews(reviewsData || []);
+                        setMessages(messagesData.data || []);
                 } catch (error) {
                         console.error('Error fetching admin data:', error);
                 } finally {
@@ -123,6 +128,33 @@ const AdminDashboard = () => {
                 }
         };
 
+        const handleMessageStatusUpdate = async (messageId, newStatus) => {
+                try {
+                        const res = await fetch(`${API_BASE}/api/contact/${messageId}/status`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ status: newStatus })
+                        });
+                        if (res.ok) {
+                                setMessages(messages.map(m => m._id === messageId ? { ...m, status: newStatus } : m));
+                        }
+                } catch (error) {
+                        console.error('Failed to update message status', error);
+                }
+        };
+
+        const handleDeleteMessage = async (messageId) => {
+                if (!window.confirm('Are you sure you want to permanently delete this message?')) return;
+                try {
+                        const res = await fetch(`${API_BASE}/api/contact/${messageId}`, { method: 'DELETE' });
+                        if (res.ok) {
+                                setMessages(messages.filter(m => m._id !== messageId));
+                        }
+                } catch (error) {
+                        console.error('Failed to delete message', error);
+                }
+        };
+
         const SidebarItem = ({ icon: Icon, label, id }) => (
                 <button
                         onClick={() => {
@@ -168,6 +200,7 @@ const AdminDashboard = () => {
                                                 <SidebarItem icon={Users} label="Manage Vendors" id="vendors" />
                                                 <SidebarItem icon={FileText} label="Platform Leads" id="leads" />
                                                 <SidebarItem icon={MessageSquare} label="Customer Reviews" id="reviews" />
+                                                <SidebarItem icon={Mail} label="Contact Messages" id="messages" />
                                         </nav>
 
                                         <div className="p-4 border-t border-slate-800">
@@ -205,12 +238,13 @@ const AdminDashboard = () => {
                                                         {activeTab === 'vendors' && 'All Vendors'}
                                                         {activeTab === 'leads' && 'Platform Leads'}
                                                         {activeTab === 'reviews' && 'Customer Reviews'}
+                                                        {activeTab === 'messages' && 'Contact Messages'}
                                                 </h1>
 
                                                 {activeTab === 'dashboard' && (
                                                         <div className="space-y-6">
                                                                 {/* Stats Cards */}
-                                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                                                                         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
                                                                                 <h3 className="text-slate-500 text-sm font-medium uppercase">Total Vendors</h3>
                                                                                 <p className="text-3xl font-bold text-slate-900 mt-2">{vendors.length}</p>
@@ -222,6 +256,10 @@ const AdminDashboard = () => {
                                                                         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
                                                                                 <h3 className="text-slate-500 text-sm font-medium uppercase">Total Leads</h3>
                                                                                 <p className="text-3xl font-bold text-green-600 mt-2">{leads.length}</p>
+                                                                        </div>
+                                                                        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                                                                                <h3 className="text-slate-500 text-sm font-medium uppercase">New Messages</h3>
+                                                                                <p className="text-3xl font-bold text-orange-600 mt-2">{messages.filter(m => m.status === 'New').length}</p>
                                                                         </div>
                                                                 </div>
 
@@ -450,6 +488,71 @@ const AdminDashboard = () => {
                                                                         </table>
                                                                         {reviews.length === 0 && (
                                                                                 <div className="p-6 text-center text-slate-500">No reviews found</div>
+                                                                        )}
+                                                                </div>
+                                                        </div>
+                                                )}
+
+                                                {activeTab === 'messages' && (
+                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                <div className="overflow-x-auto">
+                                                                        <table className="min-w-full divide-y divide-slate-200">
+                                                                                <thead className="bg-slate-50">
+                                                                                        <tr>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Sender</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Message</th>
+                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                                                                                        </tr>
+                                                                                </thead>
+                                                                                <tbody className="bg-white divide-y divide-slate-200">
+                                                                                        {messages.map((message) => (
+                                                                                                <tr key={message._id}>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                                                                                                {new Date(message.createdAt).toLocaleDateString()}
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                                                                                <div className="font-medium text-slate-900">{message.name}</div>
+                                                                                                                <div className="text-slate-500 text-xs">{message.email}</div>
+                                                                                                                <div className="text-slate-500 text-xs">{message.mobile}</div>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 text-sm text-slate-600 max-w-sm">
+                                                                                                                <p className="truncate" title={message.message}>{message.message}</p>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                                                                                                        ${message.status === 'New' ? 'bg-orange-100 text-orange-800' :
+                                                                                                                                message.status === 'Resolved' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}`}>
+                                                                                                                        {message.status}
+                                                                                                                </span>
+                                                                                                        </td>
+                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                <div className="flex justify-end space-x-2">
+                                                                                                                        <select
+                                                                                                                                value={message.status}
+                                                                                                                                onChange={(e) => handleMessageStatusUpdate(message._id, e.target.value)}
+                                                                                                                                className="text-xs border-slate-200 rounded text-slate-600 bg-slate-50 p-1"
+                                                                                                                        >
+                                                                                                                                <option value="New">New</option>
+                                                                                                                                <option value="Read">Read</option>
+                                                                                                                                <option value="Resolved">Resolved</option>
+                                                                                                                        </select>
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleDeleteMessage(message._id)}
+                                                                                                                                className="p-1 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors"
+                                                                                                                                title="Permanently Delete"
+                                                                                                                        >
+                                                                                                                                <Trash2 size={16} />
+                                                                                                                        </button>
+                                                                                                                </div>
+                                                                                                        </td>
+                                                                                                </tr>
+                                                                                        ))}
+                                                                                </tbody>
+                                                                        </table>
+                                                                        {messages.length === 0 && (
+                                                                                <div className="p-6 text-center text-slate-500">No contact messages found</div>
                                                                         )}
                                                                 </div>
                                                         </div>

@@ -38,23 +38,33 @@ export default function LightboxGallery({ images }: LightboxGalleryProps) {
                                     <ImageIcon size={20} className="mr-2 text-amber-500" />
                                     Portfolio Gallery
                            </h2>
-                           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                    {images.map((img, idx) => (
-                                             <div
-                                                      key={idx}
-                                                      onClick={() => openLightbox(idx)}
-                                                      className="aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 bg-slate-50 group relative cursor-pointer"
-                                             >
-                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                      <img
-                                                               src={img}
-                                                               alt={`Portfolio ${idx + 2}`}
-                                                               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                                                               loading="lazy"
-                                                      />
-                                                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
-                                             </div>
-                                    ))}
+                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                                    {images.slice(0, 4).map((img, idx) => {
+                                             const isLast = idx === 3 && images.length > 4;
+                                             return (
+                                                      <div
+                                                               key={idx}
+                                                               onClick={() => openLightbox(isLast ? 0 : idx)}
+                                                               className="aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 bg-slate-50 group relative cursor-pointer"
+                                                      >
+                                                               {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                               <img
+                                                                        src={img}
+                                                                        alt={`Portfolio ${idx + 1}`}
+                                                                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                                                                        loading="lazy"
+                                                               />
+                                                               <div className={`absolute inset-0 transition-colors duration-300 ${isLast ? 'bg-black/50 group-hover:bg-black/60' : 'bg-black/0 group-hover:bg-black/10'}`}></div>
+
+                                                               {isLast && (
+                                                                        <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+                                                                                 <span className="text-2xl font-bold">+{images.length - 4}</span>
+                                                                                 <span className="text-sm font-medium mt-1">View All</span>
+                                                                        </div>
+                                                               )}
+                                                      </div>
+                                             );
+                                    })}
                            </div>
 
                            {isOpen && (
