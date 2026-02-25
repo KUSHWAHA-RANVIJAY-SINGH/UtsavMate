@@ -49,15 +49,22 @@ export default async function CustomerHomePage() {
                                     </div>
 
                                     <div className="relative z-10 max-w-7xl mx-auto px-4 py-20 w-full flex flex-col items-center">
-                                             {/* Location Badge */}
-                                             <div className="glass-dark px-5 py-2 rounded-full flex items-center gap-2 mb-8 animate-float">
-                                                      <span className="relative flex h-3 w-3">
-                                                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                                               <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-                                                      </span>
-                                                      <span className="text-amber-100/90 text-sm font-medium tracking-wide">
-                                                               Serving Ara & Bhojpur, Bihar
-                                                      </span>
+                                             {/* Trust Badge Cluster */}
+                                             <div className="glass-dark px-5 py-3 sm:py-2 rounded-2xl sm:rounded-full flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-8 animate-float text-center">
+                                                      <div className="flex items-center gap-2">
+                                                               <span className="relative flex h-3 w-3">
+                                                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                                                        <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                                                               </span>
+                                                               <span className="text-amber-100/90 text-sm font-medium tracking-wide">
+                                                                        Serving Ara & Bhojpur, Bihar
+                                                               </span>
+                                                      </div>
+                                                      <div className="hidden sm:block w-1 h-1 rounded-full bg-slate-500"></div>
+                                                      <div className="flex items-center gap-1.5 text-emerald-400 text-sm font-semibold tracking-wide">
+                                                               <svg fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                                               Manually Verified Local Vendors
+                                                      </div>
                                              </div>
 
                                              {/* Headline */}
@@ -122,6 +129,43 @@ export default async function CustomerHomePage() {
                                              </div>
                                     </section>
                            )}
+
+                           {/* ── Social Proof / Testimonials ───────────────────── */}
+                           <section className="py-20 bg-white">
+                                    <div className="max-w-7xl mx-auto px-4">
+                                             <div className="text-center mb-16">
+                                                      <div className="flex justify-center mb-4">
+                                                               {[...Array(5)].map((_, i) => (
+                                                                        <svg key={i} className="w-6 h-6 text-amber-500 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                                                               ))}
+                                                      </div>
+                                                      <h2 className="section-title">500+ Happy Families</h2>
+                                                      <p className="section-subtitle">Real experiences from our community in Ara & Bhojpur.</p>
+                                                      <div className="w-24 h-1 bg-gradient-to-r from-amber-300 to-amber-500 mx-auto mt-6 rounded-full"></div>
+                                             </div>
+                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                                      {[
+                                                               { name: "Rahul S.", location: "Ara", feedback: "Found the perfect marriage hall and catering within a day. Saved us so much hassle!" },
+                                                               { name: "Priya P.", location: "Bhojpur", feedback: "The makeup artist was highly professional. Being able to compare prices upfront is a lifesaver." },
+                                                               { name: "Amit K.", location: "Ara", feedback: "Booked our wedding photographer through UtsavMate. Trustworthy vendors and great support!" }
+                                                      ].map(review => (
+                                                               <div key={review.name} className="bg-slate-50 p-8 rounded-3xl border border-slate-100 hover:shadow-lg transition-shadow">
+                                                                        <div className="flex items-center gap-1 text-amber-500 mb-4">
+                                                                                 {"★★★★★"}
+                                                                        </div>
+                                                                        <p className="text-slate-600 italic mb-6 leading-relaxed">"{review.feedback}"</p>
+                                                                        <div className="flex items-center gap-3">
+                                                                                 <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 font-bold">{review.name[0]}</div>
+                                                                                 <div>
+                                                                                          <p className="font-bold text-slate-800">{review.name}</p>
+                                                                                          <p className="text-xs text-slate-500">{review.location}</p>
+                                                                                 </div>
+                                                                        </div>
+                                                               </div>
+                                                      ))}
+                                             </div>
+                                    </div>
+                           </section>
 
                            {/* ── Why UtsavMate (Improved) ───────────────────── */}
                            <section className="py-24 bg-slate-900 text-white relative overflow-hidden">

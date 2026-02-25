@@ -62,11 +62,11 @@ export default function VendorCard({ vendor }: { vendor: Vendor }) {
                            {/* Image / Placeholder */}
                            <div className={`relative h-56 bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}>
                                     {vendor.portfolioImages[0] ? (
-                                             // eslint-disable-next-line @next/next/no-img-element
                                              <img
                                                       src={vendor.portfolioImages[0]}
                                                       alt={vendor.businessName}
                                                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                                      loading="lazy"
                                              />
                                     ) : (
                                              <span className="text-7xl filter drop-shadow-sm transform group-hover:scale-110 transition-transform duration-500">{emoji}</span>

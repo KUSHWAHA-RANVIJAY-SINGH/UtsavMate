@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { MapPin, Heart, Menu, X } from 'lucide-react';
+import { MapPin, Heart, Menu, X, Phone } from 'lucide-react';
 
 export default function Navbar() {
          const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -49,6 +49,12 @@ export default function Navbar() {
                                              <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-100 text-gray-600 px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium cursor-pointer hover:bg-gray-100 transition-colors">
                                                       <MapPin size={14} className="text-orange-500" />
                                                       <span className="truncate max-w-[80px] md:max-w-none">Ara, Bhojpur</span>
+                                             </div>
+
+                                             {/* Support Phone (Desktop) */}
+                                             <div className="hidden md:flex items-center gap-2 border-l border-gray-200 pl-4 ml-2">
+                                                      <Phone size={14} className="text-orange-500" />
+                                                      <a href="tel:+919905281952" className="text-xs lg:text-sm font-bold text-gray-700 hover:text-orange-500 transition-colors">+91 9905281952</a>
                                              </div>
                                     </div>
 
@@ -133,6 +139,11 @@ export default function Navbar() {
                                                       >
                                                                Vendor Login
                                                       </a>
+                                             </div>
+
+                                             <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-center gap-2">
+                                                      <Phone size={16} className="text-orange-500" />
+                                                      <a href="tel:+919905281952" className="text-lg font-bold text-gray-800 hover:text-orange-500 transition-colors">+91 9905281952</a>
                                              </div>
                                     </div>
                            </div>

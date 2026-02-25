@@ -69,7 +69,7 @@ export default function Footer() {
                                                                </li>
                                                                <li className="flex items-center gap-3">
                                                                         <Phone className="w-5 h-5 text-orange-500 shrink-0" />
-                                                                        <a href="tel:+919876543210" className="hover:text-orange-400 transition-colors">+91 9876543210</a>
+                                                                        <a href="tel:+919905281952" className="hover:text-orange-400 transition-colors">+91 9905281952</a>
                                                                </li>
                                                       </ul>
                                                       <div className="flex gap-4">
@@ -84,7 +84,10 @@ export default function Footer() {
                                     </div>
 
                                     {/* Bottom Bar */}
-                                    <div className="border-t border-gray-800 mt-12 pt-8 text-center bg-gray-900">
+                                    <div className="border-t border-gray-800 mt-12 pt-8 pb-4 text-center bg-gray-900">
+                                             <p className="text-sm text-gray-400 max-w-4xl mx-auto mb-6 px-4">
+                                                      <strong className="text-gray-300">Disclaimer:</strong> UtsavMate is a discovery platform designed to connect you with local vendors. All bookings, agreements, and payments happen directly between users and vendors. UtsavMate is not responsible for the services provided by any vendor.
+                                             </p>
                                              <p className="text-sm text-gray-500">
                                                       © 2026 UtsavMate. All rights reserved.
                                              </p>

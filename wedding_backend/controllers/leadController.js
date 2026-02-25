@@ -38,12 +38,15 @@ const getLeadsByVendor = async (req, res) => {
 const updateLeadStatus = async (req, res) => {
          try {
                   const { status } = req.body;
-                  const allowed = ['Pending', 'Accepted', 'Declined'];
-                  if (!allowed.includes(status)) {
+                  let finalStatus = status;
+                  if (status === 'Declined') finalStatus = 'Lost';
+
+                  const allowed = ['Pending', 'Accepted', 'Negotiating', 'Closed', 'Lost'];
+                  if (!allowed.includes(finalStatus)) {
                            return res.status(400).json({ message: `Status must be one of: ${allowed.join(', ')}` });
                   }
 
-                  const lead = await Lead.findByIdAndUpdate(req.params.id, { status }, { new: true });
+                  const lead = await Lead.findByIdAndUpdate(req.params.id, { status: finalStatus }, { new: true });
                   if (!lead) return res.status(404).json({ message: 'Lead not found' });
                   res.json(lead);
          } catch (error) {

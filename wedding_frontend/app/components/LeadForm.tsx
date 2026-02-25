@@ -15,6 +15,8 @@ export default function LeadForm({ vendorId, vendorName }: LeadFormProps) {
                   customerPhone: '',
                   customerEmail: '',
                   eventDate: '',
+                  city: '',
+                  budget: '',
                   message: '',
          });
          const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -28,17 +30,26 @@ export default function LeadForm({ vendorId, vendorName }: LeadFormProps) {
                   setStatus('loading');
                   setErrorMsg('');
                   try {
+                           const payload = {
+                                    customerName: form.customerName,
+                                    customerPhone: form.customerPhone,
+                                    customerEmail: form.customerEmail,
+                                    eventDate: form.eventDate,
+                                    message: `Location: ${form.city || 'Not specified'}\nBudget: ${form.budget || 'Not specified'}\n\n${form.message}`,
+                                    vendorId
+                           };
+
                            const res = await fetch(`${API_BASE}/api/leads`, {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ ...form, vendorId }),
+                                    body: JSON.stringify(payload),
                            });
                            if (!res.ok) {
                                     const data = await res.json();
                                     throw new Error(data.message ?? 'Failed to send request');
                            }
                            setStatus('success');
-                           setForm({ customerName: '', customerPhone: '', customerEmail: '', eventDate: '', message: '' });
+                           setForm({ customerName: '', customerPhone: '', customerEmail: '', eventDate: '', city: '', budget: '', message: '' });
                   } catch (err: unknown) {
                            setStatus('error');
                            setErrorMsg(err instanceof Error ? err.message : 'Something went wrong');
@@ -84,7 +95,7 @@ export default function LeadForm({ vendorId, vendorName }: LeadFormProps) {
                                                                <label className="text-xs font-medium text-gray-600 mb-1 block">Phone *</label>
                                                                <input
                                                                         className="form-input"
-                                                                        placeholder="e.g. 9876543210"
+                                                                        placeholder="e.g. 9905281952"
                                                                         name="customerPhone"
                                                                         type="tel"
                                                                         value={form.customerPhone}
@@ -142,9 +153,9 @@ export default function LeadForm({ vendorId, vendorName }: LeadFormProps) {
                                              <button
                                                       type="submit"
                                                       disabled={status === 'loading'}
-                                                      className="btn-gold w-full"
+                                                      className="btn-gold w-full text-base font-bold py-3 shadow-md hover:shadow-lg transition-all"
                                              >
-                                                      {status === 'loading' ? '⏳ Sending...' : '📩 Send Free Quote Request'}
+                                                      {status === 'loading' ? '⏳ Sending...' : 'Get Free Quotes'}
                                              </button>
 
                                              <p className="text-xs text-center text-gray-400">

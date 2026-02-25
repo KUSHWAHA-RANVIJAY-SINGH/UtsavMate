@@ -1,1 +1,129 @@
-{"vendors":[{"location":{"block":"Ara Sadar","village":"Test Address, Ara, Bihar","district":"Bhojpur"},"_id":"6997c3d5141191907f018120","businessName":"Test Business","ownerName":"Test Vendor","phone":"9876543210","email":"testvendor@example.com","password":"$2b$10$iB9D7k1hLLp7XCaLi0PxZOPlGluuk0LpjGFMHFl2b9voei85rrtfO","role":"vendor","serviceCategory":"Marriage Hall / Lawn","pricingStartingAt":0,"portfolioImages":["https://weddings-platfrom-media.s3.eu-north-1.amazonaws.com/vendor-uploads/1771554325214-457016619-test_image.png"],"isPremium":false,"isVerified":false,"rating":0,"reviewCount":0,"reviews":[],"createdAt":"2026-02-20T02:15:49.327Z","updatedAt":"2026-02-20T02:28:14.953Z","__v":0,"description":""},{"location":{"block":"Koilwar","village":"haripur","district":"Bhojpur"},"_id":"699756a0499c573780bc0cfb","businessName":"kushwaha dj","ownerName":"Raju","phone":"9905281952","email":"raju@gmail.com","password":"$2b$10$.H5fOk0gkEMDliXqFmTopO8H.QA.dPIBDFZ0pTMzRblCRBe./iQtm","role":"vendor","serviceCategory":"Band / DJ / Orchestra","pricingStartingAt":0,"portfolioImages":["https://weddings-platfrom-media.s3.eu-north-1.amazonaws.com/vendor-uploads/1771559929272-428234817-Myimage.jpeg","https://weddings-platfrom-media.s3.eu-north-1.amazonaws.com/vendor-uploads/1771559936396-863253874-photo.jpg"],"isPremium":false,"rating":0,"reviewCount":0,"createdAt":"2026-02-19T18:29:52.131Z","updatedAt":"2026-02-20T03:58:59.491Z","__v":1,"isVerified":true,"reviews":[{"_id":"6997e1759abd685e11a172eb","authorName":"Ramesh Singh","rating":5,"comment":"Bohot badhiya service thi! Time par aaye the aur kaam ek number tha.","createdAt":"2026-02-20T01:52:05.976Z"},{"_id":"6997e1759abd685e11a172ec","authorName":"Sneha Verma","rating":4,"comment":"Good experience overall. Highly recommended for weddings in Ara.","createdAt":"2026-02-20T01:52:05.976Z"}],"description":""},{"location":{"block":"Ara Sadar","village":"DJ Address","district":"Bhojpur"},"isVerified":false,"_id":"69975554499c573780bc0cf0","businessName":"DJ Rock","ownerName":"DJ Vendor","phone":"8888888888","email":"djvendor@example.com","password":"$2b$10$koMY9STFSXiQrWwK.TuYYexobCJT4qIF3RN6HWJ5XZLCo3dCaLgJG","role":"vendor","serviceCategory":"Band / DJ / Orchestra","pricingStartingAt":15000,"portfolioImages":[],"isPremium":false,"rating":0,"reviewCount":0,"createdAt":"2026-02-19T18:24:20.672Z","updatedAt":"2026-02-19T18:24:20.672Z","__v":0,"reviews":[]},{"location":{"block":"Ara Sadar","village":"Curl Address","district":"Bhojpur"},"isVerified":false,"_id":"699752b9f18f8c038b3e0050","businessName":"Curl Vendor Business","ownerName":"Curl Vendor","phone":"9999999999","email":"curlvendor@example.com","password":"$2b$10$3wUV6BJ82LRQD/GMOt9v.uW/BP91uBdkig2tIwpTtb9KWTeKNooSa","role":"vendor","serviceCategory":"Catering","pricingStartingAt":6000,"portfolioImages":[],"isPremium":false,"rating":0,"reviewCount":0,"createdAt":"2026-02-19T18:13:13.869Z","updatedAt":"2026-02-19T18:13:13.869Z","__v":0,"reviews":[]}],"total":4,"page":1,"pages":1}
+{
+         "vendors": [
+                  {
+                           "location": {
+                                    "block": "Ara Sadar",
+                                    "village": "Test Address, Ara, Bihar",
+                                    "district": "Bhojpur"
+                           },
+                           "_id": "6997c3d5141191907f018120",
+                           "businessName": "Test Business",
+                           "ownerName": "Test Vendor",
+                           "phone": "9905281952",
+                           "email": "testvendor@example.com",
+                           "password": "$2b$10$iB9D7k1hLLp7XCaLi0PxZOPlGluuk0LpjGFMHFl2b9voei85rrtfO",
+                           "role": "vendor",
+                           "serviceCategory": "Marriage Hall / Lawn",
+                           "pricingStartingAt": 0,
+                           "portfolioImages": [
+                                    "https://weddings-platfrom-media.s3.eu-north-1.amazonaws.com/vendor-uploads/1771554325214-457016619-test_image.png"
+                           ],
+                           "isPremium": false,
+                           "isVerified": false,
+                           "rating": 0,
+                           "reviewCount": 0,
+                           "reviews": [],
+                           "createdAt": "2026-02-20T02:15:49.327Z",
+                           "updatedAt": "2026-02-20T02:28:14.953Z",
+                           "__v": 0,
+                           "description": ""
+                  },
+                  {
+                           "location": {
+                                    "block": "Koilwar",
+                                    "village": "haripur",
+                                    "district": "Bhojpur"
+                           },
+                           "_id": "699756a0499c573780bc0cfb",
+                           "businessName": "kushwaha dj",
+                           "ownerName": "Raju",
+                           "phone": "9905281952",
+                           "email": "raju@gmail.com",
+                           "password": "$2b$10$.H5fOk0gkEMDliXqFmTopO8H.QA.dPIBDFZ0pTMzRblCRBe./iQtm",
+                           "role": "vendor",
+                           "serviceCategory": "Band / DJ / Orchestra",
+                           "pricingStartingAt": 0,
+                           "portfolioImages": [
+                                    "https://weddings-platfrom-media.s3.eu-north-1.amazonaws.com/vendor-uploads/1771559929272-428234817-Myimage.jpeg",
+                                    "https://weddings-platfrom-media.s3.eu-north-1.amazonaws.com/vendor-uploads/1771559936396-863253874-photo.jpg"
+                           ],
+                           "isPremium": false,
+                           "rating": 0,
+                           "reviewCount": 0,
+                           "createdAt": "2026-02-19T18:29:52.131Z",
+                           "updatedAt": "2026-02-20T03:58:59.491Z",
+                           "__v": 1,
+                           "isVerified": true,
+                           "reviews": [
+                                    {
+                                             "_id": "6997e1759abd685e11a172eb",
+                                             "authorName": "Ramesh Singh",
+                                             "rating": 5,
+                                             "comment": "Bohot badhiya service thi! Time par aaye the aur kaam ek number tha.",
+                                             "createdAt": "2026-02-20T01:52:05.976Z"
+                                    },
+                                    {
+                                             "_id": "6997e1759abd685e11a172ec",
+                                             "authorName": "Sneha Verma",
+                                             "rating": 4,
+                                             "comment": "Good experience overall. Highly recommended for weddings in Ara.",
+                                             "createdAt": "2026-02-20T01:52:05.976Z"
+                                    }
+                           ],
+                           "description": ""
+                  },
+                  {
+                           "location": {
+                                    "block": "Ara Sadar",
+                                    "village": "DJ Address",
+                                    "district": "Bhojpur"
+                           },
+                           "isVerified": false,
+                           "_id": "69975554499c573780bc0cf0",
+                           "businessName": "DJ Rock",
+                           "ownerName": "DJ Vendor",
+                           "phone": "8888888888",
+                           "email": "djvendor@example.com",
+                           "password": "$2b$10$koMY9STFSXiQrWwK.TuYYexobCJT4qIF3RN6HWJ5XZLCo3dCaLgJG",
+                           "role": "vendor",
+                           "serviceCategory": "Band / DJ / Orchestra",
+                           "pricingStartingAt": 15000,
+                           "portfolioImages": [],
+                           "isPremium": false,
+                           "rating": 0,
+                           "reviewCount": 0,
+                           "createdAt": "2026-02-19T18:24:20.672Z",
+                           "updatedAt": "2026-02-19T18:24:20.672Z",
+                           "__v": 0,
+                           "reviews": []
+                  },
+                  {
+                           "location": {
+                                    "block": "Ara Sadar",
+                                    "village": "Curl Address",
+                                    "district": "Bhojpur"
+                           },
+                           "isVerified": false,
+                           "_id": "699752b9f18f8c038b3e0050",
+                           "businessName": "Curl Vendor Business",
+                           "ownerName": "Curl Vendor",
+                           "phone": "9999999999",
+                           "email": "curlvendor@example.com",
+                           "password": "$2b$10$3wUV6BJ82LRQD/GMOt9v.uW/BP91uBdkig2tIwpTtb9KWTeKNooSa",
+                           "role": "vendor",
+                           "serviceCategory": "Catering",
+                           "pricingStartingAt": 6000,
+                           "portfolioImages": [],
+                           "isPremium": false,
+                           "rating": 0,
+                           "reviewCount": 0,
+                           "createdAt": "2026-02-19T18:13:13.869Z",
+                           "updatedAt": "2026-02-19T18:13:13.869Z",
+                           "__v": 0,
+                           "reviews": []
+                  }
+         ],
+         "total": 4,
+         "page": 1,
+         "pages": 1
+}

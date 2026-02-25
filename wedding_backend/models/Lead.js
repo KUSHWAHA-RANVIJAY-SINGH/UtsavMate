@@ -34,7 +34,7 @@ const leadSchema = new mongoose.Schema(
                   },
                   status: {
                            type: String,
-                           enum: ['Pending', 'Accepted', 'Declined'],
+                           enum: ['Pending', 'Accepted', 'Negotiating', 'Closed', 'Lost'],
                            default: 'Pending',
                   },
          },
