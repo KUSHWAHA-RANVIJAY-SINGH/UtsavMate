@@ -17,6 +17,9 @@ const ProfileTab = ({
          handleAddService,
          handleRemoveService
 }) => {
+         const isPremium = user?.isPremium || false;
+         const isAtLimit = !isPremium && (formData.portfolioImages?.length || 0) >= 5;
+
          return (
                   <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-fade-in-up">
                            <div className="h-40 bg-gradient-to-r from-rose-400 to-orange-400 relative group">
@@ -225,22 +228,28 @@ const ProfileTab = ({
                                                       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
                                                                <h3 className="text-lg font-bold text-slate-800 border-b border-slate-200 pb-3 mb-5 flex justify-between items-center">
                                                                         <span>Media Gallery</span>
-                                                                        <span className="text-xs font-medium bg-slate-200 text-slate-600 px-2 py-1 rounded-full">{formData.portfolioImages?.length || 0} / 5</span>
+                                                                        <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${isPremium ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600'}`}>
+                                                                                 {isPremium ? `${formData.portfolioImages?.length || 0} Uploaded` : `${formData.portfolioImages?.length || 0} / 5`}
+                                                                        </span>
                                                                </h3>
 
-                                                               <div className={`border-2 border-dashed ${isUploading ? 'border-rose-300 bg-rose-50/50' : 'border-slate-300 bg-white hover:border-rose-400 hover:bg-rose-50'} rounded-2xl p-8 transition-all text-center relative group mb-6 cursor-pointer`}>
+                                                               <div className={`border-2 border-dashed ${isUploading ? 'border-rose-300 bg-rose-50/50' : isAtLimit ? 'border-slate-200 bg-slate-50 opacity-70 cursor-not-allowed' : 'border-slate-300 bg-white hover:border-rose-400 hover:bg-rose-50 cursor-pointer'} rounded-2xl p-8 transition-all text-center relative group mb-6`}>
                                                                         <input
                                                                                  type="file"
-                                                                                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                                                                                 className={`absolute inset-0 w-full h-full opacity-0 z-10 ${isAtLimit ? 'cursor-not-allowed hidden' : 'cursor-pointer'}`}
                                                                                  accept="image/*,video/*"
-                                                                                 disabled={isUploading}
+                                                                                 disabled={isUploading || isAtLimit}
                                                                                  onChange={handleFileUpload}
                                                                         />
-                                                                        <div className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm transition-transform ${isUploading ? 'bg-white scale-110' : 'bg-rose-100 group-hover:scale-110 group-hover:bg-rose-200'}`}>
-                                                                                 {isUploading ? <Loader2 className="text-rose-500 animate-spin" size={28} /> : <ImageIcon className="text-rose-600" size={28} />}
+                                                                        <div className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm transition-transform ${isUploading ? 'bg-white scale-110' : isAtLimit ? 'bg-slate-200' : 'bg-rose-100 group-hover:scale-110 group-hover:bg-rose-200'}`}>
+                                                                                 {isUploading ? <Loader2 className="text-rose-500 animate-spin" size={28} /> : <ImageIcon className={isAtLimit ? "text-slate-400" : "text-rose-600"} size={28} />}
                                                                         </div>
-                                                                        <h4 className="font-bold text-slate-800 text-lg">{isUploading ? 'Uploading magical pixels...' : 'Add Photos or Videos'}</h4>
-                                                                        <p className="text-sm text-slate-500 mt-1">Drag and drop or click to browse</p>
+                                                                        <h4 className="font-bold text-slate-800 text-lg">
+                                                                                 {isUploading ? 'Uploading magical pixels...' : isAtLimit ? 'Upload Limit Reached' : 'Add Photos or Videos'}
+                                                                        </h4>
+                                                                        <p className="text-sm text-slate-500 mt-1">
+                                                                                 {isAtLimit ? 'Upgrade to Premium for unlimited uploads' : 'Drag and drop or click to browse'}
+                                                                        </p>
                                                                </div>
 
                                                                {formData.portfolioImages && formData.portfolioImages.length > 0 && (

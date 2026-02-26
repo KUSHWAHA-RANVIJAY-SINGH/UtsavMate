@@ -45,7 +45,10 @@ const AdminDashboard = () => {
                 businessName: '',
                 ownerName: '',
                 phone: '',
-                serviceCategory: ''
+                serviceCategory: '',
+                isPremium: false,
+                premiumExpiry: '',
+                offlineAmountPaid: ''
         });
         const [isSaving, setIsSaving] = useState(false);
 
@@ -209,13 +212,22 @@ const AdminDashboard = () => {
                 setViewingVendor(vendor);
         };
 
+        const getDefaultExpiryDate = () => {
+                const date = new Date();
+                date.setMonth(date.getMonth() + 1);
+                return date.toISOString().split('T')[0];
+        };
+
         const handleEditClick = (vendor) => {
                 setEditingVendor(vendor);
                 setEditFormData({
                         businessName: vendor.businessName || '',
                         ownerName: vendor.ownerName || '',
                         phone: vendor.phone || '',
-                        serviceCategory: vendor.serviceCategory || ''
+                        serviceCategory: vendor.serviceCategory || '',
+                        isPremium: vendor.isPremium || false,
+                        premiumExpiry: vendor.premiumExpiry ? new Date(vendor.premiumExpiry).toISOString().split('T')[0] : getDefaultExpiryDate(),
+                        offlineAmountPaid: vendor.offlineAmountPaid || ''
                 });
         };
 
@@ -948,6 +960,48 @@ const AdminDashboard = () => {
                                                                                 <option value="Photography & Video">Photography & Video</option>
                                                                                 <option value="Clothes on Rent">Clothes on Rent</option>
                                                                         </select>
+                                                                </div>
+
+                                                                {/* Premium Grant Section */}
+                                                                <div className="mt-6 p-4 border border-amber-200 bg-amber-50 rounded-lg">
+                                                                        <label className="flex items-center space-x-3 cursor-pointer mb-2">
+                                                                                <div className="relative">
+                                                                                        <input
+                                                                                                type="checkbox"
+                                                                                                className="sr-only"
+                                                                                                checked={editFormData.isPremium}
+                                                                                                onChange={(e) => setEditFormData({ ...editFormData, isPremium: e.target.checked })}
+                                                                                        />
+                                                                                        <div className={`block w-10 h-6 rounded-full transition-colors ${editFormData.isPremium ? 'bg-amber-500' : 'bg-slate-300'}`}></div>
+                                                                                        <div className={`absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${editFormData.isPremium ? 'transform translate-x-4' : ''}`}></div>
+                                                                                </div>
+                                                                                <span className="text-sm font-semibold text-amber-900">⭐ Grant Premium Partner Status</span>
+                                                                        </label>
+
+                                                                        {editFormData.isPremium && (
+                                                                                <div className="mt-4 space-y-4 border-t border-amber-200 pt-4">
+                                                                                        <div>
+                                                                                                <label className="block text-sm font-medium text-amber-900 mb-1.5">Premium Expiry Date</label>
+                                                                                                <input
+                                                                                                        type="date"
+                                                                                                        value={editFormData.premiumExpiry}
+                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, premiumExpiry: e.target.value })}
+                                                                                                        className="w-full px-4 py-2.5 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
+                                                                                                />
+                                                                                        </div>
+                                                                                        <div>
+                                                                                                <label className="block text-sm font-medium text-amber-900 mb-1.5">Amount Collected (Offline - ₹)</label>
+                                                                                                <input
+                                                                                                        type="number"
+                                                                                                        min="0"
+                                                                                                        placeholder="e.g. 500, 999 or 0 for free"
+                                                                                                        value={editFormData.offlineAmountPaid}
+                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, offlineAmountPaid: e.target.value })}
+                                                                                                        className="w-full px-4 py-2.5 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
+                                                                                                />
+                                                                                        </div>
+                                                                                </div>
+                                                                        )}
                                                                 </div>
                                                         </form>
                                                         <div className="p-6 border-t border-slate-100 flex gap-3 justify-end bg-slate-50">

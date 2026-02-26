@@ -1,7 +1,9 @@
 import React from 'react';
 import { CreditCard, CheckCircle2, Zap } from 'lucide-react';
 
-const SubscriptionTab = () => {
+const SubscriptionTab = ({ user }) => {
+         const isPremium = user?.isPremium || false;
+
          return (
                   <div className="space-y-8 animate-fade-in-up">
                            {/* Header */}
@@ -43,16 +45,21 @@ const SubscriptionTab = () => {
                                                       ))}
                                              </ul>
 
-                                             <button className="w-full py-4 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors">
-                                                      Current Plan
+                                             <button
+                                                      className={`w-full py-4 rounded-xl font-bold transition-colors ${isPremium
+                                                               ? 'bg-slate-50 text-slate-400 border border-slate-200 hover:bg-slate-100 hover:text-slate-600'
+                                                               : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                                               }`}
+                                             >
+                                                      {isPremium ? 'Downgrade to Basic' : 'Current Plan'}
                                              </button>
                                     </div>
 
                                     {/* Premium Plan */}
-                                    <div className="bg-slate-900 rounded-3xl p-8 border border-slate-800 shadow-2xl relative overflow-hidden group flex flex-col transform md:-translate-y-4">
+                                    <div className={`bg-slate-900 rounded-3xl p-8 border ${isPremium ? 'border-green-500' : 'border-slate-800'} shadow-2xl relative overflow-hidden group flex flex-col transform md:-translate-y-4`}>
                                              <div className="absolute top-0 right-0 p-3">
-                                                      <div className="bg-gradient-to-r from-rose-400 to-orange-400 text-white text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-lg">
-                                                               Most Popular
+                                                      <div className={`text-white text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-lg ${isPremium ? 'bg-green-500' : 'bg-gradient-to-r from-rose-400 to-orange-400'}`}>
+                                                               {isPremium ? 'Active Plan' : 'Most Popular'}
                                                       </div>
                                              </div>
                                              <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-rose-500 rounded-full blur-[80px] opacity-20"></div>
@@ -77,15 +84,22 @@ const SubscriptionTab = () => {
                                                                "Advanced analytics & insights"
                                                       ].map((feature, i) => (
                                                                <li key={i} className={`flex items-center gap-3 ${i === 0 ? 'text-slate-400 font-semibold mb-6' : 'text-slate-200 font-medium'}`}>
-                                                                        {i !== 0 && <CheckCircle2 size={20} className="text-rose-400" />}
+                                                                        {i !== 0 && <CheckCircle2 size={20} className={isPremium ? "text-green-400" : "text-rose-400"} />}
                                                                         <span>{feature}</span>
                                                                </li>
                                                       ))}
                                              </ul>
 
-                                             <button className="w-full py-4 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold hover:from-rose-600 hover:to-orange-600 transition-all shadow-lg shadow-rose-500/25 active:scale-95 relative z-10">
-                                                      Upgrade to Premium
-                                             </button>
+                                             {isPremium ? (
+                                                      <div className="w-full py-4 rounded-xl bg-green-500/10 text-green-400 font-bold text-center border border-green-500/30 relative z-10 flex items-center justify-center gap-2">
+                                                               <CheckCircle2 size={20} />
+                                                               Current Active Plan
+                                                      </div>
+                                             ) : (
+                                                      <button className="w-full py-4 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold hover:from-rose-600 hover:to-orange-600 transition-all shadow-lg shadow-rose-500/25 active:scale-95 relative z-10">
+                                                               Upgrade to Premium
+                                                      </button>
+                                             )}
                                     </div>
 
                            </div>

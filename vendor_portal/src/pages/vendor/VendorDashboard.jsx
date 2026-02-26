@@ -67,6 +67,12 @@ const VendorDashboard = () => {
                 const file = event.target.files[0];
                 if (!file) return;
 
+                const isPremium = user?.isPremium || false;
+                if (!isPremium && (formData.portfolioImages?.length || 0) >= 5) {
+                        alert('Free plan is limited to 5 images. Upgrade to Premium for unlimited uploads!');
+                        return;
+                }
+
                 setIsUploading(true);
                 const uploadData = new FormData();
                 uploadData.append('file', file);
@@ -355,7 +361,7 @@ const VendorDashboard = () => {
                                                                 updateLeadStatus={updateLeadStatus}
                                                         />
                                                 )}
-                                                {activeTab === 'subscription' && <SubscriptionTab />}
+                                                {activeTab === 'subscription' && <SubscriptionTab user={user} />}
                                         </div>
                                 </main>
                         </div>
