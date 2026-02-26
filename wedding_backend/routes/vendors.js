@@ -4,6 +4,7 @@ const router = express.Router();
 const {
          getAllVendors,
          getFilters,
+         getCategoryCounts,
          getVendorById,
          createVendor,
          updateVendor,
@@ -14,6 +15,9 @@ const {
 
 // GET  /api/vendors/filters - get unique filters
 router.route('/filters').get(getFilters);
+
+// GET  /api/vendors/category-counts - get verified vendor counts per category
+router.route('/category-counts').get(getCategoryCounts);
 
 // GET  /api/vendors         – list (with filters & pagination)
 // POST /api/vendors         – create

@@ -66,6 +66,28 @@ const getFilters = async (req, res) => {
          }
 };
 
+// @desc  Get verified vendor counts by category
+// @route GET /api/vendors/category-counts
+const getCategoryCounts = async (req, res) => {
+         try {
+                  const counts = await Vendor.aggregate([
+                           { $match: { isVerified: true, isDeleted: { $ne: true } } },
+                           { $group: { _id: "$serviceCategory", count: { $sum: 1 } } }
+                  ]);
+
+                  const result = {};
+                  counts.forEach(c => {
+                           if (c._id) {
+                                    result[c._id] = c.count;
+                           }
+                  });
+
+                  res.json(result);
+         } catch (error) {
+                  res.status(500).json({ message: 'Failed to get category counts', error: error.message });
+         }
+};
+
 // @desc  Get single vendor by ID
 // @route GET /api/vendors/:id
 const getVendorById = async (req, res) => {
@@ -153,4 +175,4 @@ const restoreVendor = async (req, res) => {
          }
 };
 
-module.exports = { getAllVendors, getFilters, getVendorById, createVendor, updateVendor, deleteVendor, softDeleteVendor, restoreVendor };
+module.exports = { getAllVendors, getFilters, getCategoryCounts, getVendorById, createVendor, updateVendor, deleteVendor, softDeleteVendor, restoreVendor };

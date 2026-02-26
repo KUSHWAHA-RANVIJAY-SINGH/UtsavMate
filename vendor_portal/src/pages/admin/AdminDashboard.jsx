@@ -13,7 +13,11 @@ import {
         Trash2,
         Mail,
         Archive,
-        RefreshCw
+        RefreshCw,
+        Search,
+        Eye,
+        Edit2,
+        Filter
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -29,6 +33,21 @@ const AdminDashboard = () => {
         const [reviews, setReviews] = useState([]);
         const [messages, setMessages] = useState([]);
         const [isLoading, setIsLoading] = useState(true);
+
+        // Search & Filter state
+        const [searchQuery, setSearchQuery] = useState('');
+        const [statusFilter, setStatusFilter] = useState('All');
+
+        // Edit & View state
+        const [editingVendor, setEditingVendor] = useState(null);
+        const [viewingVendor, setViewingVendor] = useState(null);
+        const [editFormData, setEditFormData] = useState({
+                businessName: '',
+                ownerName: '',
+                phone: '',
+                serviceCategory: ''
+        });
+        const [isSaving, setIsSaving] = useState(false);
 
         useEffect(() => {
                 fetchDashboardData();
@@ -184,6 +203,45 @@ const AdminDashboard = () => {
                                 </div>
                         </div>
                 ), { duration: Infinity });
+        };
+
+        const handleViewClick = (vendor) => {
+                setViewingVendor(vendor);
+        };
+
+        const handleEditClick = (vendor) => {
+                setEditingVendor(vendor);
+                setEditFormData({
+                        businessName: vendor.businessName || '',
+                        ownerName: vendor.ownerName || '',
+                        phone: vendor.phone || '',
+                        serviceCategory: vendor.serviceCategory || ''
+                });
+        };
+
+        const handleSaveEdit = async (e) => {
+                e.preventDefault();
+                setIsSaving(true);
+                try {
+                        const res = await fetch(`${API_BASE}/api/vendors/${editingVendor._id}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(editFormData)
+                        });
+
+                        if (res.ok) {
+                                setVendors(vendors.map(v => v._id === editingVendor._id ? { ...v, ...editFormData } : v));
+                                toast.success("Vendor updated successfully");
+                                setEditingVendor(null);
+                        } else {
+                                toast.error("Failed to update vendor");
+                        }
+                } catch (error) {
+                        console.error("Error updating vendor", error);
+                        toast.error("Error updating vendor");
+                } finally {
+                        setIsSaving(false);
+                }
         };
 
         const handleRestoreVendor = async (vendorId) => {
@@ -409,64 +467,121 @@ const AdminDashboard = () => {
                                                         </div>
                                                 )}
 
-                                                {activeTab === 'vendors' && (
-                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                                                <div className="overflow-x-auto">
-                                                                        <table className="min-w-full divide-y divide-slate-200">
-                                                                                <thead className="bg-slate-50">
-                                                                                        <tr>
-                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Business Name</th>
-                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Owner / Phone</th>
-                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category</th>
-                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                                                                                                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                                                                                        </tr>
-                                                                                </thead>
-                                                                                <tbody className="bg-white divide-y divide-slate-200">
-                                                                                        {vendors.map((vendor) => (
-                                                                                                <tr key={vendor._id}>
-                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{vendor.businessName}</td>
-                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.ownerName} <br /> <span className="text-xs">{vendor.phone}</span></td>
-                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.serviceCategory}</td>
-                                                                                                        <td className="px-6 py-4 whitespace-nowrap">
-                                                                                                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${vendor.isVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                                                                                                                        {vendor.isVerified ? 'Verified' : 'Pending'}
-                                                                                                                </span>
-                                                                                                        </td>
-                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                                                                                <div className="flex justify-end items-center space-x-2">
-                                                                                                                        <button
-                                                                                                                                onClick={() => handleVendorVerification(vendor._id, !vendor.isVerified)}
-                                                                                                                                className={`text-xs px-3 py-1.5 rounded transition-colors ${vendor.isVerified ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200' : 'text-green-600 bg-green-50 hover:bg-green-100 border border-green-200'}`}
-                                                                                                                        >
-                                                                                                                                {vendor.isVerified ? 'Revoke Verification' : 'Verify'}
-                                                                                                                        </button>
-                                                                                                                        <button
-                                                                                                                                onClick={() => handleSoftDelete(vendor._id)}
-                                                                                                                                className="p-1.5 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded transition-colors"
-                                                                                                                                title="Archive Vendor"
-                                                                                                                        >
-                                                                                                                                <Archive size={16} />
-                                                                                                                        </button>
-                                                                                                                        <button
-                                                                                                                                onClick={() => handleDeleteVendor(vendor._id)}
-                                                                                                                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors"
-                                                                                                                                title="Delete Vendor"
-                                                                                                                        >
-                                                                                                                                <Trash2 size={16} />
-                                                                                                                        </button>
-                                                                                                                </div>
-                                                                                                        </td>
-                                                                                                </tr>
-                                                                                        ))}
-                                                                                </tbody>
-                                                                        </table>
-                                                                        {vendors.length === 0 && (
-                                                                                <div className="p-6 text-center text-slate-500">No vendors found</div>
-                                                                        )}
+                                                {activeTab === 'vendors' && (() => {
+                                                        const filteredVendors = vendors.filter(vendor => {
+                                                                const searchLower = searchQuery.toLowerCase();
+                                                                const matchesSearch =
+                                                                        vendor.businessName?.toLowerCase().includes(searchLower) ||
+                                                                        vendor.phone?.includes(searchQuery);
+
+                                                                let matchesStatus = true;
+                                                                if (statusFilter === 'Pending') matchesStatus = !vendor.isVerified;
+                                                                if (statusFilter === 'Verified') matchesStatus = vendor.isVerified;
+
+                                                                return matchesSearch && matchesStatus;
+                                                        });
+
+                                                        return (
+                                                                <div className="flex flex-col gap-6">
+                                                                        {/* Search & Filter Bar */}
+                                                                        <div className="flex flex-col sm:flex-row gap-4 justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                                                                                <div className="relative w-full sm:w-96">
+                                                                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                                                                                        <input
+                                                                                                type="text"
+                                                                                                placeholder="Search by business name or phone..."
+                                                                                                value={searchQuery}
+                                                                                                onChange={(e) => setSearchQuery(e.target.value)}
+                                                                                                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                                                                        />
+                                                                                </div>
+                                                                                <div className="flex items-center gap-2 w-full sm:w-auto">
+                                                                                        <Filter className="text-slate-400" size={20} />
+                                                                                        <select
+                                                                                                value={statusFilter}
+                                                                                                onChange={(e) => setStatusFilter(e.target.value)}
+                                                                                                className="w-full sm:w-auto px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                        >
+                                                                                                <option value="All">All Statuses</option>
+                                                                                                <option value="Pending">Pending</option>
+                                                                                                <option value="Verified">Verified</option>
+                                                                                        </select>
+                                                                                </div>
+                                                                        </div>
+
+                                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                                <div className="overflow-x-auto">
+                                                                                        <table className="min-w-full divide-y divide-slate-200">
+                                                                                                <thead className="bg-slate-50">
+                                                                                                        <tr>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Business Name</th>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Owner / Phone</th>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Category</th>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                                                                                                        </tr>
+                                                                                                </thead>
+                                                                                                <tbody className="bg-white divide-y divide-slate-200">
+                                                                                                        {filteredVendors.map((vendor) => (
+                                                                                                                <tr key={vendor._id}>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{vendor.businessName}</td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.ownerName} <br /> <span className="text-xs">{vendor.phone}</span></td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{vendor.serviceCategory}</td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${vendor.isVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                                                                                                                        {vendor.isVerified ? 'Verified' : 'Pending'}
+                                                                                                                                </span>
+                                                                                                                        </td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                                <div className="flex justify-end items-center space-x-2">
+                                                                                                                                        <button
+                                                                                                                                                onClick={() => handleVendorVerification(vendor._id, !vendor.isVerified)}
+                                                                                                                                                className={`text-xs px-3 py-1.5 rounded transition-colors ${vendor.isVerified ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200' : 'text-green-600 bg-green-50 hover:bg-green-100 border border-green-200'}`}
+                                                                                                                                        >
+                                                                                                                                                {vendor.isVerified ? 'Revoke Verification' : 'Verify'}
+                                                                                                                                        </button>
+                                                                                                                                        <button
+                                                                                                                                                onClick={() => handleViewClick(vendor)}
+                                                                                                                                                className="p-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded transition-colors"
+                                                                                                                                                title="View Vendor"
+                                                                                                                                        >
+                                                                                                                                                <Eye size={16} />
+                                                                                                                                        </button>
+                                                                                                                                        <button
+                                                                                                                                                onClick={() => handleEditClick(vendor)}
+                                                                                                                                                className="p-1.5 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded transition-colors"
+                                                                                                                                                title="Edit Vendor"
+                                                                                                                                        >
+                                                                                                                                                <Edit2 size={16} />
+                                                                                                                                        </button>
+                                                                                                                                        <button
+                                                                                                                                                onClick={() => handleSoftDelete(vendor._id)}
+                                                                                                                                                className="p-1.5 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded transition-colors"
+                                                                                                                                                title="Archive Vendor"
+                                                                                                                                        >
+                                                                                                                                                <Archive size={16} />
+                                                                                                                                        </button>
+                                                                                                                                        <button
+                                                                                                                                                onClick={() => handleDeleteVendor(vendor._id)}
+                                                                                                                                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors"
+                                                                                                                                                title="Delete Vendor"
+                                                                                                                                        >
+                                                                                                                                                <Trash2 size={16} />
+                                                                                                                                        </button>
+                                                                                                                                </div>
+                                                                                                                        </td>
+                                                                                                                </tr>
+                                                                                                        ))}
+                                                                                                </tbody>
+                                                                                        </table>
+                                                                                        {filteredVendors.length === 0 && (
+                                                                                                <div className="p-6 text-center text-slate-500">No vendors found</div>
+                                                                                        )}
+                                                                                </div>
+                                                                        </div>
                                                                 </div>
-                                                        </div>
-                                                )}
+                                                        );
+                                                })()}
 
                                                 {activeTab === 'archived' && (
                                                         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -716,6 +831,146 @@ const AdminDashboard = () => {
                                         </div>
                                 </main>
                         </div>
+
+                        {/* View Modal */}
+                        {viewingVendor && (
+                                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                                        <div className="absolute inset-0 bg-black bg-opacity-50 transition-opacity" onClick={() => setViewingVendor(null)}></div>
+                                        <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden relative z-10">
+                                                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                                                        <h3 className="text-lg font-bold text-slate-900">Vendor Details</h3>
+                                                        <button onClick={() => setViewingVendor(null)} className="text-slate-400 hover:text-slate-600 bg-white p-1 rounded-full shadow-sm">
+                                                                <X size={20} />
+                                                        </button>
+                                                </div>
+                                                <div className="p-6 space-y-4 text-sm">
+                                                        <div>
+                                                                <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Business Name</p>
+                                                                <p className="font-medium text-slate-900 text-base">{viewingVendor.businessName}</p>
+                                                        </div>
+                                                        <div className="grid grid-cols-2 gap-4">
+                                                                <div>
+                                                                        <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Owner Name</p>
+                                                                        <p className="font-medium text-slate-900">{viewingVendor.ownerName}</p>
+                                                                </div>
+                                                                <div>
+                                                                        <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Phone Number</p>
+                                                                        <p className="font-medium text-slate-900">{viewingVendor.phone}</p>
+                                                                </div>
+                                                        </div>
+                                                        <div>
+                                                                <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Service Category</p>
+                                                                <span className="inline-block bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-medium">
+                                                                        {viewingVendor.serviceCategory || viewingVendor.category || 'N/A'}
+                                                                </span>
+                                                        </div>
+                                                        <div>
+                                                                <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Verification Status</p>
+                                                                <span className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${viewingVendor.isVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                                                        {viewingVendor.isVerified ? 'Verified' : 'Pending Review'}
+                                                                </span>
+                                                        </div>
+                                                </div>
+                                                <div className="p-4 border-t border-slate-100 flex justify-end bg-slate-50">
+                                                        <button
+                                                                onClick={() => setViewingVendor(null)}
+                                                                className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+                                                        >
+                                                                Close
+                                                        </button>
+                                                </div>
+                                        </div>
+                                </div>
+                        )}
+
+                        {/* Edit Slide-over */}
+                        {editingVendor && (
+                                <div className="fixed inset-0 z-50 overflow-hidden">
+                                        <div
+                                                className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
+                                                onClick={() => setEditingVendor(null)}
+                                        />
+                                        <div className="fixed inset-y-0 right-0 max-w-md w-full flex">
+                                                <div className="w-full h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out z-10">
+                                                        <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-white shadow-sm z-20">
+                                                                <h3 className="text-lg font-bold text-slate-900">Edit Vendor Profile</h3>
+                                                                <button onClick={() => setEditingVendor(null)} className="text-slate-400 hover:text-slate-600 bg-slate-50 p-1.5 rounded-full transition-colors">
+                                                                        <X size={20} />
+                                                                </button>
+                                                        </div>
+                                                        <form onSubmit={handleSaveEdit} className="flex-1 overflow-y-auto p-6 space-y-5">
+                                                                <div>
+                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Business Name</label>
+                                                                        <input
+                                                                                type="text"
+                                                                                value={editFormData.businessName}
+                                                                                onChange={(e) => setEditFormData({ ...editFormData, businessName: e.target.value })}
+                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                required
+                                                                        />
+                                                                </div>
+                                                                <div>
+                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Owner Name</label>
+                                                                        <input
+                                                                                type="text"
+                                                                                value={editFormData.ownerName}
+                                                                                onChange={(e) => setEditFormData({ ...editFormData, ownerName: e.target.value })}
+                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                required
+                                                                        />
+                                                                </div>
+                                                                <div>
+                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone Number</label>
+                                                                        <input
+                                                                                type="text"
+                                                                                value={editFormData.phone}
+                                                                                onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                required
+                                                                        />
+                                                                </div>
+                                                                <div>
+                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Category</label>
+                                                                        <select
+                                                                                value={editFormData.serviceCategory}
+                                                                                onChange={(e) => setEditFormData({ ...editFormData, serviceCategory: e.target.value })}
+                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white transition-shadow"
+                                                                                required
+                                                                        >
+                                                                                <option value="">Select Category</option>
+                                                                                <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
+                                                                                <option value="Catering">Catering</option>
+                                                                                <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
+                                                                                <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
+                                                                                <option value="Decoration">Decoration</option>
+                                                                                <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
+                                                                                <option value="Makeup Artist">Makeup Artist</option>
+                                                                                <option value="Photography & Video">Photography & Video</option>
+                                                                                <option value="Clothes on Rent">Clothes on Rent</option>
+                                                                        </select>
+                                                                </div>
+                                                        </form>
+                                                        <div className="p-6 border-t border-slate-100 flex gap-3 justify-end bg-slate-50">
+                                                                <button
+                                                                        type="button"
+                                                                        onClick={() => setEditingVendor(null)}
+                                                                        className="px-5 py-2.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+                                                                >
+                                                                        Cancel
+                                                                </button>
+                                                                <button
+                                                                        type="submit"
+                                                                        disabled={isSaving}
+                                                                        onClick={handleSaveEdit}
+                                                                        className="px-5 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-70 flex items-center gap-2"
+                                                                >
+                                                                        {isSaving ? 'Saving...' : 'Save Changes'}
+                                                                </button>
+                                                        </div>
+                                                </div>
+                                        </div>
+                                </div>
+                        )}
                 </div>
         );
 };
