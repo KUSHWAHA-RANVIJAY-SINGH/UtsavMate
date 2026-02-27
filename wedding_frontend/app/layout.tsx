@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://utsavmate.in'),
   title: {
     default: 'UtsavMate – Wedding Services in Ara, Bhojpur',
     template: '%s | UtsavMate',
@@ -20,12 +21,16 @@ export const metadata: Metadata = {
     'UtsavMate',
   ],
   authors: [{ name: 'UtsavMate' }],
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || 'YOUR_GOOGLE_VERIFICATION_CODE',
+  },
   openGraph: {
     type: 'website',
     locale: 'hi_IN',
     siteName: 'UtsavMate',
     title: 'UtsavMate – Wedding Services in Ara, Bhojpur',
     description: 'Book trusted local wedding vendors in Ara & Bhojpur, Bihar.',
+    url: 'https://utsavmate.in',
   },
 };
 
@@ -38,14 +43,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'UtsavMate',
-    image: 'https://functionwale.onrender.com/logo.png', // Or your actual public URL
-    '@id': 'https://function-wale.vercel.app',
-    url: 'https://function-wale.vercel.app',
+    image: 'https://utsavmate.in/logo.png', // Main optimized logo URL
+    '@id': 'https://utsavmate.in',
+    url: 'https://utsavmate.in',
     telephone: '+919905281952',
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'Ara',
       addressLocality: 'Ara',
       addressRegion: 'Bihar',
+      postalCode: '802301',
       addressCountry: 'IN'
     },
     geo: {
@@ -53,7 +60,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       latitude: 25.5604,
       longitude: 84.6603
     },
-    // SameAs could include Instagram/Facebook links
+    areaServed: [
+      {
+        '@type': 'City',
+        name: 'Ara'
+      },
+      {
+        '@type': 'City',
+        name: 'Bhojpur'
+      }
+    ],
     sameAs: [
       'https://www.instagram.com/utsavmate',
       'https://www.facebook.com/share/1C5n36bdMR/'

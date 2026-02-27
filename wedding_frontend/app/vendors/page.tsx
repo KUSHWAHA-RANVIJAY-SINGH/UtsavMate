@@ -42,6 +42,37 @@ async function getVendors(params: ExtendedSearchParams): Promise<{ vendors: Vend
          }
 }
 
+export async function generateMetadata({ searchParams }: { searchParams: Promise<ExtendedSearchParams> }): Promise<import('next').Metadata> {
+         const resolvedParams = await searchParams;
+         const category = resolvedParams.category || resolvedParams.serviceCategory || '';
+         const location = resolvedParams.location || resolvedParams.block || '';
+         const search = resolvedParams.search || '';
+
+         let title = 'Wedding Vendors in Ara & Bhojpur';
+         let description = 'Browse the best verified wedding professionals, from marriage halls to caterers and photographers in Ara and Bhojpur, Bihar.';
+
+         if (category && location) {
+                  title = `Best ${category} in ${location}, Bihar`;
+                  description = `Find trusted ${category} services in ${location}, Ara and Bhojpur. Read reviews, compare prices, and book the top ${category} for your wedding right now.`;
+         } else if (category) {
+                  title = `Top ${category} Vendors in Ara & Bhojpur`;
+                  description = `Looking for the best ${category}? Browse top-rated, manually verified local professionals and book your ${category} wedding service effortlessly.`;
+         } else if (location) {
+                  title = `Wedding Services & Vendors in ${location}`;
+                  description = `Planning a wedding in ${location}? Find marriage halls, caterers, makeup artists, and the finest wedding teams servicing ${location} today.`;
+         } else if (search) {
+                  title = `Search Results for "${search}" - UtsavMate`;
+         }
+
+         return {
+                  title: `${title} | UtsavMate`,
+                  description,
+                  alternates: {
+                           canonical: `/vendors${category ? `?serviceCategory=${encodeURIComponent(category)}` : ''}`,
+                  }
+         };
+}
+
 export default async function VendorsPage({ searchParams }: { searchParams: Promise<ExtendedSearchParams> }) {
          const resolvedParams = await searchParams;
          const { vendors, total, page, pages } = await getVendors(resolvedParams);
