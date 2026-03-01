@@ -19,25 +19,25 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrend
 const CATEGORY_EMOJI: Record<string, string> = {
          'Marriage Hall': '🏛️',
          'Catering': '🍽️',
+         'Car & Vehicle Rent': '🚗',
          'Gol-Gappa/Chaat': '🥘',
          'Ice-Cream Stalls': '🍦',
          'Decoration': '🌸',
          'Band/DJ/Orchestra': '🎺',
          'Makeup Artist': '💄',
          'Photography & Video': '📸',
-         'Clothes on Rent': '👗',
 };
 
 const PLACEHOLDER_COLORS: Record<string, string> = {
          'Marriage Hall': 'from-blue-100 to-blue-200',
          'Catering': 'from-orange-100 to-orange-200',
+         'Car & Vehicle Rent': 'from-emerald-100 to-emerald-200',
          'Gol-Gappa/Chaat': 'from-yellow-100 to-yellow-200',
          'Ice-Cream Stalls': 'from-pink-100 to-pink-200',
          'Decoration': 'from-rose-100 to-rose-200',
          'Band/DJ/Orchestra': 'from-purple-100 to-purple-200',
          'Makeup Artist': 'from-fuchsia-100 to-fuchsia-200',
          'Photography & Video': 'from-sky-100 to-sky-200',
-         'Clothes on Rent': 'from-emerald-100 to-emerald-200',
 };
 
 async function getVendor(id: string): Promise<Vendor | null> {

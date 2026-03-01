@@ -952,13 +952,13 @@ const AdminDashboard = () => {
                                                                                 <option value="">Select Category</option>
                                                                                 <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
                                                                                 <option value="Catering">Catering</option>
+                                                                                <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
                                                                                 <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
                                                                                 <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
                                                                                 <option value="Decoration">Decoration</option>
                                                                                 <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
                                                                                 <option value="Makeup Artist">Makeup Artist</option>
                                                                                 <option value="Photography & Video">Photography & Video</option>
-                                                                                <option value="Clothes on Rent">Clothes on Rent</option>
                                                                         </select>
                                                                 </div>
 

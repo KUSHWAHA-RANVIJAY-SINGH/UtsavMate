@@ -58,6 +58,15 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName }: M
                            {/* Spacer to prevent content from hiding behind the sticky bar on mobile */}
                            <div className="h-20 md:hidden w-full"></div>
 
+                           {/* Floating Round WhatsApp Button for Vendor (triggers lead form) */}
+                           <button
+                                    onClick={(e) => handleActionClick('whatsapp', e)}
+                                    className="fixed bottom-[90px] right-4 sm:right-6 bg-[#25D366] text-white p-3.5 rounded-full shadow-2xl hover:scale-105 transition-transform z-[100] md:hidden flex items-center justify-center animate-bounce-slow"
+                                    aria-label="Chat with Vendor on WhatsApp"
+                           >
+                                    <MessageCircle size={28} className="fill-white" />
+                           </button>
+
                            <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 p-3 md:hidden shadow-[0_-10px_20px_rgba(0,0,0,0.05)] safe-area-pb">
                                     <div className="flex gap-3 max-w-sm mx-auto">
                                              <button

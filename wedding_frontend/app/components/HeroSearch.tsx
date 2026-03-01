@@ -6,9 +6,9 @@ import { useRouter } from 'next/navigation';
 export default function HeroSearch() {
          const router = useRouter();
          const [categories, setCategories] = useState<string[]>([
-                  'Marriage Hall / Lawn', 'Catering', 'Gol-Gappa / Chaat Counter',
-                  'Ice-Cream / Sweets Stall', 'Decoration', 'Band / DJ / Orchestra',
-                  'Makeup Artist', 'Photography & Video', 'Clothes on Rent'
+                  'Marriage Hall / Lawn', 'Catering', 'Car & Vehicle Rent',
+                  'Gol-Gappa / Chaat Counter', 'Ice-Cream / Sweets Stall', 'Decoration',
+                  'Band / DJ / Orchestra', 'Makeup Artist', 'Photography & Video'
          ]);
          const [blocks, setBlocks] = useState<string[]>([
                   'Ara', 'Sandesh', 'Shahpur', 'Koilwar', 'Tarari', 'Piro', 'Jagdishpur', 'Bihiya'

@@ -4,13 +4,13 @@ const mongoose = require('mongoose');
 const SERVICE_CATEGORIES = [
          'Marriage Hall / Lawn',
          'Catering',
+         'Car & Vehicle Rent',
          'Gol-Gappa / Chaat Counter',
          'Ice-Cream / Sweets Stall',
          'Decoration',
          'Band / DJ / Orchestra',
          'Makeup Artist',
          'Photography & Video',
-         'Clothes on Rent',
 ];
 
 const vendorSchema = new mongoose.Schema(

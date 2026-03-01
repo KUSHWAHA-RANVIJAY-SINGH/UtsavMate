@@ -18,13 +18,13 @@ async function getCategoryCounts() {
 const CATEGORIES = [
          { name: 'Marriage Hall / Lawn', emoji: '🏛️', color: 'from-blue-50 to-blue-100', border: 'border-blue-100', iconColor: 'text-blue-600' },
          { name: 'Catering', emoji: '🍽️', color: 'from-orange-50 to-orange-100', border: 'border-orange-100', iconColor: 'text-orange-600' },
+         { name: 'Car & Vehicle Rent', emoji: '🚗', color: 'from-emerald-50 to-emerald-100', border: 'border-emerald-100', iconColor: 'text-emerald-600' },
          { name: 'Gol-Gappa / Chaat Counter', emoji: '🥘', color: 'from-yellow-50 to-yellow-100', border: 'border-yellow-100', iconColor: 'text-yellow-600' },
          { name: 'Ice-Cream / Sweets Stall', emoji: '🍦', color: 'from-pink-50 to-pink-100', border: 'border-pink-100', iconColor: 'text-pink-600' },
          { name: 'Decoration', emoji: '🌸', color: 'from-rose-50 to-rose-100', border: 'border-rose-100', iconColor: 'text-rose-600' },
          { name: 'Band / DJ / Orchestra', emoji: '🎺', color: 'from-purple-50 to-purple-100', border: 'border-purple-100', iconColor: 'text-purple-600' },
          { name: 'Makeup Artist', emoji: '💄', color: 'from-fuchsia-50 to-fuchsia-100', border: 'border-fuchsia-100', iconColor: 'text-fuchsia-600' },
          { name: 'Photography & Video', emoji: '📸', color: 'from-sky-50 to-sky-100', border: 'border-sky-100', iconColor: 'text-sky-600' },
-         { name: 'Clothes on Rent', emoji: '👗', color: 'from-emerald-50 to-emerald-100', border: 'border-emerald-100', iconColor: 'text-emerald-600' },
 ];
 
 export default async function CategoryGrid() {

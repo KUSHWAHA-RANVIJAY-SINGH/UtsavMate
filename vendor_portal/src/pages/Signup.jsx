@@ -22,9 +22,9 @@ const Signup = () => {
          });
 
          const categories = [
-                  'Marriage Hall / Lawn', 'Catering', 'Gol-Gappa / Chaat Counter',
-                  'Ice-Cream / Sweets Stall', 'Decoration', 'Band / DJ / Orchestra',
-                  'Makeup Artist', 'Photography & Video', 'Clothes on Rent'
+                  'Marriage Hall / Lawn', 'Catering', 'Car & Vehicle Rent',
+                  'Gol-Gappa / Chaat Counter', 'Ice-Cream / Sweets Stall', 'Decoration',
+                  'Band / DJ / Orchestra', 'Makeup Artist', 'Photography & Video'
          ];
 
          const blocks = [
