@@ -141,6 +141,7 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                                  vendorName={vendor.businessName}
                                                                                  vendorPhone={vendor.phone}
                                                                                  vendorOwner={vendor.ownerName}
+                                                                                 vendorCategory={vendor.serviceCategory}
                                                                         />
                                                                </div>
 
@@ -161,6 +162,7 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                     vendorPhone={vendor.phone}
                                     vendorId={vendor._id}
                                     vendorName={vendor.businessName}
+                                    vendorCategory={vendor.serviceCategory}
                            />
                   </div>
          );

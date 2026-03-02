@@ -9,9 +9,10 @@ interface ContactActionsProps {
          vendorName: string;
          vendorPhone: string;
          vendorOwner: string;
+         vendorCategory?: string;
 }
 
-export default function ContactActions({ vendorId, vendorName, vendorPhone, vendorOwner }: ContactActionsProps) {
+export default function ContactActions({ vendorId, vendorName, vendorPhone, vendorOwner, vendorCategory }: ContactActionsProps) {
          const [isModalOpen, setIsModalOpen] = useState(false);
          const [pendingAction, setPendingAction] = useState<'whatsapp' | 'call' | null>(null);
          const [hasLeadCaptured, setHasLeadCaptured] = useState(false);
@@ -83,6 +84,8 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
                   ? `${vendorPhone.substring(0, 5)}*****`
                   : 'Number Hidden';
 
+         const isHighTicket = vendorCategory === 'Car & Vehicle Rent' || vendorCategory === 'Marriage Hall' || vendorCategory === 'Marriage Hall / Lawn';
+
          return (
                   <>
                            {/* Contact Details */}
@@ -113,21 +116,50 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
                                     )}
                            </div>
 
+                           {isHighTicket && (
+                                    <div className="mt-4 text-center px-2">
+                                             <p className="text-[13px] font-medium text-amber-700 bg-amber-50 py-1.5 rounded-md border border-amber-100">
+                                                      Bookings for this service are securely managed by UtsavMate.
+                                             </p>
+                                    </div>
+                           )}
+
                            <div className="flex flex-col gap-3 mt-4">
-                                    <button
-                                             onClick={(e) => handleActionClick('whatsapp', e)}
-                                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-white bg-[#25D366] hover:bg-[#1ebd5c] shadow-[#25D366]/30 shadow-lg hover:shadow-[#25D366]/50 transition-all duration-300 active:scale-95"
-                                    >
-                                             <MessageCircle size={20} className="fill-white" />
-                                             WhatsApp krein
-                                    </button>
-                                    <button
-                                             onClick={(e) => handleActionClick('call', e)}
-                                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-300 active:scale-95"
-                                    >
-                                             <Phone size={18} className="fill-amber-600" />
-                                             Call karein
-                                    </button>
+                                    {isHighTicket ? (
+                                             <>
+                                                      <button
+                                                               onClick={() => window.open(`https://wa.me/919905281952?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer')}
+                                                               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-white bg-[#25D366] hover:bg-[#1ebd5c] shadow-[#25D366]/30 shadow-lg hover:shadow-[#25D366]/50 transition-all duration-300 active:scale-95"
+                                                      >
+                                                               <MessageCircle size={20} className="fill-white" />
+                                                               💬 WhatsApp Booking Desk
+                                                      </button>
+                                                      <button
+                                                               onClick={() => window.location.href = `tel:+919905281952`}
+                                                               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-300 active:scale-95"
+                                                      >
+                                                               <Phone size={18} className="fill-amber-600" />
+                                                               📞 Call UtsavMate Expert
+                                                      </button>
+                                             </>
+                                    ) : (
+                                             <>
+                                                      <button
+                                                               onClick={(e) => handleActionClick('whatsapp', e)}
+                                                               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-white bg-[#25D366] hover:bg-[#1ebd5c] shadow-[#25D366]/30 shadow-lg hover:shadow-[#25D366]/50 transition-all duration-300 active:scale-95"
+                                                      >
+                                                               <MessageCircle size={20} className="fill-white" />
+                                                               WhatsApp krein
+                                                      </button>
+                                                      <button
+                                                               onClick={(e) => handleActionClick('call', e)}
+                                                               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-300 active:scale-95"
+                                                      >
+                                                               <Phone size={18} className="fill-amber-600" />
+                                                               Call karein
+                                                      </button>
+                                             </>
+                                    )}
                            </div>
 
                            <LeadCaptureModal
