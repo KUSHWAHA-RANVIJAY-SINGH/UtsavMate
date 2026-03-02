@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { Vendor } from '../../components/VendorCard';
 import ContactActions from '../../components/ContactActions';
+import LeadForm from '../../components/LeadForm';
 import LightboxGallery from '../../components/LightboxGallery';
 import ReviewSection from '../../components/ReviewSection';
 
@@ -66,6 +67,7 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
 
          const emoji = CATEGORY_EMOJI[vendor.serviceCategory] ?? '🎊';
          const gradient = PLACEHOLDER_COLORS[vendor.serviceCategory] ?? 'from-gray-100 to-gray-200';
+         const isHighTicket = vendor.serviceCategory === 'Car & Vehicle Rent' || vendor.serviceCategory === 'Marriage Hall' || vendor.serviceCategory === 'Marriage Hall / Lawn';
 
          return (
                   <div className="min-h-screen bg-slate-50 relative pb-20 md:pb-12">
@@ -145,12 +147,18 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                         />
                                                                </div>
 
-                                                               <div className="bg-slate-800 rounded-2xl p-6 text-white text-center shadow-md border border-slate-700">
-                                                                        <h4 className="font-bold text-amber-400 mb-2">Book via UtsavMate</h4>
-                                                                        <p className="text-sm text-slate-300 leading-relaxed">
-                                                                                 Trusted by thousands of families for their special occasions. Secure & verify.
-                                                                        </p>
-                                                               </div>
+                                                               {isHighTicket ? (
+                                                                        <div className="mt-6">
+                                                                                 <LeadForm vendorId={vendor._id} vendorName={vendor.businessName} isHighTicket={true} />
+                                                                        </div>
+                                                               ) : (
+                                                                        <div className="bg-slate-800 rounded-2xl p-6 text-white text-center shadow-md border border-slate-700">
+                                                                                 <h4 className="font-bold text-amber-400 mb-2">Book via UtsavMate</h4>
+                                                                                 <p className="text-sm text-slate-300 leading-relaxed">
+                                                                                          Trusted by thousands of families for their special occasions. Secure & verify.
+                                                                                 </p>
+                                                                        </div>
+                                                               )}
                                                       </div>
                                              </div>
 

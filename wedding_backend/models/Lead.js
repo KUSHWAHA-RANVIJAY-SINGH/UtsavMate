@@ -34,8 +34,28 @@ const leadSchema = new mongoose.Schema(
                   },
                   status: {
                            type: String,
-                           enum: ['Pending', 'Accepted', 'Negotiating', 'Closed', 'Lost'],
+                           enum: ['Pending', 'Accepted', 'Negotiating', 'Confirmed', 'Closed', 'Lost', 'Cancelled'],
                            default: 'Pending',
+                  },
+                  totalAmount: {
+                           type: Number,
+                           default: 0,
+                  },
+                  tokenAdvancePaid: {
+                           type: Number,
+                           default: 0,
+                  },
+                  commissionKept: {
+                           type: Number,
+                           default: 0,
+                  },
+                  vendorForwardedAmount: {
+                           type: Number,
+                           default: 0,
+                  },
+                  paymentUtrNumber: {
+                           type: String,
+                           trim: true,
                   },
          },
          { timestamps: true }

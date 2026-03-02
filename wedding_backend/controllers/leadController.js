@@ -54,6 +54,22 @@ const updateLeadStatus = async (req, res) => {
          }
 };
 
+// @desc  Update lead details (Admin Ledger, etc)
+// @route PATCH /api/leads/:id
+const updateLead = async (req, res) => {
+         try {
+                  const lead = await Lead.findByIdAndUpdate(
+                           req.params.id,
+                           { $set: req.body },
+                           { new: true, runValidators: true }
+                  );
+                  if (!lead) return res.status(404).json({ message: 'Lead not found' });
+                  res.json(lead);
+         } catch (error) {
+                  res.status(500).json({ message: 'Failed to update lead', error: error.message });
+         }
+};
+
 // @desc  Get all leads (Admin only)
 // @route GET /api/leads/all
 const getAllLeads = async (req, res) => {
@@ -80,4 +96,4 @@ const deleteLead = async (req, res) => {
          }
 };
 
-module.exports = { createLead, getLeadsByVendor, updateLeadStatus, getAllLeads, deleteLead };
+module.exports = { createLead, getLeadsByVendor, updateLeadStatus, updateLead, getAllLeads, deleteLead };

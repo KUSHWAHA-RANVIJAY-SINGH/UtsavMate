@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import CustomerReceiptModal from './CustomerReceiptModal';
+import VendorDutySlipModal from './VendorDutySlipModal';
 
 const AdminDashboard = () => {
         const { logout, user, API_BASE } = useAuth();
@@ -41,6 +43,21 @@ const AdminDashboard = () => {
         // Edit & View state
         const [editingVendor, setEditingVendor] = useState(null);
         const [viewingVendor, setViewingVendor] = useState(null);
+        const [receiptModalOpen, setReceiptModalOpen] = useState(false);
+        const [selectedReceiptLead, setSelectedReceiptLead] = useState(null);
+        const [vendorSlipModalOpen, setVendorSlipModalOpen] = useState(false);
+        const [selectedSlipLead, setSelectedSlipLead] = useState(null);
+
+        // Ledger Modal state
+        const [ledgerModalOpen, setLedgerModalOpen] = useState(false);
+        const [ledgerTargetLeadId, setLedgerTargetLeadId] = useState(null);
+        const [ledgerFormData, setLedgerFormData] = useState({
+                totalAmount: '',
+                tokenAdvancePaid: '',
+                commissionKept: '',
+                paymentUtrNumber: ''
+        });
+
         const [editFormData, setEditFormData] = useState({
                 businessName: '',
                 ownerName: '',
@@ -280,6 +297,80 @@ const AdminDashboard = () => {
                         }
                 } catch (error) {
                         console.error('Failed to delete lead', error);
+                }
+        };
+
+        const handleLeadStatusUpdate = async (leadId, newStatus) => {
+                if (newStatus === 'Confirmed') {
+                        // Open ledger modal instead of direct API call
+                        setLedgerTargetLeadId(leadId);
+                        const existingLead = leads.find(l => l._id === leadId);
+                        if (existingLead) {
+                                setLedgerFormData({
+                                        totalAmount: existingLead.totalAmount || '',
+                                        tokenAdvancePaid: existingLead.tokenAdvancePaid || '',
+                                        commissionKept: existingLead.commissionKept || '',
+                                        paymentUtrNumber: existingLead.paymentUtrNumber || ''
+                                });
+                        } else {
+                                setLedgerFormData({ totalAmount: '', tokenAdvancePaid: '', commissionKept: '', paymentUtrNumber: '' });
+                        }
+                        setLedgerModalOpen(true);
+                        return; // Stop here, the modal will handle the API call
+                }
+
+                try {
+                        const res = await fetch(`${API_BASE}/api/leads/${leadId}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ status: newStatus })
+                        });
+
+                        if (res.ok) {
+                                setLeads(leads.map(l => l._id === leadId ? { ...l, status: newStatus } : l));
+                                toast.success("Lead status updated to " + newStatus);
+                        } else {
+                                toast.error("Failed to update lead status");
+                        }
+                } catch (error) {
+                        console.error("Error updating lead status:", error);
+                        toast.error("Failed to update lead status");
+                }
+        };
+
+        const handleLedgerSubmit = async (e) => {
+                e.preventDefault();
+                setIsSaving(true);
+
+                try {
+                        const payload = {
+                                status: 'Confirmed',
+                                totalAmount: Number(ledgerFormData.totalAmount),
+                                tokenAdvancePaid: Number(ledgerFormData.tokenAdvancePaid),
+                                commissionKept: Number(ledgerFormData.commissionKept),
+                                vendorForwardedAmount: Number(ledgerFormData.tokenAdvancePaid) - Number(ledgerFormData.commissionKept),
+                                paymentUtrNumber: ledgerFormData.paymentUtrNumber
+                        };
+
+                        const res = await fetch(`${API_BASE}/api/leads/${ledgerTargetLeadId}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                        });
+
+                        if (res.ok) {
+                                const updatedLead = await res.json();
+                                setLeads(leads.map(l => l._id === ledgerTargetLeadId ? { ...l, ...updatedLead } : l));
+                                toast.success("Ledger saved and Booking Confirmed!");
+                                setLedgerModalOpen(false);
+                        } else {
+                                toast.error("Failed to save ledger data");
+                        }
+                } catch (error) {
+                        console.error('Error saving ledger:', error);
+                        toast.error("Error saving ledger");
+                } finally {
+                        setIsSaving(false);
                 }
         };
 
@@ -677,21 +768,48 @@ const AdminDashboard = () => {
                                                                                                                 ) : 'Unknown Vendor'}
                                                                                                         </td>
                                                                                                         <td className="px-6 py-4 whitespace-nowrap">
-                                                                                                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${lead.status === 'Accepted' ? 'bg-green-100 text-green-800' :
-                                                                                                                        lead.status === 'Declined' ? 'bg-red-100 text-red-800' :
-                                                                                                                                'bg-yellow-100 text-yellow-800'
-                                                                                                                        }`}>
-                                                                                                                        {lead.status}
-                                                                                                                </span>
+                                                                                                                <select
+                                                                                                                        value={lead.status}
+                                                                                                                        onChange={(e) => handleLeadStatusUpdate(lead._id, e.target.value)}
+                                                                                                                        className={`text-xs font-semibold rounded-full px-2 py-1 outline-none cursor-pointer appearance-none ${lead.status === 'Accepted' || lead.status === 'Confirmed' ? 'bg-green-100 text-green-800' :
+                                                                                                                                lead.status === 'Declined' || lead.status === 'Lost' ? 'bg-red-100 text-red-800' :
+                                                                                                                                        'bg-yellow-100 text-yellow-800'
+                                                                                                                                }`}
+                                                                                                                        style={{ paddingRight: '1rem' }}
+                                                                                                                >
+                                                                                                                        {['Pending', 'Accepted', 'Negotiating', 'Confirmed', 'Closed', 'Lost'].map(status => (
+                                                                                                                                <option key={status} value={status}>{status}</option>
+                                                                                                                        ))}
+                                                                                                                </select>
                                                                                                         </td>
                                                                                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                                                                                <button
-                                                                                                                        onClick={() => handleDeleteLead(lead._id)}
-                                                                                                                        className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors inline-block"
-                                                                                                                        title="Delete Lead"
-                                                                                                                >
-                                                                                                                        <Trash2 size={18} />
-                                                                                                                </button>
+                                                                                                                <div className="flex justify-end space-x-2">
+                                                                                                                        {(lead.status === 'Accepted' || lead.status === 'Confirmed') && (
+                                                                                                                                <>
+                                                                                                                                        <button
+                                                                                                                                                onClick={() => { setSelectedReceiptLead(lead); setReceiptModalOpen(true); }}
+                                                                                                                                                className="p-1.5 px-3 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors font-semibold flex items-center space-x-1"
+                                                                                                                                                title="Generate Receipt"
+                                                                                                                                        >
+                                                                                                                                                <span className="text-xs">🧾 Receipt</span>
+                                                                                                                                        </button>
+                                                                                                                                        <button
+                                                                                                                                                onClick={() => { setSelectedSlipLead(lead); setVendorSlipModalOpen(true); }}
+                                                                                                                                                className="p-1.5 px-3 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors font-semibold flex items-center space-x-1"
+                                                                                                                                                title="Generate Vendor Duty Slip"
+                                                                                                                                        >
+                                                                                                                                                <span className="text-xs">📋 Vendor Slip</span>
+                                                                                                                                        </button>
+                                                                                                                                </>
+                                                                                                                        )}
+                                                                                                                        <button
+                                                                                                                                onClick={() => handleDeleteLead(lead._id)}
+                                                                                                                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors inline-block"
+                                                                                                                                title="Delete Lead"
+                                                                                                                        >
+                                                                                                                                <Trash2 size={18} />
+                                                                                                                        </button>
+                                                                                                                </div>
                                                                                                         </td>
                                                                                                 </tr>
                                                                                         ))}
@@ -842,190 +960,295 @@ const AdminDashboard = () => {
                                                 )}
                                         </div>
                                 </main>
-                        </div>
+                        </div >
 
                         {/* View Modal */}
-                        {viewingVendor && (
-                                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                                        <div className="absolute inset-0 bg-black bg-opacity-50 transition-opacity" onClick={() => setViewingVendor(null)}></div>
-                                        <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden relative z-10">
-                                                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                                                        <h3 className="text-lg font-bold text-slate-900">Vendor Details</h3>
-                                                        <button onClick={() => setViewingVendor(null)} className="text-slate-400 hover:text-slate-600 bg-white p-1 rounded-full shadow-sm">
-                                                                <X size={20} />
-                                                        </button>
-                                                </div>
-                                                <div className="p-6 space-y-4 text-sm">
-                                                        <div>
-                                                                <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Business Name</p>
-                                                                <p className="font-medium text-slate-900 text-base">{viewingVendor.businessName}</p>
-                                                        </div>
-                                                        <div className="grid grid-cols-2 gap-4">
-                                                                <div>
-                                                                        <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Owner Name</p>
-                                                                        <p className="font-medium text-slate-900">{viewingVendor.ownerName}</p>
-                                                                </div>
-                                                                <div>
-                                                                        <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Phone Number</p>
-                                                                        <p className="font-medium text-slate-900">{viewingVendor.phone}</p>
-                                                                </div>
-                                                        </div>
-                                                        <div>
-                                                                <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Service Category</p>
-                                                                <span className="inline-block bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-medium">
-                                                                        {viewingVendor.serviceCategory || viewingVendor.category || 'N/A'}
-                                                                </span>
-                                                        </div>
-                                                        <div>
-                                                                <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Verification Status</p>
-                                                                <span className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${viewingVendor.isVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                                                                        {viewingVendor.isVerified ? 'Verified' : 'Pending Review'}
-                                                                </span>
-                                                        </div>
-                                                </div>
-                                                <div className="p-4 border-t border-slate-100 flex justify-end bg-slate-50">
-                                                        <button
-                                                                onClick={() => setViewingVendor(null)}
-                                                                className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
-                                                        >
-                                                                Close
-                                                        </button>
-                                                </div>
-                                        </div>
-                                </div>
-                        )}
-
-                        {/* Edit Slide-over */}
-                        {editingVendor && (
-                                <div className="fixed inset-0 z-50 overflow-hidden">
-                                        <div
-                                                className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
-                                                onClick={() => setEditingVendor(null)}
-                                        />
-                                        <div className="fixed inset-y-0 right-0 max-w-md w-full flex">
-                                                <div className="w-full h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out z-10">
-                                                        <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-white shadow-sm z-20">
-                                                                <h3 className="text-lg font-bold text-slate-900">Edit Vendor Profile</h3>
-                                                                <button onClick={() => setEditingVendor(null)} className="text-slate-400 hover:text-slate-600 bg-slate-50 p-1.5 rounded-full transition-colors">
+                        {
+                                viewingVendor && (
+                                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                                                <div className="absolute inset-0 bg-black bg-opacity-50 transition-opacity" onClick={() => setViewingVendor(null)}></div>
+                                                <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden relative z-10">
+                                                        <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                                                                <h3 className="text-lg font-bold text-slate-900">Vendor Details</h3>
+                                                                <button onClick={() => setViewingVendor(null)} className="text-slate-400 hover:text-slate-600 bg-white p-1 rounded-full shadow-sm">
                                                                         <X size={20} />
                                                                 </button>
                                                         </div>
-                                                        <form onSubmit={handleSaveEdit} className="flex-1 overflow-y-auto p-6 space-y-5">
+                                                        <div className="p-6 space-y-4 text-sm">
                                                                 <div>
-                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Business Name</label>
-                                                                        <input
-                                                                                type="text"
-                                                                                value={editFormData.businessName}
-                                                                                onChange={(e) => setEditFormData({ ...editFormData, businessName: e.target.value })}
-                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
-                                                                                required
-                                                                        />
+                                                                        <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Business Name</p>
+                                                                        <p className="font-medium text-slate-900 text-base">{viewingVendor.businessName}</p>
                                                                 </div>
-                                                                <div>
-                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Owner Name</label>
-                                                                        <input
-                                                                                type="text"
-                                                                                value={editFormData.ownerName}
-                                                                                onChange={(e) => setEditFormData({ ...editFormData, ownerName: e.target.value })}
-                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
-                                                                                required
-                                                                        />
+                                                                <div className="grid grid-cols-2 gap-4">
+                                                                        <div>
+                                                                                <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Owner Name</p>
+                                                                                <p className="font-medium text-slate-900">{viewingVendor.ownerName}</p>
+                                                                        </div>
+                                                                        <div>
+                                                                                <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Phone Number</p>
+                                                                                <p className="font-medium text-slate-900">{viewingVendor.phone}</p>
+                                                                        </div>
                                                                 </div>
                                                                 <div>
-                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone Number</label>
-                                                                        <input
-                                                                                type="text"
-                                                                                value={editFormData.phone}
-                                                                                onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
-                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
-                                                                                required
-                                                                        />
+                                                                        <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Service Category</p>
+                                                                        <span className="inline-block bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-medium">
+                                                                                {viewingVendor.serviceCategory || viewingVendor.category || 'N/A'}
+                                                                        </span>
                                                                 </div>
                                                                 <div>
-                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Category</label>
-                                                                        <select
-                                                                                value={editFormData.serviceCategory}
-                                                                                onChange={(e) => setEditFormData({ ...editFormData, serviceCategory: e.target.value })}
-                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white transition-shadow"
-                                                                                required
-                                                                        >
-                                                                                <option value="">Select Category</option>
-                                                                                <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
-                                                                                <option value="Catering">Catering</option>
-                                                                                <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
-                                                                                <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
-                                                                                <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
-                                                                                <option value="Decoration">Decoration</option>
-                                                                                <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
-                                                                                <option value="Makeup Artist">Makeup Artist</option>
-                                                                                <option value="Photography & Video">Photography & Video</option>
-                                                                        </select>
+                                                                        <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Verification Status</p>
+                                                                        <span className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${viewingVendor.isVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                                                                {viewingVendor.isVerified ? 'Verified' : 'Pending Review'}
+                                                                        </span>
                                                                 </div>
-
-                                                                {/* Premium Grant Section */}
-                                                                <div className="mt-6 p-4 border border-amber-200 bg-amber-50 rounded-lg">
-                                                                        <label className="flex items-center space-x-3 cursor-pointer mb-2">
-                                                                                <div className="relative">
-                                                                                        <input
-                                                                                                type="checkbox"
-                                                                                                className="sr-only"
-                                                                                                checked={editFormData.isPremium}
-                                                                                                onChange={(e) => setEditFormData({ ...editFormData, isPremium: e.target.checked })}
-                                                                                        />
-                                                                                        <div className={`block w-10 h-6 rounded-full transition-colors ${editFormData.isPremium ? 'bg-amber-500' : 'bg-slate-300'}`}></div>
-                                                                                        <div className={`absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${editFormData.isPremium ? 'transform translate-x-4' : ''}`}></div>
-                                                                                </div>
-                                                                                <span className="text-sm font-semibold text-amber-900">⭐ Grant Premium Partner Status</span>
-                                                                        </label>
-
-                                                                        {editFormData.isPremium && (
-                                                                                <div className="mt-4 space-y-4 border-t border-amber-200 pt-4">
-                                                                                        <div>
-                                                                                                <label className="block text-sm font-medium text-amber-900 mb-1.5">Premium Expiry Date</label>
-                                                                                                <input
-                                                                                                        type="date"
-                                                                                                        value={editFormData.premiumExpiry}
-                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, premiumExpiry: e.target.value })}
-                                                                                                        className="w-full px-4 py-2.5 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
-                                                                                                />
-                                                                                        </div>
-                                                                                        <div>
-                                                                                                <label className="block text-sm font-medium text-amber-900 mb-1.5">Amount Collected (Offline - ₹)</label>
-                                                                                                <input
-                                                                                                        type="number"
-                                                                                                        min="0"
-                                                                                                        placeholder="e.g. 500, 999 or 0 for free"
-                                                                                                        value={editFormData.offlineAmountPaid}
-                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, offlineAmountPaid: e.target.value })}
-                                                                                                        className="w-full px-4 py-2.5 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
-                                                                                                />
-                                                                                        </div>
-                                                                                </div>
-                                                                        )}
-                                                                </div>
-                                                        </form>
-                                                        <div className="p-6 border-t border-slate-100 flex gap-3 justify-end bg-slate-50">
+                                                        </div>
+                                                        <div className="p-4 border-t border-slate-100 flex justify-end bg-slate-50">
                                                                 <button
-                                                                        type="button"
-                                                                        onClick={() => setEditingVendor(null)}
-                                                                        className="px-5 py-2.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+                                                                        onClick={() => setViewingVendor(null)}
+                                                                        className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
                                                                 >
-                                                                        Cancel
-                                                                </button>
-                                                                <button
-                                                                        type="submit"
-                                                                        disabled={isSaving}
-                                                                        onClick={handleSaveEdit}
-                                                                        className="px-5 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-70 flex items-center gap-2"
-                                                                >
-                                                                        {isSaving ? 'Saving...' : 'Save Changes'}
+                                                                        Close
                                                                 </button>
                                                         </div>
                                                 </div>
                                         </div>
+                                )
+                        }
+
+                        {/* Edit Slide-over */}
+                        {
+                                editingVendor && (
+                                        <div className="fixed inset-0 z-50 overflow-hidden">
+                                                <div
+                                                        className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
+                                                        onClick={() => setEditingVendor(null)}
+                                                />
+                                                <div className="fixed inset-y-0 right-0 max-w-md w-full flex">
+                                                        <div className="w-full h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out z-10">
+                                                                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-white shadow-sm z-20">
+                                                                        <h3 className="text-lg font-bold text-slate-900">Edit Vendor Profile</h3>
+                                                                        <button onClick={() => setEditingVendor(null)} className="text-slate-400 hover:text-slate-600 bg-slate-50 p-1.5 rounded-full transition-colors">
+                                                                                <X size={20} />
+                                                                        </button>
+                                                                </div>
+                                                                <form onSubmit={handleSaveEdit} className="flex-1 overflow-y-auto p-6 space-y-5">
+                                                                        <div>
+                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Business Name</label>
+                                                                                <input
+                                                                                        type="text"
+                                                                                        value={editFormData.businessName}
+                                                                                        onChange={(e) => setEditFormData({ ...editFormData, businessName: e.target.value })}
+                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                        required
+                                                                                />
+                                                                        </div>
+                                                                        <div>
+                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Owner Name</label>
+                                                                                <input
+                                                                                        type="text"
+                                                                                        value={editFormData.ownerName}
+                                                                                        onChange={(e) => setEditFormData({ ...editFormData, ownerName: e.target.value })}
+                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                        required
+                                                                                />
+                                                                        </div>
+                                                                        <div>
+                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone Number</label>
+                                                                                <input
+                                                                                        type="text"
+                                                                                        value={editFormData.phone}
+                                                                                        onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                        required
+                                                                                />
+                                                                        </div>
+                                                                        <div>
+                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Category</label>
+                                                                                <select
+                                                                                        value={editFormData.serviceCategory}
+                                                                                        onChange={(e) => setEditFormData({ ...editFormData, serviceCategory: e.target.value })}
+                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white transition-shadow"
+                                                                                        required
+                                                                                >
+                                                                                        <option value="">Select Category</option>
+                                                                                        <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
+                                                                                        <option value="Catering">Catering</option>
+                                                                                        <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
+                                                                                        <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
+                                                                                        <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
+                                                                                        <option value="Decoration">Decoration</option>
+                                                                                        <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
+                                                                                        <option value="Makeup Artist">Makeup Artist</option>
+                                                                                        <option value="Photography & Video">Photography & Video</option>
+                                                                                </select>
+                                                                        </div>
+
+                                                                        {/* Premium Grant Section */}
+                                                                        <div className="mt-6 p-4 border border-amber-200 bg-amber-50 rounded-lg">
+                                                                                <label className="flex items-center space-x-3 cursor-pointer mb-2">
+                                                                                        <div className="relative">
+                                                                                                <input
+                                                                                                        type="checkbox"
+                                                                                                        className="sr-only"
+                                                                                                        checked={editFormData.isPremium}
+                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, isPremium: e.target.checked })}
+                                                                                                />
+                                                                                                <div className={`block w-10 h-6 rounded-full transition-colors ${editFormData.isPremium ? 'bg-amber-500' : 'bg-slate-300'}`}></div>
+                                                                                                <div className={`absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${editFormData.isPremium ? 'transform translate-x-4' : ''}`}></div>
+                                                                                        </div>
+                                                                                        <span className="text-sm font-semibold text-amber-900">⭐ Grant Premium Partner Status</span>
+                                                                                </label>
+
+                                                                                {editFormData.isPremium && (
+                                                                                        <div className="mt-4 space-y-4 border-t border-amber-200 pt-4">
+                                                                                                <div>
+                                                                                                        <label className="block text-sm font-medium text-amber-900 mb-1.5">Premium Expiry Date</label>
+                                                                                                        <input
+                                                                                                                type="date"
+                                                                                                                value={editFormData.premiumExpiry}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, premiumExpiry: e.target.value })}
+                                                                                                                className="w-full px-4 py-2.5 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
+                                                                                                        />
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-sm font-medium text-amber-900 mb-1.5">Amount Collected (Offline - ₹)</label>
+                                                                                                        <input
+                                                                                                                type="number"
+                                                                                                                min="0"
+                                                                                                                placeholder="e.g. 500, 999 or 0 for free"
+                                                                                                                value={editFormData.offlineAmountPaid}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, offlineAmountPaid: e.target.value })}
+                                                                                                                className="w-full px-4 py-2.5 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
+                                                                                                        />
+                                                                                                </div>
+                                                                                        </div>
+                                                                                )}
+                                                                        </div>
+                                                                </form>
+                                                                <div className="p-6 border-t border-slate-100 flex gap-3 justify-end bg-slate-50">
+                                                                        <button
+                                                                                type="button"
+                                                                                onClick={() => setEditingVendor(null)}
+                                                                                className="px-5 py-2.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+                                                                        >
+                                                                                Cancel
+                                                                        </button>
+                                                                        <button
+                                                                                type="submit"
+                                                                                disabled={isSaving}
+                                                                                onClick={handleSaveEdit}
+                                                                                className="px-5 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-70 flex items-center gap-2"
+                                                                        >
+                                                                                {isSaving ? 'Saving...' : 'Save Changes'}
+                                                                        </button>
+                                                                </div>
+                                                        </div>
+                                                </div>
+                                        </div>
+                                )
+                        }
+
+                        {/* Financial Ledger Form Modal */}
+                        {ledgerModalOpen && (
+                                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                                        <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setLedgerModalOpen(false)}></div>
+                                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+                                                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 relative z-10 sticky top-0">
+                                                        <h3 className="text-xl font-bold text-slate-800">Financial Ledger</h3>
+                                                        <button
+                                                                onClick={() => setLedgerModalOpen(false)}
+                                                                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
+                                                        >
+                                                                ×
+                                                        </button>
+                                                </div>
+                                                <div className="p-6 overflow-y-auto custom-scrollbar">
+                                                        <form onSubmit={handleLedgerSubmit} className="space-y-5">
+                                                                <div>
+                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Total Booking Amount (₹)</label>
+                                                                        <input
+                                                                                type="number"
+                                                                                min="0"
+                                                                                value={ledgerFormData.totalAmount}
+                                                                                onChange={(e) => setLedgerFormData({ ...ledgerFormData, totalAmount: e.target.value })}
+                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                                                                                required
+                                                                        />
+                                                                </div>
+                                                                <div>
+                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Token Advance Received (₹)</label>
+                                                                        <input
+                                                                                type="number"
+                                                                                min="0"
+                                                                                value={ledgerFormData.tokenAdvancePaid}
+                                                                                onChange={(e) => setLedgerFormData({ ...ledgerFormData, tokenAdvancePaid: e.target.value })}
+                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                                                                                required
+                                                                        />
+                                                                </div>
+                                                                <div>
+                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Platform Commission Kept (₹)</label>
+                                                                        <input
+                                                                                type="number"
+                                                                                min="0"
+                                                                                value={ledgerFormData.commissionKept}
+                                                                                onChange={(e) => setLedgerFormData({ ...ledgerFormData, commissionKept: e.target.value })}
+                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                                                                                required
+                                                                        />
+                                                                </div>
+                                                                <div>
+                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Payment Reference / UTR Number</label>
+                                                                        <input
+                                                                                type="text"
+                                                                                placeholder="e.g. UPI Ref / Bank UTR"
+                                                                                value={ledgerFormData.paymentUtrNumber}
+                                                                                onChange={(e) => setLedgerFormData({ ...ledgerFormData, paymentUtrNumber: e.target.value })}
+                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                                                                                required
+                                                                        />
+                                                                </div>
+
+                                                                <div className="mt-6 p-4 border border-blue-200 bg-blue-50 flex justify-between items-center rounded-lg">
+                                                                        <span className="text-sm font-medium text-blue-900">Forwarded to Vendor:</span>
+                                                                        <span className="text-lg font-bold text-blue-700">
+                                                                                ₹ {Math.max(0, Number(ledgerFormData.tokenAdvancePaid) - Number(ledgerFormData.commissionKept))}
+                                                                        </span>
+                                                                </div>
+
+                                                                <div className="pt-4 flex justify-end gap-3">
+                                                                        <button
+                                                                                type="button"
+                                                                                onClick={() => setLedgerModalOpen(false)}
+                                                                                className="px-5 py-2.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+                                                                        >
+                                                                                Cancel
+                                                                        </button>
+                                                                        <button
+                                                                                type="submit"
+                                                                                disabled={isSaving}
+                                                                                className="px-5 py-2.5 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors disabled:opacity-70"
+                                                                        >
+                                                                                {isSaving ? 'Saving...' : 'Confirm Ledger & Save'}
+                                                                        </button>
+                                                                </div>
+                                                        </form>
+                                                </div>
+                                        </div>
                                 </div>
                         )}
-                </div>
+
+                        <CustomerReceiptModal
+                                isOpen={receiptModalOpen}
+                                onClose={() => { setReceiptModalOpen(false); setSelectedReceiptLead(null); }}
+                                lead={selectedReceiptLead}
+                        />
+                        <VendorDutySlipModal
+                                isOpen={vendorSlipModalOpen}
+                                onClose={() => { setVendorSlipModalOpen(false); setSelectedSlipLead(null); }}
+                                lead={selectedSlipLead}
+                        />
+                </div >
         );
 };
 

@@ -49,10 +49,17 @@ export default function TermsPage() {
                                              </p>
 
                                              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mt-10 mb-4 tracking-tight">
-                                                      4. Payments and Bookings
+                                                      4. Payments & Platform Bookings
                                              </h2>
                                              <p>
-                                                      Currently, UtsavMate facilitates connections. Any advance payments or contracts made directly between the user and the vendor are at their own risk. UtsavMate does not charge commissions on direct offline dealings unless specified.
+                                                      For certain premium services (like Vehicles and Marriage Halls), UtsavMate may collect a &apos;Token/Advance Amount&apos; on behalf of the vendor to secure the booking. This token is non-refundable unless the vendor cancels the booking. The remaining balance must be paid directly to the vendor on the event day. UtsavMate acts strictly as an intermediary payment collector for this token and does not guarantee the final service execution.
+                                             </p>
+
+                                             <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mt-10 mb-4 tracking-tight">
+                                                      5. Limitation of Liability & Refunds
+                                             </h2>
+                                             <p>
+                                                      UtsavMate connects users with independent third-party vendors. We do not own or operate any vehicles, halls, or event equipment. In the rare event of a vendor &apos;no-show&apos;, breakdown, or service quality issue, the sole legal and financial responsibility lies entirely with the respective vendor. UtsavMate&apos;s maximum liability is strictly limited to the refund of the &apos;Token Amount&apos; paid on our platform. We are not liable for any consequential losses or damages.
                                              </p>
 
                                              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mt-10 mb-4 tracking-tight">

@@ -5,11 +5,12 @@ import { useState, FormEvent } from 'react';
 interface LeadFormProps {
          vendorId: string;
          vendorName: string;
+         isHighTicket?: boolean;
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
-export default function LeadForm({ vendorId, vendorName }: LeadFormProps) {
+export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFormProps) {
          const [form, setForm] = useState({
                   customerName: '',
                   customerPhone: '',
@@ -57,12 +58,15 @@ export default function LeadForm({ vendorId, vendorName }: LeadFormProps) {
          };
 
          return (
-                  <div className="card p-6 border border-[#E8C96A]/30">
+                  <div className={`card p-6 border ${isHighTicket ? 'border-amber-400 bg-amber-50/30' : 'border-[#E8C96A]/30'}`}>
                            <h3 className="text-xl font-bold mb-1" style={{ fontFamily: 'Playfair Display, serif', color: 'var(--navy)' }}>
-                                    💬 Get a Free Quote
+                                    {isHighTicket ? '📅 Request Availability' : '💬 Get a Free Quote'}
                            </h3>
-                           <p className="text-sm text-gray-500 mb-5">
-                                    Send an enquiry to <span className="font-semibold text-[#C9A84C]">{vendorName}</span>
+                           <p className="text-sm text-gray-600 mb-5">
+                                    {isHighTicket
+                                             ? `Secure your booking for ${vendorName}`
+                                             : <>Send an enquiry to <span className="font-semibold text-[#C9A84C]">{vendorName}</span></>
+                                    }
                            </p>
 
                            {status === 'success' ? (
@@ -153,13 +157,16 @@ export default function LeadForm({ vendorId, vendorName }: LeadFormProps) {
                                              <button
                                                       type="submit"
                                                       disabled={status === 'loading'}
-                                                      className="btn-gold w-full text-base font-bold py-3 shadow-md hover:shadow-lg transition-all"
+                                                      className={`${isHighTicket ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'btn-gold'} w-full text-base font-bold py-3 rounded-xl shadow-md hover:shadow-lg transition-all`}
                                              >
-                                                      {status === 'loading' ? '⏳ Sending...' : 'Get Free Quotes'}
+                                                      {status === 'loading' ? '⏳ Sending...' : (isHighTicket ? 'Request Availability' : 'Get Free Quotes')}
                                              </button>
 
-                                             <p className="text-xs text-center text-gray-400">
-                                                      🔒 Your contact info is shared only with this vendor
+                                             <p className="text-xs text-center text-gray-500 mt-4">
+                                                      {isHighTicket
+                                                               ? '🔒 Bookings are securely managed by UtsavMate'
+                                                               : '🔒 Your contact info is shared only with this vendor'
+                                                      }
                                              </p>
                                     </form>
                            )}
