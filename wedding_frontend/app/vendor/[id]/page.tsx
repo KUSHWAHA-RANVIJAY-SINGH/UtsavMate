@@ -99,8 +99,13 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                         <CheckCircle size={20} className="mr-2 text-amber-500" />
                                                                         About {vendor.businessName}
                                                                </h2>
-                                                               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 text-slate-600 leading-relaxed whitespace-pre-line text-[15px] md:text-base">
-                                                                        {vendor.description || (
+                                                               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 text-slate-600 leading-relaxed text-[15px] md:text-base">
+                                                                        {vendor.description ? (
+                                                                                 <div
+                                                                                          className="text-slate-600 space-y-4 [&>p]:leading-relaxed [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 [&>strong]:text-slate-800 [&>strong]:font-bold"
+                                                                                          dangerouslySetInnerHTML={{ __html: vendor.description }}
+                                                                                 />
+                                                                        ) : (
                                                                                  <span className="italic text-slate-400">
                                                                                           This vendor hasn't provided a description yet. Please contact them directly for more details about their services.
                                                                                  </span>

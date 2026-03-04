@@ -1,6 +1,7 @@
 // routes/vendors.js – Express Router for vendor endpoints
 const express = require('express');
 const router = express.Router();
+const multer = require('multer');
 const {
          getAllVendors,
          getFilters,
@@ -8,10 +9,18 @@ const {
          getVendorById,
          createVendor,
          updateVendor,
+         updateVendorAdmin,
          deleteVendor,
          softDeleteVendor,
          restoreVendor,
 } = require('../controllers/vendorController');
+
+// Multer setup for admin updates (memory storage for sharp processing)
+const storage = multer.memoryStorage();
+const upload = multer({
+         storage: storage,
+         limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
+});
 
 // GET  /api/vendors/filters - get unique filters
 router.route('/filters').get(getFilters);
@@ -22,6 +31,10 @@ router.route('/category-counts').get(getCategoryCounts);
 // GET  /api/vendors         – list (with filters & pagination)
 // POST /api/vendors         – create
 router.route('/').get(getAllVendors).post(createVendor);
+
+// Admin specific update (multipart/gallery)
+// PATCH /api/vendors/admin/:id
+router.route('/admin/:id').patch(upload.array('portfolioImages', 10), updateVendorAdmin);
 
 // GET    /api/vendors/:id   – single vendor
 // PUT    /api/vendors/:id   – update

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
         LayoutDashboard,
@@ -17,10 +17,17 @@ import {
         Search,
         Eye,
         Edit2,
-        Filter
+        Filter,
+        Upload,
+        Plus,
+        Image as ImageIcon,
+        Wand2,
+        Loader2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
 import CustomerReceiptModal from './CustomerReceiptModal';
 import VendorDutySlipModal from './VendorDutySlipModal';
 
@@ -65,9 +72,57 @@ const AdminDashboard = () => {
                 serviceCategory: '',
                 isPremium: false,
                 premiumExpiry: '',
-                offlineAmountPaid: ''
+                offlineAmountPaid: '',
+                description: '',
+                pricingStartingAt: ''
         });
         const [isSaving, setIsSaving] = useState(false);
+        const [isGeneratingBio, setIsGeneratingBio] = useState(false);
+
+        // Advanced Image Handling State
+        const [selectedFiles, setSelectedFiles] = useState([]);
+        const [imagePreviews, setImagePreviews] = useState([]);
+        const [existingGallery, setExistingGallery] = useState([]);
+        const fileInputRef = useRef(null);
+
+        const handleFileSelect = (e) => {
+                const files = Array.from(e.target.files);
+                addFiles(files);
+        };
+
+        const addFiles = (files) => {
+                const newFiles = files.filter(file => file.type.startsWith('image/'));
+                if (newFiles.length === 0) return;
+
+                setSelectedFiles(prev => [...prev, ...newFiles]);
+
+                const newPreviews = newFiles.map(file => URL.createObjectURL(file));
+                setImagePreviews(prev => [...prev, ...newPreviews]);
+        };
+
+        const removeNewImage = (index) => {
+                setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+                setImagePreviews(prev => {
+                        URL.revokeObjectURL(prev[index]);
+                        return prev.filter((_, i) => i !== index);
+                });
+        };
+
+        const removeExistingImage = (url) => {
+                setExistingGallery(prev => prev.filter(item => item !== url));
+        };
+
+        const handleDragOver = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+        };
+
+        const handleDrop = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const files = Array.from(e.dataTransfer.files);
+                addFiles(files);
+        };
 
         useEffect(() => {
                 fetchDashboardData();
@@ -244,32 +299,95 @@ const AdminDashboard = () => {
                         serviceCategory: vendor.serviceCategory || '',
                         isPremium: vendor.isPremium || false,
                         premiumExpiry: vendor.premiumExpiry ? new Date(vendor.premiumExpiry).toISOString().split('T')[0] : getDefaultExpiryDate(),
-                        offlineAmountPaid: vendor.offlineAmountPaid || ''
+                        offlineAmountPaid: vendor.offlineAmountPaid || '',
+                        description: vendor.description || '',
+                        pricingStartingAt: vendor.pricingStartingAt || ''
                 });
+                setExistingGallery(vendor.portfolioImages || []);
+                setSelectedFiles([]);
+                setImagePreviews([]);
         };
 
-        const handleSaveEdit = async (e) => {
+        const handleSaveEdit = (e) => {
                 e.preventDefault();
                 setIsSaving(true);
+
+                const formData = new FormData();
+                formData.append('businessName', editFormData.businessName);
+                formData.append('ownerName', editFormData.ownerName);
+                formData.append('phone', editFormData.phone);
+                formData.append('serviceCategory', editFormData.serviceCategory);
+                formData.append('isPremium', editFormData.isPremium);
+                formData.append('premiumExpiry', editFormData.premiumExpiry);
+                formData.append('offlineAmountPaid', editFormData.offlineAmountPaid);
+                formData.append('description', editFormData.description);
+                formData.append('pricingStartingAt', editFormData.pricingStartingAt);
+
+                // Add existing gallery images as JSON string
+                formData.append('existingGallery', JSON.stringify(existingGallery));
+
+                // Add new images
+                selectedFiles.forEach((file) => {
+                        formData.append('portfolioImages', file);
+                });
+
+                fetch(`${API_BASE}/api/vendors/${editingVendor._id}/admin-update`, {
+                        method: 'PUT',
+                        body: formData
+                        // No content-type header for FormData - browser sets it with boundary
+                })
+                        .then((res) => res.json())
+                        .then((data) => {
+                                if (data.success) {
+                                        toast.success('Vendor profile updated successfully');
+                                        setEditingVendor(null);
+                                        fetchDashboardData();
+                                } else {
+                                        toast.error(data.message || 'Error updating profile');
+                                }
+                        })
+                        .catch((err) => {
+                                console.error('Error updating vendor:', err);
+                                toast.error('Error updating vendor profile');
+                        })
+                        .finally(() => setIsSaving(false));
+        };
+
+        const handleGenerateBio = async () => {
+                if (!editFormData.businessName || !editFormData.serviceCategory) {
+                        toast.error('Please fill Business Name and Category first');
+                        return;
+                }
+
+                setIsGeneratingBio(true);
                 try {
-                        const res = await fetch(`${API_BASE}/api/vendors/${editingVendor._id}`, {
-                                method: 'PUT',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(editFormData)
+                        const response = await fetch(`${API_BASE}/api/ai/generate-bio`, {
+                                method: 'POST',
+                                headers: {
+                                        'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                        displayName: editFormData.businessName,
+                                        category: editFormData.serviceCategory,
+                                        location: 'Ara, Bihar' // Default location for this platform context
+                                })
                         });
 
-                        if (res.ok) {
-                                setVendors(vendors.map(v => v._id === editingVendor._id ? { ...v, ...editFormData } : v));
-                                toast.success("Vendor updated successfully");
-                                setEditingVendor(null);
+                        const data = await response.json();
+                        if (data.success) {
+                                setEditFormData({
+                                        ...editFormData,
+                                        description: data.bio
+                                });
+                                toast.success('Magic Bio generated!');
                         } else {
-                                toast.error("Failed to update vendor");
+                                toast.error(data.message || 'Failed to generate bio');
                         }
                 } catch (error) {
-                        console.error("Error updating vendor", error);
-                        toast.error("Error updating vendor");
+                        console.error('Bio generation error:', error);
+                        toast.error('AI Service is currently busy. Try again.');
                 } finally {
-                        setIsSaving(false);
+                        setIsGeneratingBio(false);
                 }
         };
 
@@ -360,7 +478,15 @@ const AdminDashboard = () => {
 
                         if (res.ok) {
                                 const updatedLead = await res.json();
-                                setLeads(leads.map(l => l._id === ledgerTargetLeadId ? { ...l, ...updatedLead } : l));
+                                setLeads(leads.map(l => {
+                                        if (l._id === ledgerTargetLeadId) {
+                                                const mergedVendorId = (typeof updatedLead.vendorId === 'string' && typeof l.vendorId === 'object' && l.vendorId._id === updatedLead.vendorId)
+                                                        ? l.vendorId
+                                                        : updatedLead.vendorId;
+                                                return { ...l, ...updatedLead, vendorId: mergedVendorId };
+                                        }
+                                        return l;
+                                }));
                                 toast.success("Ledger saved and Booking Confirmed!");
                                 setLedgerModalOpen(false);
                         } else {
@@ -1031,37 +1157,53 @@ const AdminDashboard = () => {
                                                                                 <X size={20} />
                                                                         </button>
                                                                 </div>
-                                                                <form onSubmit={handleSaveEdit} className="flex-1 overflow-y-auto p-6 space-y-5">
-                                                                        <div>
-                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Business Name</label>
-                                                                                <input
-                                                                                        type="text"
-                                                                                        value={editFormData.businessName}
-                                                                                        onChange={(e) => setEditFormData({ ...editFormData, businessName: e.target.value })}
-                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
-                                                                                        required
-                                                                                />
+                                                                <form onSubmit={handleSaveEdit} className="flex-1 overflow-y-auto p-6 space-y-6">
+                                                                        <div className="grid grid-cols-2 gap-4">
+                                                                                <div>
+                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Business Name</label>
+                                                                                        <input
+                                                                                                type="text"
+                                                                                                value={editFormData.businessName}
+                                                                                                onChange={(e) => setEditFormData({ ...editFormData, businessName: e.target.value })}
+                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                                required
+                                                                                        />
+                                                                                </div>
+                                                                                <div>
+                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Base Price (₹)</label>
+                                                                                        <input
+                                                                                                type="number"
+                                                                                                value={editFormData.pricingStartingAt}
+                                                                                                onChange={(e) => setEditFormData({ ...editFormData, pricingStartingAt: e.target.value })}
+                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                                required
+                                                                                        />
+                                                                                </div>
                                                                         </div>
-                                                                        <div>
-                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Owner Name</label>
-                                                                                <input
-                                                                                        type="text"
-                                                                                        value={editFormData.ownerName}
-                                                                                        onChange={(e) => setEditFormData({ ...editFormData, ownerName: e.target.value })}
-                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
-                                                                                        required
-                                                                                />
+
+                                                                        <div className="grid grid-cols-2 gap-4">
+                                                                                <div>
+                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Owner Name</label>
+                                                                                        <input
+                                                                                                type="text"
+                                                                                                value={editFormData.ownerName}
+                                                                                                onChange={(e) => setEditFormData({ ...editFormData, ownerName: e.target.value })}
+                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                                required
+                                                                                        />
+                                                                                </div>
+                                                                                <div>
+                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone Number</label>
+                                                                                        <input
+                                                                                                type="text"
+                                                                                                value={editFormData.phone}
+                                                                                                onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                                required
+                                                                                        />
+                                                                                </div>
                                                                         </div>
-                                                                        <div>
-                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone Number</label>
-                                                                                <input
-                                                                                        type="text"
-                                                                                        value={editFormData.phone}
-                                                                                        onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
-                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
-                                                                                        required
-                                                                                />
-                                                                        </div>
+
                                                                         <div>
                                                                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Category</label>
                                                                                 <select
@@ -1083,8 +1225,100 @@ const AdminDashboard = () => {
                                                                                 </select>
                                                                         </div>
 
+                                                                        {/* Rich Text Description */}
+                                                                        <div>
+                                                                                <label className="block text-sm font-medium text-slate-700 mb-2">Description</label>
+                                                                                <div className="prose-sm bg-white">
+                                                                                        <ReactQuill
+                                                                                                theme="snow"
+                                                                                                value={editFormData.description}
+                                                                                                onChange={(val) => setEditFormData({ ...editFormData, description: val })}
+                                                                                                className="h-48 mb-12"
+                                                                                                placeholder="Write a professional description for the vendor..."
+                                                                                        />
+                                                                                </div>
+                                                                                <button
+                                                                                        type="button"
+                                                                                        onClick={handleGenerateBio}
+                                                                                        disabled={isGeneratingBio}
+                                                                                        className="w-full py-2 px-4 rounded-lg bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 text-white font-semibold text-sm shadow-lg hover:shadow-xl transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 group border border-white/20"
+                                                                                >
+                                                                                        {isGeneratingBio ? (
+                                                                                                <>
+                                                                                                        <Loader2 size={16} className="animate-spin" />
+                                                                                                        <span>Writing perfectly...</span>
+                                                                                                </>
+                                                                                        ) : (
+                                                                                                <>
+                                                                                                        <Wand2 size={16} className="group-hover:rotate-12 transition-transform" />
+                                                                                                        <span>Auto-Write Magic Bio ✨</span>
+                                                                                                </>
+                                                                                        )}
+                                                                                </button>
+                                                                        </div>
+
+                                                                        {/* Gallery Manager */}
+                                                                        <div>
+                                                                                <label className="block text-sm font-medium text-slate-700 mb-2">Image Gallery (Portfolio)</label>
+                                                                                <div
+                                                                                        onDragOver={handleDragOver}
+                                                                                        onDrop={handleDrop}
+                                                                                        onClick={() => fileInputRef.current.click()}
+                                                                                        className="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center hover:border-blue-500 hover:bg-blue-50 transition-all cursor-pointer group"
+                                                                                >
+                                                                                        <input
+                                                                                                type="file"
+                                                                                                multiple
+                                                                                                accept="image/*"
+                                                                                                className="hidden"
+                                                                                                ref={fileInputRef}
+                                                                                                onChange={handleFileSelect}
+                                                                                        />
+                                                                                        <div className="flex flex-col items-center">
+                                                                                                <div className="p-3 bg-blue-100 text-blue-600 rounded-full mb-3 group-hover:scale-110 transition-transform">
+                                                                                                        <Upload size={24} />
+                                                                                                </div>
+                                                                                                <p className="text-sm font-semibold text-slate-900">Click or Drag & Drop to Upload</p>
+                                                                                                <p className="text-xs text-slate-500 mt-1">PNG, JPG, WEBP (Max 50MB per file)</p>
+                                                                                        </div>
+                                                                                </div>
+
+                                                                                {/* Image Grid */}
+                                                                                <div className="mt-4 grid grid-cols-3 gap-3">
+                                                                                        {/* Existing Images */}
+                                                                                        {existingGallery.map((url, idx) => (
+                                                                                                <div key={`exist-${idx}`} className="relative aspect-square rounded-lg overflow-hidden group border border-slate-100">
+                                                                                                        <img src={url} alt="Vendor" className="w-full h-full object-cover" />
+                                                                                                        <button
+                                                                                                                type="button"
+                                                                                                                onClick={(e) => { e.stopPropagation(); removeExistingImage(url); }}
+                                                                                                                className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                                                                                                        >
+                                                                                                                <X size={14} />
+                                                                                                        </button>
+                                                                                                        <div className="absolute bottom-0 left-0 right-0 bg-black/40 py-1 text-[10px] text-white text-center">Existing</div>
+                                                                                                </div>
+                                                                                        ))}
+
+                                                                                        {/* New File Previews */}
+                                                                                        {imagePreviews.map((url, idx) => (
+                                                                                                <div key={`new-${idx}`} className="relative aspect-square rounded-lg overflow-hidden group border-2 border-green-200">
+                                                                                                        <img src={url} alt="Preview" className="w-full h-full object-cover" />
+                                                                                                        <button
+                                                                                                                type="button"
+                                                                                                                onClick={(e) => { e.stopPropagation(); removeNewImage(idx); }}
+                                                                                                                className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                                                                                                        >
+                                                                                                                <X size={14} />
+                                                                                                        </button>
+                                                                                                        <div className="absolute bottom-0 left-0 right-0 bg-green-500/80 py-1 text-[10px] text-white text-center font-bold uppercase">New</div>
+                                                                                                </div>
+                                                                                        ))}
+                                                                                </div>
+                                                                        </div>
+
                                                                         {/* Premium Grant Section */}
-                                                                        <div className="mt-6 p-4 border border-amber-200 bg-amber-50 rounded-lg">
+                                                                        <div className="p-4 border border-amber-200 bg-amber-50 rounded-lg">
                                                                                 <label className="flex items-center space-x-3 cursor-pointer mb-2">
                                                                                         <div className="relative">
                                                                                                 <input

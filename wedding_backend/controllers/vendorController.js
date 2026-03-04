@@ -1,7 +1,68 @@
-// controllers/vendorController.js – CRUD operations for Vendors
 const Vendor = require('../models/Vendor');
 const Lead = require('../models/Lead');
 const Review = require('../models/Review');
+const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+const sharp = require('sharp');
+const path = require('path');
+
+// Configure AWS S3
+const s3 = new S3Client({
+         region: process.env.AWS_REGION,
+         credentials: {
+                  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+                  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+         }
+});
+
+// Helper to upload to S3 (reusing logic from uploadRoutes.js)
+const uploadToS3 = async (file) => {
+         const isImage = file.mimetype.startsWith('image/');
+         let fileBuffer = file.buffer;
+         let mimetype = file.mimetype;
+         let ext = path.extname(file.originalname) || '';
+
+         if (isImage && mimetype !== 'image/gif') {
+                  fileBuffer = await sharp(file.buffer)
+                           .resize({ width: 1920, height: 1080, fit: 'inside', withoutEnlargement: true })
+                           .webp({ quality: 80 })
+                           .toBuffer();
+                  mimetype = 'image/webp';
+                  ext = '.webp';
+         }
+
+         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+         const baseName = path.basename(file.originalname, path.extname(file.originalname));
+         const fileKey = 'vendor-uploads/' + uniqueSuffix + '-' + baseName + ext;
+
+         const uploadParams = {
+                  Bucket: process.env.AWS_BUCKET_NAME,
+                  Key: fileKey,
+                  Body: fileBuffer,
+                  ContentType: mimetype,
+         };
+
+         await s3.send(new PutObjectCommand(uploadParams));
+         return `https://${process.env.AWS_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${fileKey}`;
+};
+
+// Helper to delete from S3
+const deleteFromS3 = async (url) => {
+         try {
+                  if (!url) return;
+                  const urlParts = url.split('.com/');
+                  if (urlParts.length < 2) return;
+                  const key = urlParts[1];
+
+                  const deleteParams = {
+                           Bucket: process.env.AWS_BUCKET_NAME,
+                           Key: key,
+                  };
+
+                  await s3.send(new DeleteObjectCommand(deleteParams));
+         } catch (error) {
+                  console.error('S3 Delete Error:', error);
+         }
+};
 
 // @desc  Get all vendors (with optional filters)
 // @route GET /api/vendors
@@ -126,6 +187,64 @@ const updateVendor = async (req, res) => {
          }
 };
 
+// @desc  Update vendor by Admin (support multi-part/gallery/description)
+// @route PATCH /api/vendors/admin/:id
+const updateVendorAdmin = async (req, res) => {
+         try {
+                  const { id } = req.params;
+                  const {
+                           businessName,
+                           ownerName,
+                           phone,
+                           serviceCategory,
+                           description,
+                           pricingStartingAt,
+                           isPremium,
+                           existingImages // JSON string of images to keep
+                  } = req.body;
+
+                  const vendor = await Vendor.findById(id);
+                  if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
+
+                  // Handle Image Deletion
+                  const keptImages = existingImages ? JSON.parse(existingImages) : [];
+                  const imagesToDelete = vendor.portfolioImages.filter(img => !keptImages.includes(img));
+
+                  for (const imgUrl of imagesToDelete) {
+                           await deleteFromS3(imgUrl);
+                  }
+
+                  // Handle New Image Uploads
+                  let newImageUrls = [];
+                  if (req.files && req.files.length > 0) {
+                           const uploadPromises = req.files.map(file => uploadToS3(file));
+                           newImageUrls = await Promise.all(uploadPromises);
+                  }
+
+                  // Update Fields
+                  const updatedData = {
+                           businessName,
+                           ownerName,
+                           phone,
+                           serviceCategory,
+                           description,
+                           pricingStartingAt: Number(pricingStartingAt) || 0,
+                           isPremium: isPremium === 'true',
+                           portfolioImages: [...keptImages, ...newImageUrls]
+                  };
+
+                  const updatedVendor = await Vendor.findByIdAndUpdate(id, updatedData, {
+                           new: true,
+                           runValidators: true,
+                  });
+
+                  res.json(updatedVendor);
+         } catch (error) {
+                  console.error('Admin Vendor Update Error:', error);
+                  res.status(400).json({ message: 'Failed to update vendor', error: error.message });
+         }
+};
+
 // @desc  Delete vendor
 // @route DELETE /api/vendors/:id
 const deleteVendor = async (req, res) => {
@@ -175,4 +294,15 @@ const restoreVendor = async (req, res) => {
          }
 };
 
-module.exports = { getAllVendors, getFilters, getCategoryCounts, getVendorById, createVendor, updateVendor, deleteVendor, softDeleteVendor, restoreVendor };
+module.exports = {
+         getAllVendors,
+         getFilters,
+         getCategoryCounts,
+         getVendorById,
+         createVendor,
+         updateVendor,
+         updateVendorAdmin,
+         deleteVendor,
+         softDeleteVendor,
+         restoreVendor
+};

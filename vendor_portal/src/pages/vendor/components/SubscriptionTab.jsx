@@ -70,7 +70,7 @@ const SubscriptionTab = ({ user }) => {
                                              </div>
 
                                              <div className="mb-8 relative z-10">
-                                                      <span className="text-5xl font-black text-white">₹999</span>
+                                                      <span className="text-5xl font-black text-white">₹599</span>
                                                       <span className="text-slate-400 font-medium">/ month</span>
                                              </div>
 

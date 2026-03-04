@@ -46,7 +46,7 @@ const updateLeadStatus = async (req, res) => {
                            return res.status(400).json({ message: `Status must be one of: ${allowed.join(', ')}` });
                   }
 
-                  const lead = await Lead.findByIdAndUpdate(req.params.id, { status: finalStatus }, { new: true });
+                  const lead = await Lead.findByIdAndUpdate(req.params.id, { status: finalStatus }, { new: true }).populate('vendorId', 'businessName serviceCategory');
                   if (!lead) return res.status(404).json({ message: 'Lead not found' });
                   res.json(lead);
          } catch (error) {
@@ -62,7 +62,7 @@ const updateLead = async (req, res) => {
                            req.params.id,
                            { $set: req.body },
                            { new: true, runValidators: true }
-                  );
+                  ).populate('vendorId', 'businessName serviceCategory');
                   if (!lead) return res.status(404).json({ message: 'Lead not found' });
                   res.json(lead);
          } catch (error) {
