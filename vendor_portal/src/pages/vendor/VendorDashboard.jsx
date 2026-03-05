@@ -27,7 +27,13 @@ const VendorDashboard = () => {
                 category: user?.category || '',
                 block: user?.block || '',
                 primaryVehicleName: user?.primaryVehicleName || '',
-                vehicleType: user?.vehicleType || 'Others'
+                vehicleType: user?.vehicleType || 'Others',
+                vehicleDetails: user?.vehicleDetails || {
+                        seatingCapacity: '5 Seater',
+                        acAvailable: 'AC Available',
+                        driverIncluded: 'Yes',
+                        decorationPolicy: "Customer's Choice"
+                }
         });
         const [newService, setNewService] = useState('');
         const [isUploading, setIsUploading] = useState(false);
@@ -45,7 +51,13 @@ const VendorDashboard = () => {
                                 category: user.category || '',
                                 block: user.block || '',
                                 primaryVehicleName: user.primaryVehicleName || '',
-                                vehicleType: user.vehicleType || 'Others'
+                                vehicleType: user.vehicleType || 'Others',
+                                vehicleDetails: user.vehicleDetails || {
+                                        seatingCapacity: '5 Seater',
+                                        acAvailable: 'AC Available',
+                                        driverIncluded: 'Yes',
+                                        decorationPolicy: "Customer's Choice"
+                                }
                         });
                 }
         }, [user]);

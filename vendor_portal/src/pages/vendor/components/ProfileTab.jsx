@@ -77,6 +77,43 @@ const ProfileTab = ({
                                                                                  />
                                                                         </div>
 
+                                                                        {formData.category === 'Car & Vehicle Rent' && (
+                                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                          <div>
+                                                                                                   <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                                                                                            <Car size={16} className="text-rose-500" />
+                                                                                                            Primary Vehicle Name
+                                                                                                   </label>
+                                                                                                   <input
+                                                                                                            type="text"
+                                                                                                            value={formData.primaryVehicleName || ''}
+                                                                                                            onChange={(e) => setFormData({ ...formData, primaryVehicleName: e.target.value })}
+                                                                                                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                                            placeholder="e.g. Scorpio S11, Swift Dzire"
+                                                                                                   />
+                                                                                          </div>
+                                                                                          <div>
+                                                                                                   <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                                                                                            <Type size={16} className="text-rose-500" />
+                                                                                                            Vehicle Type
+                                                                                                   </label>
+                                                                                                   <select
+                                                                                                            value={formData.vehicleType || 'Others'}
+                                                                                                            onChange={(e) => setFormData({ ...formData, vehicleType: e.target.value })}
+                                                                                                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm appearance-none"
+                                                                                                   >
+                                                                                                            <option value="SUV">SUV</option>
+                                                                                                            <option value="Sedan">Sedan</option>
+                                                                                                            <option value="Hatchback">Hatchback</option>
+                                                                                                            <option value="Rath">Rath</option>
+                                                                                                            <option value="Bus/Tempo">Bus/Tempo</option>
+                                                                                                            <option value="Vintage">Vintage</option>
+                                                                                                            <option value="Others">Others</option>
+                                                                                                   </select>
+                                                                                          </div>
+                                                                                 </div>
+                                                                        )}
+
                                                                         <div>
                                                                                  <label className="block text-sm font-bold text-slate-700 mb-2">About your services</label>
                                                                                  <textarea
@@ -138,90 +175,119 @@ const ProfileTab = ({
                                                                                  </select>
                                                                         </div>
                                                                </div>
-
-                                                               {formData.category === 'Car & Vehicle Rent' && (
-                                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-slate-200 animate-in fade-in slide-in-from-top-2 duration-300">
-                                                                                 <div>
-                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                                                                                                   <Car size={16} className="text-rose-500" />
-                                                                                                   Primary Vehicle Name
-                                                                                          </label>
-                                                                                          <input
-                                                                                                   type="text"
-                                                                                                   value={formData.primaryVehicleName || ''}
-                                                                                                   onChange={(e) => setFormData({ ...formData, primaryVehicleName: e.target.value })}
-                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
-                                                                                                   placeholder="e.g. Scorpio S11, Swift Dzire"
-                                                                                          />
-                                                                                 </div>
-                                                                                 <div>
-                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                                                                                                   <Type size={16} className="text-rose-500" />
-                                                                                                   Vehicle Type
-                                                                                          </label>
-                                                                                          <select
-                                                                                                   value={formData.vehicleType || 'Others'}
-                                                                                                   onChange={(e) => setFormData({ ...formData, vehicleType: e.target.value })}
-                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm appearance-none"
-                                                                                          >
-                                                                                                   <option value="SUV">SUV</option>
-                                                                                                   <option value="Sedan">Sedan</option>
-                                                                                                   <option value="Hatchback">Hatchback</option>
-                                                                                                   <option value="Rath">Rath</option>
-                                                                                                   <option value="Bus/Tempo">Bus/Tempo</option>
-                                                                                                   <option value="Vintage">Vintage</option>
-                                                                                                   <option value="Others">Others</option>
-                                                                                          </select>
-                                                                                 </div>
-                                                                        </div>
-                                                               )}
                                                       </div>
 
                                                       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
                                                                <h3 className="text-lg font-bold text-slate-800 border-b border-slate-200 pb-3 mb-5">Features & Amenities</h3>
-                                                               <div className="flex gap-2 mb-4">
-                                                                        <input
-                                                                                 type="text"
-                                                                                 value={newService}
-                                                                                 onChange={(e) => setNewService(e.target.value)}
-                                                                                 onKeyDown={(e) => {
-                                                                                          if (e.key === 'Enter') {
-                                                                                                   e.preventDefault();
-                                                                                                   handleAddService(e);
-                                                                                          }
-                                                                                 }}
-                                                                                 className="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
-                                                                                 placeholder="e.g., Drone Camera, AC Rooms, Fog Entry..."
-                                                                        />
-                                                                        <button
-                                                                                 type="button"
-                                                                                 onClick={handleAddService}
-                                                                                 className="px-6 py-3 bg-slate-200 text-slate-700 hover:bg-slate-300 hover:text-slate-900 rounded-xl font-bold transition-colors"
-                                                                        >
-                                                                                 Add
-                                                                        </button>
-                                                               </div>
-
-                                                               {formData.servicesProvided.length > 0 ? (
-                                                                        <div className="flex flex-wrap gap-2">
-                                                                                 {formData.servicesProvided.map((service, index) => (
-                                                                                          <span
-                                                                                                   key={index}
-                                                                                                   className="inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-700 text-sm font-bold rounded-xl border border-slate-200 shadow-sm hover:border-rose-200 hover:bg-rose-50 group transition-colors"
+                                                               {formData.category === 'Car & Vehicle Rent' ? (
+                                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Seating Capacity</label>
+                                                                                          <select
+                                                                                                   value={formData.vehicleDetails?.seatingCapacity || '5 Seater'}
+                                                                                                   onChange={(e) => setFormData({
+                                                                                                            ...formData,
+                                                                                                            vehicleDetails: { ...formData.vehicleDetails, seatingCapacity: e.target.value }
+                                                                                                   })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
                                                                                           >
-                                                                                                   {service}
-                                                                                                   <button
-                                                                                                            type="button"
-                                                                                                            onClick={() => handleRemoveService(index)}
-                                                                                                            className="text-slate-400 group-hover:text-rose-500 hover:bg-rose-100 rounded-full transition-colors flex items-center justify-center p-0.5"
-                                                                                                   >
-                                                                                                            <Trash2 size={14} />
-                                                                                                   </button>
-                                                                                          </span>
-                                                                                 ))}
+                                                                                                   <option value="4 Seater">4 Seater</option>
+                                                                                                   <option value="5 Seater">5 Seater</option>
+                                                                                                   <option value="7 Seater">7 Seater</option>
+                                                                                                   <option value="8+ Seater">8+ Seater</option>
+                                                                                          </select>
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">AC / Non-AC</label>
+                                                                                          <select
+                                                                                                   value={formData.vehicleDetails?.acAvailable || 'AC Available'}
+                                                                                                   onChange={(e) => setFormData({
+                                                                                                            ...formData,
+                                                                                                            vehicleDetails: { ...formData.vehicleDetails, acAvailable: e.target.value }
+                                                                                                   })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                          >
+                                                                                                   <option value="AC Available">AC Available</option>
+                                                                                                   <option value="Non-AC">Non-AC</option>
+                                                                                          </select>
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Driver Included</label>
+                                                                                          <select
+                                                                                                   value={formData.vehicleDetails?.driverIncluded || 'Yes'}
+                                                                                                   onChange={(e) => setFormData({
+                                                                                                            ...formData,
+                                                                                                            vehicleDetails: { ...formData.vehicleDetails, driverIncluded: e.target.value }
+                                                                                                   })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                          >
+                                                                                                   <option value="Yes">Yes</option>
+                                                                                                   <option value="No">No</option>
+                                                                                          </select>
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Decoration Policy</label>
+                                                                                          <select
+                                                                                                   value={formData.vehicleDetails?.decorationPolicy || "Customer's Choice"}
+                                                                                                   onChange={(e) => setFormData({
+                                                                                                            ...formData,
+                                                                                                            vehicleDetails: { ...formData.vehicleDetails, decorationPolicy: e.target.value }
+                                                                                                   })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                          >
+                                                                                                   <option value="Customer's Choice">Customer's Choice</option>
+                                                                                                   <option value="Included">Included</option>
+                                                                                                   <option value="Not Allowed">Not Allowed</option>
+                                                                                          </select>
+                                                                                 </div>
                                                                         </div>
                                                                ) : (
-                                                                        <p className="text-sm text-slate-500 italic text-center py-4">No features added yet. Add some to stand out!</p>
+                                                                        <>
+                                                                                 <div className="flex gap-2 mb-4">
+                                                                                          <input
+                                                                                                   type="text"
+                                                                                                   value={newService}
+                                                                                                   onChange={(e) => setNewService(e.target.value)}
+                                                                                                   onKeyDown={(e) => {
+                                                                                                            if (e.key === 'Enter') {
+                                                                                                                     e.preventDefault();
+                                                                                                                     handleAddService(e);
+                                                                                                            }
+                                                                                                   }}
+                                                                                                   className="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                                   placeholder="e.g., Drone Camera, AC Rooms, Fog Entry..."
+                                                                                          />
+                                                                                          <button
+                                                                                                   type="button"
+                                                                                                   onClick={handleAddService}
+                                                                                                   className="px-6 py-3 bg-slate-200 text-slate-700 hover:bg-slate-300 hover:text-slate-900 rounded-xl font-bold transition-colors"
+                                                                                          >
+                                                                                                   Add
+                                                                                          </button>
+                                                                                 </div>
+
+                                                                                 {formData.servicesProvided.length > 0 ? (
+                                                                                          <div className="flex flex-wrap gap-2">
+                                                                                                   {formData.servicesProvided.map((service, index) => (
+                                                                                                            <span
+                                                                                                                     key={index}
+                                                                                                                     className="inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-700 text-sm font-bold rounded-xl border border-slate-200 shadow-sm hover:border-rose-200 hover:bg-rose-50 group transition-colors"
+                                                                                                            >
+                                                                                                                     {service}
+                                                                                                                     <button
+                                                                                                                              type="button"
+                                                                                                                              onClick={() => handleRemoveService(index)}
+                                                                                                                              className="text-slate-400 group-hover:text-rose-500 hover:bg-rose-100 rounded-full transition-colors flex items-center justify-center p-0.5"
+                                                                                                                     >
+                                                                                                                              <Trash2 size={14} />
+                                                                                                                     </button>
+                                                                                                            </span>
+                                                                                                   ))}
+                                                                                          </div>
+                                                                                 ) : (
+                                                                                          <p className="text-sm text-slate-500 italic text-center py-4">No features added yet. Add some to stand out!</p>
+                                                                                 )}
+                                                                        </>
                                                                )}
                                                       </div>
                                              </div>
@@ -257,8 +323,12 @@ const ProfileTab = ({
                                                                                  placeholder="0"
                                                                         />
                                                                </div>
-                                                               <p className="text-xs text-rose-600 mt-3 font-medium flex items-center gap-1">
-                                                                        <span>💡</span> Customers prefer vendors with clear starting prices.
+                                                               <p className={`text-xs mt-3 font-medium flex items-center gap-1 ${formData.category === 'Car & Vehicle Rent' ? 'text-amber-600' : 'text-rose-600'}`}>
+                                                                        {formData.category === 'Car & Vehicle Rent' ? (
+                                                                                 <><span>💡</span> Note: Please enter base rent only. Do not include fuel/toll charges here.</>
+                                                                        ) : (
+                                                                                 <><span>💡</span> Customers prefer vendors with clear starting prices.</>
+                                                                        )}
                                                                </p>
                                                       </div>
 

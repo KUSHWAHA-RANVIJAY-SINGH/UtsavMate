@@ -107,10 +107,10 @@ const vendorSchema = new mongoose.Schema(
                            default: false,
                   },
                   vehicleDetails: {
-                           seatingCapacity: { type: Number },
-                           acAvailable: { type: Boolean },
-                           driverIncluded: { type: Boolean },
-                           decorationIncluded: { type: Boolean }
+                           seatingCapacity: { type: String, enum: ['4 Seater', '5 Seater', '7 Seater', '8+ Seater'], default: '5 Seater' },
+                           acAvailable: { type: String, enum: ['AC Available', 'Non-AC'], default: 'AC Available' },
+                           driverIncluded: { type: String, enum: ['Yes', 'No'], default: 'Yes' },
+                           decorationPolicy: { type: String, enum: ["Customer's Choice", 'Included', 'Not Allowed'], default: "Customer's Choice" }
                   },
                   primaryVehicleName: { type: String, default: "" },
                   vehicleType: {
