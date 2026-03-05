@@ -75,7 +75,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 export default async function VendorsPage({ searchParams }: { searchParams: Promise<ExtendedSearchParams> }) {
          const resolvedParams = await searchParams;
-         const { vendors, total, page, pages } = await getVendors(resolvedParams);
+         const { vendors: allVendors, page, pages } = await getVendors(resolvedParams);
+         const vendors = allVendors.filter(v => v.description && v.description.length > 20 && (v.portfolioImages?.length || 0) >= 2);
+         const total = vendors.length;
 
          const activeCategory = resolvedParams.category || resolvedParams.serviceCategory;
          const activeLocation = resolvedParams.location || resolvedParams.block;

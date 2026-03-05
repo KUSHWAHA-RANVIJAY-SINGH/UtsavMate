@@ -25,7 +25,9 @@ const VendorDashboard = () => {
                 portfolioImages: user?.portfolioImages || [],
                 servicesProvided: user?.servicesProvided || [],
                 category: user?.category || '',
-                block: user?.block || ''
+                block: user?.block || '',
+                primaryVehicleName: user?.primaryVehicleName || '',
+                vehicleType: user?.vehicleType || 'Others'
         });
         const [newService, setNewService] = useState('');
         const [isUploading, setIsUploading] = useState(false);
@@ -41,7 +43,9 @@ const VendorDashboard = () => {
                                 portfolioImages: user.portfolioImages || [],
                                 servicesProvided: user.servicesProvided || [],
                                 category: user.category || '',
-                                block: user.block || ''
+                                block: user.block || '',
+                                primaryVehicleName: user.primaryVehicleName || '',
+                                vehicleType: user.vehicleType || 'Others'
                         });
                 }
         }, [user]);

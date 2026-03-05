@@ -18,7 +18,9 @@ const Signup = () => {
                   category: '',
                   block: '',
                   address: '',
-                  price: ''
+                  price: '',
+                  primaryVehicleName: '',
+                  vehicleType: 'Others'
          });
 
          const categories = [
@@ -122,8 +124,8 @@ const Signup = () => {
 
                                                       {/* Progress Steps */}
                                                       <div className="flex items-center mt-6 space-x-2">
-                                                               <div className={`h - 2 flex - 1 rounded - full transition - all duration - 300 ${currentStep >= 1 ? 'bg-rose-500' : 'bg-slate-200'} `}></div>
-                                                               <div className={`h - 2 flex - 1 rounded - full transition - all duration - 300 ${currentStep >= 2 ? 'bg-rose-500' : 'bg-slate-200'} `}></div>
+                                                               <div className={`h-2 flex-1 rounded-full transition-all duration-300 ${currentStep >= 1 ? 'bg-rose-500' : 'bg-slate-200'}`}></div>
+                                                               <div className={`h-2 flex-1 rounded-full transition-all duration-300 ${currentStep >= 2 ? 'bg-rose-500' : 'bg-slate-200'}`}></div>
                                                       </div>
                                              </div>
 
@@ -251,6 +253,41 @@ const Signup = () => {
                                                                                  </div>
                                                                         </div>
 
+                                                                        {formData.category === 'Car & Vehicle Rent' && (
+                                                                                 <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                          <div>
+                                                                                                   <label className="block text-sm font-medium text-slate-700 mb-1.5">Primary Vehicle Name</label>
+                                                                                                   <input
+                                                                                                            type="text"
+                                                                                                            name="primaryVehicleName"
+                                                                                                            required
+                                                                                                            className="input-primary"
+                                                                                                            placeholder="e.g. Scorpio S11"
+                                                                                                            value={formData.primaryVehicleName}
+                                                                                                            onChange={handleChange}
+                                                                                                   />
+                                                                                          </div>
+                                                                                          <div>
+                                                                                                   <label className="block text-sm font-medium text-slate-700 mb-1.5">Vehicle Type</label>
+                                                                                                   <select
+                                                                                                            name="vehicleType"
+                                                                                                            required
+                                                                                                            className="input-primary"
+                                                                                                            value={formData.vehicleType}
+                                                                                                            onChange={handleChange}
+                                                                                                   >
+                                                                                                            <option value="SUV">SUV</option>
+                                                                                                            <option value="Sedan">Sedan</option>
+                                                                                                            <option value="Hatchback">Hatchback</option>
+                                                                                                            <option value="Rath">Rath</option>
+                                                                                                            <option value="Bus/Tempo">Bus/Tempo</option>
+                                                                                                            <option value="Vintage">Vintage</option>
+                                                                                                            <option value="Others">Others</option>
+                                                                                                   </select>
+                                                                                          </div>
+                                                                                 </div>
+                                                                        )}
+
                                                                         {/* Price Section Revamped */}
                                                                         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                                                                                  <label className="block text-sm font-semibold text-slate-700 mb-2">Starting Price (₹)</label>
@@ -315,4 +352,3 @@ const Signup = () => {
 };
 
 export default Signup;
-

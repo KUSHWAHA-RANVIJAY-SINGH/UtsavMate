@@ -24,6 +24,12 @@ export interface Vendor {
                   createdAt: string;
          }[];
          servicesProvided?: string[];
+         vehicleDetails?: {
+                  seatingCapacity?: number;
+                  acAvailable?: boolean;
+                  driverIncluded?: boolean;
+                  decorationIncluded?: boolean;
+         };
 }
 
 const CATEGORY_EMOJI: Record<string, string> = {

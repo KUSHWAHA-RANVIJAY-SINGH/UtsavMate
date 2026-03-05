@@ -34,11 +34,11 @@ const generateBio = async (req, res) => {
                   // Clean up extra whitespace/newlines
                   const cleanBio = bio.trim().replace(/"/g, '');
 
-                  res.status(200).json({ bio: cleanBio });
+                  res.status(200).json({ success: true, bio: cleanBio });
 
          } catch (error) {
                   console.error("AI Generation error:", error);
-                  res.status(500).json({ message: 'Server error generating bio', error: error.message });
+                  res.status(500).json({ success: false, message: 'Server error generating bio', error: error.message });
          }
 };
 

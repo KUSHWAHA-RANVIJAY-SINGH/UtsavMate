@@ -200,14 +200,16 @@ const updateVendorAdmin = async (req, res) => {
                            description,
                            pricingStartingAt,
                            isPremium,
-                           existingImages // JSON string of images to keep
+                           existingGallery, // JSON string of images to keep
+                           primaryVehicleName,
+                           vehicleType
                   } = req.body;
 
                   const vendor = await Vendor.findById(id);
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
 
                   // Handle Image Deletion
-                  const keptImages = existingImages ? JSON.parse(existingImages) : [];
+                  const keptImages = existingGallery ? JSON.parse(existingGallery) : [];
                   const imagesToDelete = vendor.portfolioImages.filter(img => !keptImages.includes(img));
 
                   for (const imgUrl of imagesToDelete) {
@@ -230,7 +232,9 @@ const updateVendorAdmin = async (req, res) => {
                            description,
                            pricingStartingAt: Number(pricingStartingAt) || 0,
                            isPremium: isPremium === 'true',
-                           portfolioImages: [...keptImages, ...newImageUrls]
+                           portfolioImages: [...keptImages, ...newImageUrls],
+                           primaryVehicleName: primaryVehicleName || "",
+                           vehicleType: vehicleType || "Others"
                   };
 
                   const updatedVendor = await Vendor.findByIdAndUpdate(id, updatedData, {
@@ -238,7 +242,11 @@ const updateVendorAdmin = async (req, res) => {
                            runValidators: true,
                   });
 
-                  res.json(updatedVendor);
+                  res.json({
+                           success: true,
+                           message: 'Vendor profile updated successfully',
+                           vendor: updatedVendor
+                  });
          } catch (error) {
                   console.error('Admin Vendor Update Error:', error);
                   res.status(400).json({ message: 'Failed to update vendor', error: error.message });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image as ImageIcon, Loader2, Trash2 } from 'lucide-react';
+import { Image as ImageIcon, Loader2, Trash2, Car, Type } from 'lucide-react';
 
 const ProfileTab = ({
          user,
@@ -104,7 +104,7 @@ const ProfileTab = ({
 
                                                       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
                                                                <h3 className="text-lg font-bold text-slate-800 border-b border-slate-200 pb-3 mb-5">Location & Category</h3>
-                                                               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                                               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
                                                                         <div>
                                                                                  <label className="block text-sm font-bold text-slate-700 mb-2">Primary Category</label>
                                                                                  <select
@@ -138,6 +138,43 @@ const ProfileTab = ({
                                                                                  </select>
                                                                         </div>
                                                                </div>
+
+                                                               {formData.category === 'Car & Vehicle Rent' && (
+                                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-slate-200 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                                                                                   <Car size={16} className="text-rose-500" />
+                                                                                                   Primary Vehicle Name
+                                                                                          </label>
+                                                                                          <input
+                                                                                                   type="text"
+                                                                                                   value={formData.primaryVehicleName || ''}
+                                                                                                   onChange={(e) => setFormData({ ...formData, primaryVehicleName: e.target.value })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                                   placeholder="e.g. Scorpio S11, Swift Dzire"
+                                                                                          />
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                                                                                   <Type size={16} className="text-rose-500" />
+                                                                                                   Vehicle Type
+                                                                                          </label>
+                                                                                          <select
+                                                                                                   value={formData.vehicleType || 'Others'}
+                                                                                                   onChange={(e) => setFormData({ ...formData, vehicleType: e.target.value })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm appearance-none"
+                                                                                          >
+                                                                                                   <option value="SUV">SUV</option>
+                                                                                                   <option value="Sedan">Sedan</option>
+                                                                                                   <option value="Hatchback">Hatchback</option>
+                                                                                                   <option value="Rath">Rath</option>
+                                                                                                   <option value="Bus/Tempo">Bus/Tempo</option>
+                                                                                                   <option value="Vintage">Vintage</option>
+                                                                                                   <option value="Others">Others</option>
+                                                                                          </select>
+                                                                                 </div>
+                                                                        </div>
+                                                               )}
                                                       </div>
 
                                                       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">

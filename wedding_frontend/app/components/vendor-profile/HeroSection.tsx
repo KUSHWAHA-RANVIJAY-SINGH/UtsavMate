@@ -22,11 +22,27 @@ export default function HeroSection({ vendor, emoji, gradient }: HeroSectionProp
                                              <img
                                                       src={vendor.portfolioImages[0]}
                                                       alt={vendor.businessName}
-                                                      className="w-full h-full object-cover object-center opacity-50 mix-blend-overlay"
+                                                      className="w-full h-full object-cover object-center opacity-60 mix-blend-overlay"
                                              />
                                     ) : (
-                                             <div className="w-full h-full flex items-center justify-center opacity-20">
-                                                      <span className="text-9xl">{emoji}</span>
+                                             <div className="w-full h-full flex flex-col items-center justify-center bg-[#EAC96A]/10 relative overflow-hidden">
+                                                      {/* Decorative SVG Pattern */}
+                                                      <div className="absolute inset-0 opacity-10 pointer-events-none">
+                                                               <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                                                                        <defs>
+                                                                                 <pattern id="weddingPattern" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+                                                                                          <path d="M50 10 L60 40 L90 40 L65 60 L75 90 L50 70 L25 90 L35 60 L10 40 L40 40 Z" fill="currentColor" />
+                                                                                 </pattern>
+                                                                        </defs>
+                                                                        <rect width="100%" height="100%" fill="url(#weddingPattern)" />
+                                                               </svg>
+                                                      </div>
+                                                      <div className="relative z-10 flex flex-col items-center animate-fade-in">
+                                                               <span className="text-8xl md:text-9xl mb-4 drop-shadow-xl">{emoji}</span>
+                                                               <div className="px-6 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white/80 text-sm font-medium">
+                                                                        Premium {vendor.serviceCategory} Service
+                                                               </div>
+                                                      </div>
                                              </div>
                                     )}
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/70 to-transparent"></div>

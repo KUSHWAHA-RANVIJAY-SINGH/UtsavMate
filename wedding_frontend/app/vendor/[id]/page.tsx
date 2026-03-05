@@ -14,6 +14,7 @@ import TabNavigation from '../../components/vendor-profile/TabNavigation';
 import VendorHighlights from '../../components/vendor-profile/VendorHighlights';
 import PricingSection from '../../components/vendor-profile/PricingSection';
 import MobileStickyCTA from '../../components/vendor-profile/MobileStickyCTA';
+import VehicleSpecsWidget from '../../components/vendor-profile/VehicleSpecsWidget';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
@@ -91,7 +92,7 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
                                              {/* Left Main Content Column */}
-                                             <div className="lg:col-span-2 space-y-12">
+                                             <div className="lg:col-span-2 space-y-12 min-w-0">
 
                                                       {/* Overview Section */}
                                                       <section id="overview" className="scroll-mt-40">
@@ -99,10 +100,10 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                         <CheckCircle size={20} className="mr-2 text-amber-500" />
                                                                         About {vendor.businessName}
                                                                </h2>
-                                                               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 text-slate-600 leading-relaxed text-[15px] md:text-base">
+                                                               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 text-slate-600 leading-relaxed text-[15px] md:text-base break-words overflow-hidden w-full">
                                                                         {vendor.description ? (
                                                                                  <div
-                                                                                          className="text-slate-600 space-y-4 [&>p]:leading-relaxed [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 [&>strong]:text-slate-800 [&>strong]:font-bold"
+                                                                                          className="text-slate-600 space-y-4 [&>p]:leading-relaxed [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 [&>strong]:text-slate-800 [&>strong]:font-bold break-words whitespace-normal"
                                                                                           dangerouslySetInnerHTML={{ __html: vendor.description }}
                                                                                  />
                                                                         ) : (
@@ -112,6 +113,13 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                         )}
                                                                </div>
                                                       </section>
+
+                                                      {/* Vehicle Specifications Section (Conditional) */}
+                                                      {vendor.serviceCategory === 'Car & Vehicle Rent' && vendor.vehicleDetails && (
+                                                               <section id="specs" className="scroll-mt-40 pt-2">
+                                                                        <VehicleSpecsWidget vehicleDetails={vendor.vehicleDetails} />
+                                                               </section>
+                                                      )}
 
                                                       {/* Services Section */}
                                                       <section id="services" className="scroll-mt-40 pt-2">

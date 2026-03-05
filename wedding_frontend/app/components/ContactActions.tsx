@@ -149,14 +149,14 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
                                                                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-white bg-[#25D366] hover:bg-[#1ebd5c] shadow-[#25D366]/30 shadow-lg hover:shadow-[#25D366]/50 transition-all duration-300 active:scale-95"
                                                       >
                                                                <MessageCircle size={20} className="fill-white" />
-                                                               WhatsApp krein
+                                                               WhatsApp Vendor
                                                       </button>
                                                       <button
                                                                onClick={(e) => handleActionClick('call', e)}
                                                                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-300 active:scale-95"
                                                       >
                                                                <Phone size={18} className="fill-amber-600" />
-                                                               Call karein
+                                                               Call Vendor
                                                       </button>
                                              </>
                                     )}

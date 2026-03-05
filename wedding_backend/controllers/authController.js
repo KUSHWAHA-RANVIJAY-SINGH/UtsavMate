@@ -14,7 +14,7 @@ const generateToken = (id) => {
 // @route   POST /api/auth/signup
 const registerVendor = async (req, res) => {
          try {
-                  const { ownerName, email, password, whatsapp, businessName, category, block, address, price } = req.body;
+                  const { ownerName, email, password, whatsapp, businessName, category, block, address, price, primaryVehicleName, vehicleType } = req.body;
 
                   // Check if vendor already exists
                   const vendorExists = await Vendor.findOne({ $or: [{ email }, { phone: whatsapp }] });
@@ -34,17 +34,10 @@ const registerVendor = async (req, res) => {
                            phone: whatsapp,
                            businessName,
                            serviceCategory: category,
-                           location: { block, address }, // Assuming address is part of location or separate field. Schema has location object.
-                           // Adjusting to match schema:
-                           // location: { block: block, village: address } // Or add address to schema? Schema has district, block, village. 
-                           // address in form implies full address. Let's map it to description or add address field? 
-                           // For now, let's map address to 'village' or just store it.
-                           // Schema has 'location' object. Let's just use block.
-                           // 'address' from form is likely full address. Schema doesn't have full address field. 
-                           // Let's add 'address' to schema or map it.
-                           // Let's assume 'village' stores local address for now.
                            location: { block, village: address },
                            pricingStartingAt: price,
+                           primaryVehicleName: primaryVehicleName || "",
+                           vehicleType: vehicleType || "Others"
                   });
 
                   if (vendor) {

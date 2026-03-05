@@ -104,7 +104,7 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
                                                                         className="flex-1 min-h-[48px] flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#1ebd5c] text-white font-bold text-[15px] shadow-sm transition-colors active:scale-95"
                                                                >
                                                                         <MessageCircle size={18} className="fill-white" />
-                                                                        <span className="truncate">WhatsApp krein</span>
+                                                                        <span className="truncate">WhatsApp Vendor</span>
                                                                </button>
 
                                                                <button
@@ -112,7 +112,7 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
                                                                         className="flex-1 min-h-[48px] flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-[15px] shadow-sm transition-colors active:scale-95"
                                                                >
                                                                         <Phone size={18} className="fill-white" />
-                                                                        <span className="truncate">Call karein</span>
+                                                                        <span className="truncate">Call Vendor</span>
                                                                </button>
                                                       </>
                                              )}

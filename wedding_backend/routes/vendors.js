@@ -33,8 +33,8 @@ router.route('/category-counts').get(getCategoryCounts);
 router.route('/').get(getAllVendors).post(createVendor);
 
 // Admin specific update (multipart/gallery)
-// PATCH /api/vendors/admin/:id
-router.route('/admin/:id').patch(upload.array('portfolioImages', 10), updateVendorAdmin);
+// PUT /api/vendors/:id/admin-update
+router.route('/:id/admin-update').put(upload.array('portfolioImages', 10), updateVendorAdmin);
 
 // GET    /api/vendors/:id   – single vendor
 // PUT    /api/vendors/:id   – update

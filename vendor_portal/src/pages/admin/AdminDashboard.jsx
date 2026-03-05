@@ -74,7 +74,9 @@ const AdminDashboard = () => {
                 premiumExpiry: '',
                 offlineAmountPaid: '',
                 description: '',
-                pricingStartingAt: ''
+                pricingStartingAt: '',
+                primaryVehicleName: '',
+                vehicleType: 'Others'
         });
         const [isSaving, setIsSaving] = useState(false);
         const [isGeneratingBio, setIsGeneratingBio] = useState(false);
@@ -301,7 +303,9 @@ const AdminDashboard = () => {
                         premiumExpiry: vendor.premiumExpiry ? new Date(vendor.premiumExpiry).toISOString().split('T')[0] : getDefaultExpiryDate(),
                         offlineAmountPaid: vendor.offlineAmountPaid || '',
                         description: vendor.description || '',
-                        pricingStartingAt: vendor.pricingStartingAt || ''
+                        pricingStartingAt: vendor.pricingStartingAt || '',
+                        primaryVehicleName: vendor.primaryVehicleName || '',
+                        vehicleType: vendor.vehicleType || 'Others'
                 });
                 setExistingGallery(vendor.portfolioImages || []);
                 setSelectedFiles([]);
@@ -322,6 +326,8 @@ const AdminDashboard = () => {
                 formData.append('offlineAmountPaid', editFormData.offlineAmountPaid);
                 formData.append('description', editFormData.description);
                 formData.append('pricingStartingAt', editFormData.pricingStartingAt);
+                formData.append('primaryVehicleName', editFormData.primaryVehicleName);
+                formData.append('vehicleType', editFormData.vehicleType);
 
                 // Add existing gallery images as JSON string
                 formData.append('existingGallery', JSON.stringify(existingGallery));
@@ -1224,6 +1230,37 @@ const AdminDashboard = () => {
                                                                                         <option value="Photography & Video">Photography & Video</option>
                                                                                 </select>
                                                                         </div>
+
+                                                                        {editFormData.serviceCategory === 'Car & Vehicle Rent' && (
+                                                                                <div className="grid grid-cols-2 gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200 animate-in fade-in slide-in-from-top-1">
+                                                                                        <div>
+                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Primary Vehicle Name</label>
+                                                                                                <input
+                                                                                                        type="text"
+                                                                                                        value={editFormData.primaryVehicleName}
+                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, primaryVehicleName: e.target.value })}
+                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                        placeholder="e.g. Scorpio S11"
+                                                                                                />
+                                                                                        </div>
+                                                                                        <div>
+                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Vehicle Type</label>
+                                                                                                <select
+                                                                                                        value={editFormData.vehicleType}
+                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, vehicleType: e.target.value })}
+                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                >
+                                                                                                        <option value="SUV">SUV</option>
+                                                                                                        <option value="Sedan">Sedan</option>
+                                                                                                        <option value="Hatchback">Hatchback</option>
+                                                                                                        <option value="Rath">Rath</option>
+                                                                                                        <option value="Bus/Tempo">Bus/Tempo</option>
+                                                                                                        <option value="Vintage">Vintage</option>
+                                                                                                        <option value="Others">Others</option>
+                                                                                                </select>
+                                                                                        </div>
+                                                                                </div>
+                                                                        )}
 
                                                                         {/* Rich Text Description */}
                                                                         <div>

@@ -106,6 +106,18 @@ const vendorSchema = new mongoose.Schema(
                            type: Boolean,
                            default: false,
                   },
+                  vehicleDetails: {
+                           seatingCapacity: { type: Number },
+                           acAvailable: { type: Boolean },
+                           driverIncluded: { type: Boolean },
+                           decorationIncluded: { type: Boolean }
+                  },
+                  primaryVehicleName: { type: String, default: "" },
+                  vehicleType: {
+                           type: String,
+                           enum: ['SUV', 'Sedan', 'Hatchback', 'Rath', 'Bus/Tempo', 'Vintage', 'Others'],
+                           default: "Others"
+                  },
          },
          { timestamps: true }
 );
