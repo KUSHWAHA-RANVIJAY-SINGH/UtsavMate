@@ -19,6 +19,9 @@ const Signup = () => {
                   block: '',
                   address: '',
                   price: '',
+                  pricingType: 'Fixed',
+                  vegPlatePrice: '',
+                  nonVegPlatePrice: '',
                   primaryVehicleName: '',
                   vehicleType: 'Others'
          });
@@ -290,20 +293,76 @@ const Signup = () => {
 
                                                                         {/* Price Section Revamped */}
                                                                         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                                                                                 <label className="block text-sm font-semibold text-slate-700 mb-2">Starting Price (₹)</label>
-                                                                                 <div className="relative">
-                                                                                          <span className="absolute left-3 top-2.5 text-slate-500 font-medium">₹</span>
-                                                                                          <input
-                                                                                                   type="number"
-                                                                                                   name="price"
-                                                                                                   required
-                                                                                                   min="0"
-                                                                                                   className="block w-full pl-8 pr-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-lg font-medium text-slate-900"
-                                                                                                   placeholder="5000"
-                                                                                                   value={formData.price || ''}
-                                                                                                   onChange={handleChange}
-                                                                                          />
+                                                                                 <div className="flex justify-between items-center mb-2">
+                                                                                          <label className="text-sm font-semibold text-slate-700">Starting Price (₹)</label>
+                                                                                          {formData.category === 'Marriage Hall / Lawn' && (
+                                                                                                   <select
+                                                                                                            name="pricingType"
+                                                                                                            className="text-xs border-none bg-rose-100 text-rose-700 rounded-full px-2 py-1 focus:ring-0 cursor-pointer font-bold"
+                                                                                                            value={formData.pricingType}
+                                                                                                            onChange={handleChange}
+                                                                                                   >
+                                                                                                            <option value="Venue Rent Only">Venue Rent Only</option>
+                                                                                                            <option value="Per Plate">Per Plate</option>
+                                                                                                            <option value="Complete Package">Complete Package</option>
+                                                                                                   </select>
+                                                                                          )}
                                                                                  </div>
+                                                                                 {formData.pricingType === 'Per Plate' ? (
+                                                                                          <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                                   <div>
+                                                                                                            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                                                                                                     <span className="w-2 h-2 rounded-full bg-green-500"></span> Veg (₹)
+                                                                                                            </label>
+                                                                                                            <input
+                                                                                                                     type="number"
+                                                                                                                     name="vegPlatePrice"
+                                                                                                                     required
+                                                                                                                     min="0"
+                                                                                                                     className="block w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-lg font-medium text-slate-900"
+                                                                                                                     placeholder="500"
+                                                                                                                     value={formData.vegPlatePrice || ''}
+                                                                                                                     onChange={handleChange}
+                                                                                                            />
+                                                                                                   </div>
+                                                                                                   <div>
+                                                                                                            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                                                                                                     <span className="w-2 h-2 rounded-full bg-red-600"></span> Non-Veg (₹)
+                                                                                                            </label>
+                                                                                                            <input
+                                                                                                                     type="number"
+                                                                                                                     name="nonVegPlatePrice"
+                                                                                                                     required
+                                                                                                                     min="0"
+                                                                                                                     className="block w-full px-3 py-2 border border-red-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600 text-lg font-medium text-slate-900"
+                                                                                                                     placeholder="800"
+                                                                                                                     value={formData.nonVegPlatePrice || ''}
+                                                                                                                     onChange={handleChange}
+                                                                                                            />
+                                                                                                   </div>
+                                                                                          </div>
+                                                                                 ) : (
+                                                                                          <div className="relative">
+                                                                                                   <span className="absolute left-3 top-2.5 text-slate-500 font-medium">₹</span>
+                                                                                                   <input
+                                                                                                            type="number"
+                                                                                                            name="price"
+                                                                                                            required
+                                                                                                            min="0"
+                                                                                                            className="block w-full pl-8 pr-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-lg font-medium text-slate-900"
+                                                                                                            placeholder="5000"
+                                                                                                            value={formData.price || ''}
+                                                                                                            onChange={handleChange}
+                                                                                                   />
+                                                                                          </div>
+                                                                                 )}
+                                                                                 {formData.category === 'Marriage Hall / Lawn' && (
+                                                                                          <p className="text-[10px] text-slate-500 mt-2 italic px-1">
+                                                                                                   {formData.pricingType === 'Venue Rent Only' && "*(Only venue booking, catering extra)"}
+                                                                                                   {formData.pricingType === 'Per Plate' && "*(Price per person, including food)"}
+                                                                                                   {formData.pricingType === 'Complete Package' && "*(Includes venue, food & basic decor)"}
+                                                                                          </p>
+                                                                                 )}
                                                                         </div>
 
                                                                         <div>

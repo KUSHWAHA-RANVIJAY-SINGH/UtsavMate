@@ -7,7 +7,7 @@ const OverviewTab = ({ user, leads }) => {
                   let score = 0;
                   const fields = [
                            user?.businessName,
-                           user?.category,
+                           user?.serviceCategory,
                            user?.block,
                            user?.description,
                            user?.pricingStartingAt,

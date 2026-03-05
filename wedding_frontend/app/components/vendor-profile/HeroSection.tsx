@@ -93,9 +93,18 @@ export default function HeroSection({ vendor, emoji, gradient }: HeroSectionProp
                                              {/* Pricing Highlight for Desktop/Hero */}
                                              {vendor.pricingStartingAt > 0 && (
                                                       <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 md:p-5 md:min-w-[200px]">
-                                                               <p className="text-white/80 text-xs md:text-sm uppercase tracking-wider mb-1 font-semibold">Starting Price</p>
-                                                               <div className="text-2xl md:text-3xl font-bold text-white">
+                                                               <p className="text-white/80 text-xs md:text-sm uppercase tracking-wider mb-1 font-semibold">
+                                                                        {vendor.serviceCategory === 'Marriage Hall / Lawn' && vendor.pricingType === 'Per Plate' ? 'Starts Per Person' : 'Starting Price'}
+                                                               </p>
+                                                               <div className="text-2xl md:text-3xl font-bold text-white flex items-center gap-2">
                                                                         ₹{vendor.pricingStartingAt.toLocaleString('en-IN')}
+                                                                        {vendor.serviceCategory === 'Marriage Hall / Lawn' && vendor.pricingType && vendor.pricingType !== 'Fixed' && (
+                                                                                 <span className="text-[10px] font-bold bg-white text-slate-900 rounded px-1.5 py-0.5 uppercase">
+                                                                                          {vendor.pricingType === 'Venue Rent Only' && 'Rent'}
+                                                                                          {vendor.pricingType === 'Per Plate' && 'Per Plate'}
+                                                                                          {vendor.pricingType === 'Complete Package' && 'Package'}
+                                                                                 </span>
+                                                                        )}
                                                                </div>
                                                                <p className="text-white/60 text-xs mt-1">Contact for exact quote</p>
                                                       </div>

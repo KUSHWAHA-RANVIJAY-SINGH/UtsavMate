@@ -15,11 +15,13 @@ import VendorHighlights from '../../components/vendor-profile/VendorHighlights';
 import PricingSection from '../../components/vendor-profile/PricingSection';
 import MobileStickyCTA from '../../components/vendor-profile/MobileStickyCTA';
 import VehicleSpecsWidget from '../../components/vendor-profile/VehicleSpecsWidget';
+import HallHighlightsWidget from '../../components/vendor-profile/HallHighlightsWidget';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
 const CATEGORY_EMOJI: Record<string, string> = {
          'Marriage Hall': '🏛️',
+         'Marriage Hall / Lawn': '🏛️',
          'Catering': '🍽️',
          'Car & Vehicle Rent': '🚗',
          'Gol-Gappa/Chaat': '🥘',
@@ -32,6 +34,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
 
 const PLACEHOLDER_COLORS: Record<string, string> = {
          'Marriage Hall': 'from-blue-100 to-blue-200',
+         'Marriage Hall / Lawn': 'from-blue-100 to-blue-200',
          'Catering': 'from-orange-100 to-orange-200',
          'Car & Vehicle Rent': 'from-emerald-100 to-emerald-200',
          'Gol-Gappa/Chaat': 'from-yellow-100 to-yellow-200',
@@ -121,6 +124,13 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                </section>
                                                       )}
 
+                                                      {/* Hall Specification Section (Conditional) */}
+                                                      {(vendor.serviceCategory === 'Marriage Hall' || vendor.serviceCategory === 'Marriage Hall / Lawn') && vendor.hallDetails && (
+                                                               <section id="specs" className="scroll-mt-40 pt-2">
+                                                                        <HallHighlightsWidget hallDetails={vendor.hallDetails} />
+                                                               </section>
+                                                      )}
+
                                                       {/* Services Section */}
                                                       <section id="services" className="scroll-mt-40 pt-2">
                                                                <VendorHighlights vendor={vendor} />
@@ -135,7 +145,13 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
 
                                                       {/* Pricing Section */}
                                                       <section id="pricing" className="scroll-mt-40 pt-2">
-                                                               <PricingSection pricingStartingAt={vendor.pricingStartingAt} />
+                                                               <PricingSection
+                                                                        pricingStartingAt={vendor.pricingStartingAt}
+                                                                        pricingType={vendor.pricingType}
+                                                                        category={vendor.serviceCategory}
+                                                                        vegPlatePrice={vendor.vegPlatePrice}
+                                                                        nonVegPlatePrice={vendor.nonVegPlatePrice}
+                                                               />
                                                       </section>
 
                                                       {/* Reviews Section */}

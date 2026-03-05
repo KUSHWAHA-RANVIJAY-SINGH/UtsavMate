@@ -199,11 +199,15 @@ const updateVendorAdmin = async (req, res) => {
                            serviceCategory,
                            description,
                            pricingStartingAt,
+                           pricingType,
                            isPremium,
                            existingGallery, // JSON string of images to keep
                            primaryVehicleName,
                            vehicleType,
-                           vehicleDetails
+                           vehicleDetails,
+                           hallDetails,
+                           vegPlatePrice,
+                           nonVegPlatePrice
                   } = req.body;
 
                   const vendor = await Vendor.findById(id);
@@ -232,11 +236,15 @@ const updateVendorAdmin = async (req, res) => {
                            serviceCategory,
                            description,
                            pricingStartingAt: Number(pricingStartingAt) || 0,
+                           pricingType: pricingType || "Fixed",
                            isPremium: isPremium === 'true',
                            portfolioImages: [...keptImages, ...newImageUrls],
                            primaryVehicleName: primaryVehicleName || "",
                            vehicleType: vehicleType || "Others",
-                           vehicleDetails: typeof vehicleDetails === 'string' ? JSON.parse(vehicleDetails) : vehicleDetails
+                           vehicleDetails: typeof vehicleDetails === 'string' ? JSON.parse(vehicleDetails) : vehicleDetails,
+                           hallDetails: typeof hallDetails === 'string' ? JSON.parse(hallDetails) : hallDetails,
+                           vegPlatePrice: Number(vegPlatePrice) || 0,
+                           nonVegPlatePrice: Number(nonVegPlatePrice) || 0
                   };
 
                   const updatedVendor = await Vendor.findByIdAndUpdate(id, updatedData, {

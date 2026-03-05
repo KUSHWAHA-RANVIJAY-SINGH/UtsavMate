@@ -317,7 +317,16 @@ const AdminDashboard = () => {
                                 acAvailable: 'AC Available',
                                 driverIncluded: 'Yes',
                                 decorationPolicy: "Customer's Choice"
-                        }
+                        },
+                        hallDetails: vendor.hallDetails || {
+                                guestCapacity: 'Upto 500 Guests',
+                                roomsAvailable: '',
+                                parkingSpace: 'No Parking',
+                                cateringPolicy: 'Outside Catering Allowed'
+                        },
+                        pricingType: vendor.pricingType || 'Fixed',
+                        vegPlatePrice: vendor.vegPlatePrice || '',
+                        nonVegPlatePrice: vendor.nonVegPlatePrice || ''
                 });
                 setExistingGallery(vendor.portfolioImages || []);
                 setSelectedFiles([]);
@@ -341,6 +350,10 @@ const AdminDashboard = () => {
                 formData.append('primaryVehicleName', editFormData.primaryVehicleName);
                 formData.append('vehicleType', editFormData.vehicleType);
                 formData.append('vehicleDetails', JSON.stringify(editFormData.vehicleDetails));
+                formData.append('hallDetails', JSON.stringify(editFormData.hallDetails));
+                formData.append('pricingType', editFormData.pricingType || 'Fixed');
+                formData.append('vegPlatePrice', editFormData.vegPlatePrice || 0);
+                formData.append('nonVegPlatePrice', editFormData.nonVegPlatePrice || 0);
 
                 // Add existing gallery images as JSON string
                 formData.append('existingGallery', JSON.stringify(existingGallery));
@@ -387,7 +400,7 @@ const AdminDashboard = () => {
                                 },
                                 body: JSON.stringify({
                                         displayName: editFormData.businessName,
-                                        category: editFormData.serviceCategory,
+                                        serviceCategory: editFormData.serviceCategory,
                                         location: 'Ara, Bihar' // Default location for this platform context
                                 })
                         });
@@ -996,7 +1009,7 @@ const AdminDashboard = () => {
                                                                                                                         {review.vendorId ? (
                                                                                                                                 <>
                                                                                                                                         <span className="font-medium text-slate-800">{review.vendorId.businessName}</span><br />
-                                                                                                                                        <span className="text-xs text-slate-500">{review.vendorId.category}</span>
+                                                                                                                                        <span className="text-xs text-slate-500">{review.vendorId.serviceCategory}</span>
                                                                                                                                 </>
                                                                                                                         ) : <span className="text-slate-400">Vendor Deleted</span>}
                                                                                                                 </td>
@@ -1139,11 +1152,11 @@ const AdminDashboard = () => {
                                                                 <div>
                                                                         <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Service Category</p>
                                                                         <span className="inline-block bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-medium">
-                                                                                {viewingVendor.serviceCategory || viewingVendor.category || 'N/A'}
+                                                                                {viewingVendor.serviceCategory || 'N/A'}
                                                                         </span>
                                                                 </div>
 
-                                                                {(viewingVendor.serviceCategory === 'Car & Vehicle Rent' || viewingVendor.category === 'Car & Vehicle Rent') && (
+                                                                {viewingVendor.serviceCategory === 'Car & Vehicle Rent' && (
                                                                         <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 space-y-2">
                                                                                 <p className="text-blue-800 font-bold text-xs uppercase tracking-wider flex items-center gap-2">
                                                                                         <Car size={14} /> Vehicle Information
@@ -1230,14 +1243,63 @@ const AdminDashboard = () => {
                                                                                         />
                                                                                 </div>
                                                                                 <div>
-                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Base Price (₹)</label>
-                                                                                        <input
-                                                                                                type="number"
-                                                                                                value={editFormData.pricingStartingAt}
-                                                                                                onChange={(e) => setEditFormData({ ...editFormData, pricingStartingAt: e.target.value })}
-                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
-                                                                                                required
-                                                                                        />
+                                                                                        <div className="flex justify-between items-center mb-1.5">
+                                                                                                <label className="text-sm font-medium text-slate-700">Base Price (₹)</label>
+                                                                                                {editFormData.serviceCategory === "Marriage Hall / Lawn" && (
+                                                                                                        <select
+                                                                                                                value={editFormData.pricingType || "Fixed"}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, pricingType: e.target.value })}
+                                                                                                                className="text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-lg px-2 py-1 focus:ring-0 cursor-pointer"
+                                                                                                        >
+                                                                                                                <option value="Venue Rent Only">Venue Rent Only</option>
+                                                                                                                <option value="Per Plate">Per Plate</option>
+                                                                                                                <option value="Complete Package">Complete Package</option>
+                                                                                                        </select>
+                                                                                                )}
+                                                                                        </div>
+                                                                                        {editFormData.pricingType === "Per Plate" ? (
+                                                                                                <div className="grid grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1">
+                                                                                                        <div>
+                                                                                                                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
+                                                                                                                        <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span> Veg Price
+                                                                                                                </label>
+                                                                                                                <input
+                                                                                                                        type="number"
+                                                                                                                        value={editFormData.vegPlatePrice}
+                                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, vegPlatePrice: e.target.value })}
+                                                                                                                        className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                                                                                                                        placeholder="Veg ₹"
+                                                                                                                />
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
+                                                                                                                        <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span> Non-Veg
+                                                                                                                </label>
+                                                                                                                <input
+                                                                                                                        type="number"
+                                                                                                                        value={editFormData.nonVegPlatePrice}
+                                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, nonVegPlatePrice: e.target.value })}
+                                                                                                                        className="w-full px-3 py-2 border border-red-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                                                                                                                        placeholder="Non-Veg ₹"
+                                                                                                                />
+                                                                                                        </div>
+                                                                                                </div>
+                                                                                        ) : (
+                                                                                                <input
+                                                                                                        type="number"
+                                                                                                        value={editFormData.pricingStartingAt}
+                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, pricingStartingAt: e.target.value })}
+                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
+                                                                                                        required
+                                                                                                />
+                                                                                        )}
+                                                                                        {editFormData.serviceCategory === "Marriage Hall / Lawn" && (
+                                                                                                <p className="text-[10px] text-slate-500 mt-1 italic">
+                                                                                                        {editFormData.pricingType === "Venue Rent Only" && "*(Only venue booking, catering extra)"}
+                                                                                                        {editFormData.pricingType === "Per Plate" && "*(Price per person, including food)"}
+                                                                                                        {editFormData.pricingType === "Complete Package" && "*(Includes venue, food & basic decor)"}
+                                                                                                </p>
+                                                                                        )}
                                                                                 </div>
                                                                         </div>
 
@@ -1370,6 +1432,70 @@ const AdminDashboard = () => {
                                                                                                         <option value="Customer's Choice">Customer's Choice</option>
                                                                                                         <option value="Included">Included</option>
                                                                                                         <option value="Not Allowed">Not Allowed</option>
+                                                                                                </select>
+                                                                                        </div>
+                                                                                </div>
+                                                                        )}
+
+                                                                        {editFormData.serviceCategory === 'Marriage Hall / Lawn' && (
+                                                                                <div className="grid grid-cols-2 gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200 animate-in fade-in slide-in-from-top-1">
+                                                                                        <div>
+                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Guest Capacity</label>
+                                                                                                <select
+                                                                                                        value={editFormData.hallDetails?.guestCapacity || 'Upto 500 Guests'}
+                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                ...editFormData,
+                                                                                                                hallDetails: { ...editFormData.hallDetails, guestCapacity: e.target.value }
+                                                                                                        })}
+                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                >
+                                                                                                        <option value="Upto 500 Guests">Upto 500 Guests</option>
+                                                                                                        <option value="500-1000 Guests">500-1000 Guests</option>
+                                                                                                        <option value="1000+ Guests">1000+ Guests</option>
+                                                                                                </select>
+                                                                                        </div>
+                                                                                        <div>
+                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Rooms Available</label>
+                                                                                                <input
+                                                                                                        type="text"
+                                                                                                        value={editFormData.hallDetails?.roomsAvailable || ''}
+                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                ...editFormData,
+                                                                                                                hallDetails: { ...editFormData.hallDetails, roomsAvailable: e.target.value }
+                                                                                                        })}
+                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                        placeholder="e.g. 2 AC Rooms"
+                                                                                                />
+                                                                                        </div>
+                                                                                        <div>
+                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Parking Space</label>
+                                                                                                <select
+                                                                                                        value={editFormData.hallDetails?.parkingSpace || 'No Parking'}
+                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                ...editFormData,
+                                                                                                                hallDetails: { ...editFormData.hallDetails, parkingSpace: e.target.value }
+                                                                                                        })}
+                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                >
+                                                                                                        <option value="No Parking">No Parking</option>
+                                                                                                        <option value="Upto 20 Cars">Upto 20 Cars</option>
+                                                                                                        <option value="Upto 50 Cars">Upto 50 Cars</option>
+                                                                                                        <option value="100+ Cars">100+ Cars</option>
+                                                                                                </select>
+                                                                                        </div>
+                                                                                        <div>
+                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Catering Policy</label>
+                                                                                                <select
+                                                                                                        value={editFormData.hallDetails?.cateringPolicy || 'Outside Catering Allowed'}
+                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                ...editFormData,
+                                                                                                                hallDetails: { ...editFormData.hallDetails, cateringPolicy: e.target.value }
+                                                                                                        })}
+                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                >
+                                                                                                        <option value="Outside Catering Allowed">Outside Allowed</option>
+                                                                                                        <option value="Only In-house Catering">Only In-house</option>
+                                                                                                        <option value="Both Available">Both</option>
                                                                                                 </select>
                                                                                         </div>
                                                                                 </div>

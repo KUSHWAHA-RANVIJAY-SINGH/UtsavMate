@@ -24,7 +24,7 @@ const VendorDashboard = () => {
                 pricingStartingAt: user?.pricingStartingAt || 0,
                 portfolioImages: user?.portfolioImages || [],
                 servicesProvided: user?.servicesProvided || [],
-                category: user?.category || '',
+                serviceCategory: user?.serviceCategory || '',
                 block: user?.block || '',
                 primaryVehicleName: user?.primaryVehicleName || '',
                 vehicleType: user?.vehicleType || 'Others',
@@ -48,7 +48,7 @@ const VendorDashboard = () => {
                                 pricingStartingAt: user.pricingStartingAt || 0,
                                 portfolioImages: user.portfolioImages || [],
                                 servicesProvided: user.servicesProvided || [],
-                                category: user.category || '',
+                                serviceCategory: user.serviceCategory || '',
                                 block: user.block || '',
                                 primaryVehicleName: user.primaryVehicleName || '',
                                 vehicleType: user.vehicleType || 'Others',
@@ -147,9 +147,9 @@ const VendorDashboard = () => {
         };
 
         const handleGenerateBio = async () => {
-                const { businessName, category, block } = user || {};
+                const { businessName, serviceCategory, block } = user || {};
                 const nameToUse = formData.businessName || businessName;
-                const catToUse = category || 'Wedding Service';
+                const catToUse = formData.serviceCategory || serviceCategory || 'Wedding Service';
                 const locToUse = block || 'Bihar';
 
                 if (!nameToUse) {
@@ -162,7 +162,7 @@ const VendorDashboard = () => {
                         const response = await fetch(`${API_BASE}/api/ai/generate-bio`, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ displayName: nameToUse, category: catToUse, location: locToUse })
+                                body: JSON.stringify({ displayName: nameToUse, serviceCategory: catToUse, location: locToUse })
                         });
 
                         if (!response.ok) throw new Error('Failed to generate bio');
@@ -293,7 +293,7 @@ const VendorDashboard = () => {
                                                 </div>
                                                 <div className="overflow-hidden">
                                                         <h3 className="font-bold text-white truncate text-base">{user?.businessName || 'Business Name'}</h3>
-                                                        <p className="text-xs text-slate-400 truncate font-medium">{user?.category || 'Vendor Profile'}</p>
+                                                        <p className="text-xs text-slate-400 truncate font-medium">{user?.serviceCategory || 'Vendor Profile'}</p>
                                                 </div>
                                         </div>
                                 </div>

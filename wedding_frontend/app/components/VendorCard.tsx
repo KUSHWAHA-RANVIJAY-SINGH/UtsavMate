@@ -11,6 +11,9 @@ export interface Vendor {
          serviceCategory: string;
          location: { district: string; block?: string; village?: string };
          pricingStartingAt: number;
+         pricingType?: 'Fixed' | 'Venue Rent Only' | 'Per Plate' | 'Complete Package';
+         vegPlatePrice?: number;
+         nonVegPlatePrice?: number;
          portfolioImages: string[];
          description?: string;
          isPremium: boolean;
@@ -30,10 +33,17 @@ export interface Vendor {
                   driverIncluded?: boolean;
                   decorationIncluded?: boolean;
          };
+         hallDetails?: {
+                  guestCapacity?: string;
+                  roomsAvailable?: string;
+                  parkingSpace?: string;
+                  cateringPolicy?: string;
+         };
 }
 
 const CATEGORY_EMOJI: Record<string, string> = {
          'Marriage Hall': '🏛️',
+         'Marriage Hall / Lawn': '🏛️',
          'Catering': '🍽️',
          'Car & Vehicle Rent': '🚗',
          'Gol-Gappa/Chaat': '🥘',
@@ -46,6 +56,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
 
 const PLACEHOLDER_COLORS: Record<string, string> = {
          'Marriage Hall': 'from-blue-100 to-blue-200',
+         'Marriage Hall / Lawn': 'from-blue-100 to-blue-200',
          'Catering': 'from-orange-100 to-orange-200',
          'Car & Vehicle Rent': 'from-emerald-100 to-emerald-200',
          'Gol-Gappa/Chaat': 'from-yellow-100 to-yellow-200',
@@ -119,9 +130,27 @@ export default function VendorCard({ vendor }: { vendor: Vendor }) {
                                     <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
                                              <div>
                                                       <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-0.5">Starting At</p>
-                                                      {vendor.pricingStartingAt > 0 ? (
+                                                      {vendor.serviceCategory === 'Marriage Hall / Lawn' && vendor.pricingType === 'Per Plate' ? (
+                                                               <div className="flex items-center gap-3">
+                                                                        <div className="flex items-center gap-1">
+                                                                                 <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                                                                                 <span className="text-sm font-bold text-slate-800">₹{vendor.vegPlatePrice || 0}</span>
+                                                                        </div>
+                                                                        <div className="flex items-center gap-1">
+                                                                                 <span className="w-2 h-2 rounded-full bg-red-600"></span>
+                                                                                 <span className="text-sm font-bold text-slate-800">₹{vendor.nonVegPlatePrice || 0}</span>
+                                                                        </div>
+                                                               </div>
+                                                      ) : vendor.pricingStartingAt > 0 ? (
                                                                <p className="text-lg font-bold text-slate-800">
                                                                         ₹{vendor.pricingStartingAt.toLocaleString('en-IN')}
+                                                                        {vendor.serviceCategory === 'Marriage Hall / Lawn' && vendor.pricingType && vendor.pricingType !== 'Fixed' && (
+                                                                                 <span className="text-[10px] ml-1 font-medium text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100">
+                                                                                          {vendor.pricingType === 'Venue Rent Only' && 'Rent'}
+                                                                                          {vendor.pricingType === 'Per Plate' && 'Per Plate'}
+                                                                                          {vendor.pricingType === 'Complete Package' && 'Package'}
+                                                                                 </span>
+                                                                        )}
                                                                </p>
                                                       ) : (
                                                                <p className="text-sm text-slate-400 italic">Ask for Quote</p>

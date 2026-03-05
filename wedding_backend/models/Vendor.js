@@ -63,6 +63,21 @@ const vendorSchema = new mongoose.Schema(
                            min: 0,
                            default: 0,
                   },
+                  pricingType: {
+                           type: String,
+                           enum: ['Fixed', 'Venue Rent Only', 'Per Plate', 'Complete Package'],
+                           default: 'Fixed'
+                  },
+                  vegPlatePrice: {
+                           type: Number,
+                           min: 0,
+                           default: 0,
+                  },
+                  nonVegPlatePrice: {
+                           type: Number,
+                           min: 0,
+                           default: 0,
+                  },
                   portfolioImages: {
                            type: [String],
                            default: [],
@@ -117,6 +132,16 @@ const vendorSchema = new mongoose.Schema(
                            type: String,
                            enum: ['SUV', 'Sedan', 'Hatchback', 'Rath', 'Bus/Tempo', 'Vintage', 'Others'],
                            default: "Others"
+                  },
+                  hallDetails: {
+                           guestCapacity: { type: String },
+                           roomsAvailable: { type: String },
+                           parkingSpace: { type: String },
+                           cateringPolicy: {
+                                    type: String,
+                                    enum: ['Outside Catering Allowed', 'Only In-house Catering', 'Both Available'],
+                                    default: 'Outside Catering Allowed'
+                           }
                   },
          },
          { timestamps: true }

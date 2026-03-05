@@ -6,10 +6,11 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 // @access  Private
 const generateBio = async (req, res) => {
          try {
-                  const { displayName, category, location } = req.body;
+                  const { displayName, category, serviceCategory, location } = req.body;
+                  const catToUse = category || serviceCategory;
 
-                  if (!displayName || !category || !location) {
-                           return res.status(400).json({ message: 'Missing required fields: displayName, category, location' });
+                  if (!displayName || !catToUse || !location) {
+                           return res.status(400).json({ message: 'Missing required fields: displayName, category/serviceCategory, location' });
                   }
 
                   const chatCompletion = await groq.chat.completions.create({
@@ -20,7 +21,7 @@ const generateBio = async (req, res) => {
                                     },
                                     {
                                              role: "user",
-                                             content: `Write a 2-line business bio in a mix of Hindi and simple English (Hinglish) for a vendor named ${displayName}. Their service category is ${category} and they are located in ${location}. Keep it casual, energetic, and highly trusted. Do not use hashtags, emojis, or overly complex words. Just plain text.`
+                                             content: `Write a 2-line business bio in a mix of Hindi and simple English (Hinglish) for a vendor named ${displayName}. Their service category is ${catToUse} and they are located in ${location}. Keep it casual, energetic, and highly trusted. Do not use hashtags, emojis, or overly complex words. Just plain text.`
                                     }
                            ],
                            model: "llama-3.3-70b-versatile",

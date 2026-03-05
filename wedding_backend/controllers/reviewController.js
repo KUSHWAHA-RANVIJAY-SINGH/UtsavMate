@@ -58,7 +58,7 @@ const getVendorReviews = async (req, res) => {
 const getAllReviews = async (req, res) => {
          try {
                   const reviews = await Review.find()
-                           .populate('vendorId', 'businessName category')
+                           .populate('vendorId', 'businessName serviceCategory')
                            .sort({ createdAt: -1 });
                   res.status(200).json(reviews);
          } catch (error) {

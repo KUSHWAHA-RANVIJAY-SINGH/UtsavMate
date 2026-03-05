@@ -14,7 +14,7 @@ const generateToken = (id) => {
 // @route   POST /api/auth/signup
 const registerVendor = async (req, res) => {
          try {
-                  const { ownerName, email, password, whatsapp, businessName, category, block, address, price, primaryVehicleName, vehicleType } = req.body;
+                  const { ownerName, email, password, whatsapp, businessName, category, block, address, price, pricingType, primaryVehicleName, vehicleType, vegPlatePrice, nonVegPlatePrice } = req.body;
 
                   // Check if vendor already exists
                   const vendorExists = await Vendor.findOne({ $or: [{ email }, { phone: whatsapp }] });
@@ -36,8 +36,11 @@ const registerVendor = async (req, res) => {
                            serviceCategory: category,
                            location: { block, village: address },
                            pricingStartingAt: price,
+                           pricingType: pricingType || "Fixed",
                            primaryVehicleName: primaryVehicleName || "",
-                           vehicleType: vehicleType || "Others"
+                           vehicleType: vehicleType || "Others",
+                           vegPlatePrice: Number(vegPlatePrice) || 0,
+                           nonVegPlatePrice: Number(nonVegPlatePrice) || 0
                   });
 
                   if (vendor) {

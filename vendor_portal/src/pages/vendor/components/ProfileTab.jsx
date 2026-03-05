@@ -47,7 +47,7 @@ const ProfileTab = ({
                                                       <h2 className="text-3xl font-bold text-slate-900 tracking-tight">{formData.businessName || 'Your Business Name'}</h2>
                                                       <p className="text-slate-500 font-medium flex items-center gap-2 mt-1">
                                                                <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                                                               {formData.category || 'Service Category'}
+                                                               {formData.serviceCategory || 'Service Category'}
                                                       </p>
                                              </div>
                                              <button
@@ -77,7 +77,7 @@ const ProfileTab = ({
                                                                                  />
                                                                         </div>
 
-                                                                        {formData.category === 'Car & Vehicle Rent' && (
+                                                                        {formData.serviceCategory === 'Car & Vehicle Rent' && (
                                                                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 animate-in fade-in slide-in-from-top-2 duration-300">
                                                                                           <div>
                                                                                                    <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
@@ -145,8 +145,8 @@ const ProfileTab = ({
                                                                         <div>
                                                                                  <label className="block text-sm font-bold text-slate-700 mb-2">Primary Category</label>
                                                                                  <select
-                                                                                          value={formData.category}
-                                                                                          onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                                                                                          value={formData.serviceCategory}
+                                                                                          onChange={(e) => setFormData({ ...formData, serviceCategory: e.target.value })}
                                                                                           className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm appearance-none"
                                                                                  >
                                                                                           <option value="" disabled>Select your service category</option>
@@ -179,7 +179,7 @@ const ProfileTab = ({
 
                                                       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
                                                                <h3 className="text-lg font-bold text-slate-800 border-b border-slate-200 pb-3 mb-5">Features & Amenities</h3>
-                                                               {formData.category === 'Car & Vehicle Rent' ? (
+                                                               {formData.serviceCategory === 'Car & Vehicle Rent' ? (
                                                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 animate-in fade-in slide-in-from-top-2 duration-300">
                                                                                  <div>
                                                                                           <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Seating Capacity</label>
@@ -241,6 +241,68 @@ const ProfileTab = ({
                                                                                           </select>
                                                                                  </div>
                                                                         </div>
+                                                               ) : formData.serviceCategory === 'Marriage Hall / Lawn' ? (
+                                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Guest Capacity</label>
+                                                                                          <select
+                                                                                                   value={formData.hallDetails?.guestCapacity || 'Upto 500 Guests'}
+                                                                                                   onChange={(e) => setFormData({
+                                                                                                            ...formData,
+                                                                                                            hallDetails: { ...formData.hallDetails, guestCapacity: e.target.value }
+                                                                                                   })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                          >
+                                                                                                   <option value="Upto 500 Guests">Upto 500 Guests</option>
+                                                                                                   <option value="500-1000 Guests">500-1000 Guests</option>
+                                                                                                   <option value="1000+ Guests">1000+ Guests</option>
+                                                                                          </select>
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Rooms Available</label>
+                                                                                          <input
+                                                                                                   type="text"
+                                                                                                   value={formData.hallDetails?.roomsAvailable || ''}
+                                                                                                   onChange={(e) => setFormData({
+                                                                                                            ...formData,
+                                                                                                            hallDetails: { ...formData.hallDetails, roomsAvailable: e.target.value }
+                                                                                                   })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                                   placeholder="e.g., 2 AC Rooms for Bride/Groom"
+                                                                                          />
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Parking Space</label>
+                                                                                          <select
+                                                                                                   value={formData.hallDetails?.parkingSpace || 'No Parking'}
+                                                                                                   onChange={(e) => setFormData({
+                                                                                                            ...formData,
+                                                                                                            hallDetails: { ...formData.hallDetails, parkingSpace: e.target.value }
+                                                                                                   })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                          >
+                                                                                                   <option value="No Parking">No Parking</option>
+                                                                                                   <option value="Upto 20 Cars">Upto 20 Cars</option>
+                                                                                                   <option value="Upto 50 Cars">Upto 50 Cars</option>
+                                                                                                   <option value="100+ Cars">100+ Cars</option>
+                                                                                          </select>
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Catering Policy</label>
+                                                                                          <select
+                                                                                                   value={formData.hallDetails?.cateringPolicy || 'Outside Catering Allowed'}
+                                                                                                   onChange={(e) => setFormData({
+                                                                                                            ...formData,
+                                                                                                            hallDetails: { ...formData.hallDetails, cateringPolicy: e.target.value }
+                                                                                                   })}
+                                                                                                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
+                                                                                          >
+                                                                                                   <option value="Outside Catering Allowed">Outside Allowed</option>
+                                                                                                   <option value="Only In-house Catering">Only In-house</option>
+                                                                                                   <option value="Both Available">Both</option>
+                                                                                          </select>
+                                                                                 </div>
+                                                                        </div>
                                                                ) : (
                                                                         <>
                                                                                  <div className="flex gap-2 mb-4">
@@ -294,44 +356,97 @@ const ProfileTab = ({
 
                                              <div className="lg:col-span-5 space-y-8">
                                                       <div className="bg-rose-50 rounded-2xl p-6 border border-rose-100">
-                                                               <h3 className="text-lg font-bold text-slate-800 border-b border-rose-200/60 pb-3 mb-5">Starting Price (₹)</h3>
-                                                               <div className="relative group">
-                                                                        <span className="absolute inset-y-0 left-0 pl-5 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
-                                                                        <input
-                                                                                 type="number"
-                                                                                 min="0"
-                                                                                 value={formData.pricingStartingAt}
-                                                                                 onChange={(e) => {
-                                                                                          // Get the raw value
-                                                                                          let val = e.target.value;
-
-                                                                                          // Allow empty string to delete all digits
-                                                                                          if (val === '') {
-                                                                                                   setFormData({ ...formData, pricingStartingAt: '' });
-                                                                                                   return;
-                                                                                          }
-
-                                                                                          // Parse as number to remove leading zeros, then back to string
-                                                                                          const numVal = parseInt(val, 10);
-
-                                                                                          // If it's a valid number and not negative
-                                                                                          if (!isNaN(numVal) && numVal >= 0) {
-                                                                                                   setFormData({ ...formData, pricingStartingAt: numVal });
-                                                                                          }
-                                                                                 }}
-                                                                                 className="w-full pl-10 pr-5 py-4 bg-white border border-rose-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none font-black text-2xl text-slate-800 shadow-sm"
-                                                                                 placeholder="0"
-                                                                        />
+                                                               <div className="flex justify-between items-center mb-5 border-b border-rose-200/60 pb-3">
+                                                                        <h3 className="text-lg font-bold text-slate-800">Starting Price (₹)</h3>
+                                                                        {formData.serviceCategory === 'Marriage Hall / Lawn' && (
+                                                                                 <select
+                                                                                          value={formData.pricingType || 'Fixed'}
+                                                                                          onChange={(e) => setFormData({ ...formData, pricingType: e.target.value })}
+                                                                                          className="text-xs font-bold bg-rose-600 text-white rounded-full px-3 py-1.5 focus:ring-0 cursor-pointer shadow-sm border-none"
+                                                                                 >
+                                                                                          <option value="Venue Rent Only">Venue Rent Only</option>
+                                                                                          <option value="Per Plate">Per Plate</option>
+                                                                                          <option value="Complete Package">Complete Package</option>
+                                                                                 </select>
+                                                                        )}
                                                                </div>
-                                                               <p className={`text-xs mt-3 font-medium flex items-center gap-1 ${formData.category === 'Car & Vehicle Rent' ? 'text-amber-600' : 'text-rose-600'}`}>
-                                                                        {formData.category === 'Car & Vehicle Rent' ? (
+                                                               {formData.pricingType === 'Per Plate' ? (
+                                                                        <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                 <div className="relative group">
+                                                                                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
+                                                                                                   <span className="w-2 h-2 rounded-full bg-green-500"></span> Veg Plate
+                                                                                          </label>
+                                                                                          <span className="absolute bottom-4 left-4 flex items-center text-slate-400 font-bold group-focus-within:text-green-600 transition-colors">₹</span>
+                                                                                          <input
+                                                                                                   type="number"
+                                                                                                   min="0"
+                                                                                                   value={formData.vegPlatePrice || ''}
+                                                                                                   onChange={(e) => setFormData({ ...formData, vegPlatePrice: e.target.value === '' ? '' : parseInt(e.target.value, 10) })}
+                                                                                                   className="w-full pl-9 pr-4 py-3 bg-white border border-green-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none font-bold text-xl text-slate-800 shadow-sm"
+                                                                                                   placeholder="0"
+                                                                                          />
+                                                                                 </div>
+                                                                                 <div className="relative group">
+                                                                                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
+                                                                                                   <span className="w-2 h-2 rounded-full bg-red-600"></span> Non-Veg
+                                                                                          </label>
+                                                                                          <span className="absolute bottom-4 left-4 flex items-center text-slate-400 font-bold group-focus-within:text-red-700 transition-colors">₹</span>
+                                                                                          <input
+                                                                                                   type="number"
+                                                                                                   min="0"
+                                                                                                   value={formData.nonVegPlatePrice || ''}
+                                                                                                   onChange={(e) => setFormData({ ...formData, nonVegPlatePrice: e.target.value === '' ? '' : parseInt(e.target.value, 10) })}
+                                                                                                   className="w-full pl-9 pr-4 py-3 bg-white border border-red-200 rounded-xl focus:ring-2 focus:ring-red-500 outline-none font-bold text-xl text-slate-800 shadow-sm"
+                                                                                                   placeholder="0"
+                                                                                          />
+                                                                                 </div>
+                                                                        </div>
+                                                               ) : (
+                                                                        <div className="relative group">
+                                                                                 <span className="absolute inset-y-0 left-0 pl-5 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
+                                                                                 <input
+                                                                                          type="number"
+                                                                                          min="0"
+                                                                                          value={formData.pricingStartingAt}
+                                                                                          onChange={(e) => {
+                                                                                                   // Get the raw value
+                                                                                                   let val = e.target.value;
+
+                                                                                                   // Allow empty string to delete all digits
+                                                                                                   if (val === '') {
+                                                                                                            setFormData({ ...formData, pricingStartingAt: '' });
+                                                                                                            return;
+                                                                                                   }
+
+                                                                                                   // Parse as number to remove leading zeros, then back to string
+                                                                                                   const numVal = parseInt(val, 10);
+
+                                                                                                   // If it's a valid number and not negative
+                                                                                                   if (!isNaN(numVal) && numVal >= 0) {
+                                                                                                            setFormData({ ...formData, pricingStartingAt: numVal });
+                                                                                                   }
+                                                                                          }}
+                                                                                          className="w-full pl-10 pr-5 py-4 bg-white border border-rose-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none font-black text-2xl text-slate-800 shadow-sm"
+                                                                                          placeholder="0"
+                                                                                 />
+                                                                        </div>
+                                                               )}
+                                                               <p className={`text-xs mt-3 font-medium flex items-center gap-1 ${formData.serviceCategory === 'Car & Vehicle Rent' ? 'text-amber-600' : 'text-rose-600'}`}>
+                                                                        {formData.serviceCategory === 'Car & Vehicle Rent' ? (
                                                                                  <><span>💡</span> Note: Please enter base rent only. Do not include fuel/toll charges here.</>
+                                                                        ) : formData.serviceCategory === 'Marriage Hall / Lawn' ? (
+                                                                                 <>
+                                                                                          <span>✨</span>
+                                                                                          {formData.pricingType === 'Venue Rent Only' && "Clarified as: Space / Venue Rent Only."}
+                                                                                          {formData.pricingType === 'Per Plate' && "Clarified as: Per Plate Catering Charge."}
+                                                                                          {formData.pricingType === 'Complete Package' && "Clarified as: Full Wedding Package."}
+                                                                                          {(!formData.pricingType || formData.pricingType === 'Fixed') && "Clarified as: Fixed Starting Price."}
+                                                                                 </>
                                                                         ) : (
                                                                                  <><span>💡</span> Customers prefer vendors with clear starting prices.</>
                                                                         )}
                                                                </p>
                                                       </div>
-
                                                       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
                                                                <h3 className="text-lg font-bold text-slate-800 border-b border-slate-200 pb-3 mb-5 flex justify-between items-center">
                                                                         <span>Media Gallery</span>
