@@ -48,6 +48,11 @@ const AdminDashboard = () => {
         const [searchQuery, setSearchQuery] = useState('');
         const [statusFilter, setStatusFilter] = useState('All');
 
+        // Lead specific filter state
+        const [leadSearchQuery, setLeadSearchQuery] = useState('');
+        const [leadStatusFilter, setLeadStatusFilter] = useState('All');
+        const [leadSortOrder, setLeadSortOrder] = useState('newest');
+
         // Edit & View state
         const [editingVendor, setEditingVendor] = useState(null);
         const [viewingVendor, setViewingVendor] = useState(null);
@@ -137,6 +142,35 @@ const AdminDashboard = () => {
                 const files = Array.from(e.dataTransfer.files);
                 addFiles(files);
         };
+
+        // Derived state for Leads Filtering
+        const filteredAndSortedLeads = useMemo(() => {
+                let result = [...leads];
+
+                // Search filter
+                if (leadSearchQuery) {
+                        const query = leadSearchQuery.toLowerCase();
+                        result = result.filter(lead =>
+                                lead.customerName?.toLowerCase().includes(query) ||
+                                lead.customerPhone?.includes(query) ||
+                                lead.vendorId?.businessName?.toLowerCase().includes(query)
+                        );
+                }
+
+                // Status filter
+                if (leadStatusFilter !== 'All') {
+                        result = result.filter(lead => lead.status === leadStatusFilter);
+                }
+
+                // Sorting
+                result.sort((a, b) => {
+                        const dateA = new Date(a.createdAt);
+                        const dateB = new Date(b.createdAt);
+                        return leadSortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+                });
+
+                return result;
+        }, [leads, leadSearchQuery, leadStatusFilter, leadSortOrder]);
 
         useEffect(() => {
                 fetchDashboardData();
@@ -941,84 +975,131 @@ const AdminDashboard = () => {
                                                         )}
 
                                                         {activeTab === 'leads' && (
-                                                                <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                                                        <div className="overflow-x-auto">
-                                                                                <table className="min-w-full divide-y divide-slate-200">
-                                                                                        <thead className="bg-slate-50">
-                                                                                                <tr>
-                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
-                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Customer Name</th>
-                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Phone / Event Date</th>
-                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor</th>
-                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                                                                                                        <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                                                                                                </tr>
-                                                                                        </thead>
-                                                                                        <tbody className="bg-white divide-y divide-slate-200">
-                                                                                                {leads.map((lead) => (
-                                                                                                        <tr key={lead._id}>
-                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{new Date(lead.createdAt).toLocaleDateString()}</td>
-                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{lead.customerName}</td>
-                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{lead.customerPhone} <br /> <span className="text-xs">{new Date(lead.eventDate).toLocaleDateString()}</span></td>
-                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                                                                                                                        {lead.vendorId ? (
-                                                                                                                                <>
-                                                                                                                                        <span className="font-medium text-slate-800">{lead.vendorId.businessName}</span><br />
-                                                                                                                                        <span className="text-xs">{lead.vendorId.serviceCategory}</span>
-                                                                                                                                </>
-                                                                                                                        ) : 'Unknown Vendor'}
-                                                                                                                </td>
-                                                                                                                <td className="px-6 py-4 whitespace-nowrap">
-                                                                                                                        <select
-                                                                                                                                value={lead.status}
-                                                                                                                                onChange={(e) => handleLeadStatusUpdate(lead._id, e.target.value)}
-                                                                                                                                className={`text-xs font-semibold rounded-full px-2 py-1 outline-none cursor-pointer appearance-none ${lead.status === 'Accepted' || lead.status === 'Confirmed' ? 'bg-green-100 text-green-800' :
-                                                                                                                                        lead.status === 'Declined' || lead.status === 'Lost' ? 'bg-red-100 text-red-800' :
-                                                                                                                                                'bg-yellow-100 text-yellow-800'
-                                                                                                                                        }`}
-                                                                                                                                style={{ paddingRight: '1rem' }}
-                                                                                                                        >
-                                                                                                                                {['Pending', 'Accepted', 'Negotiating', 'Confirmed', 'Closed', 'Lost'].map(status => (
-                                                                                                                                        <option key={status} value={status}>{status}</option>
-                                                                                                                                ))}
-                                                                                                                        </select>
-                                                                                                                </td>
-                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                                                                                        <div className="flex justify-end space-x-2">
-                                                                                                                                {(lead.status === 'Accepted' || lead.status === 'Confirmed') && (
-                                                                                                                                        <>
-                                                                                                                                                <button
-                                                                                                                                                        onClick={() => { setSelectedReceiptLead(lead); setReceiptModalOpen(true); }}
-                                                                                                                                                        className="p-1.5 px-3 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors font-semibold flex items-center space-x-1"
-                                                                                                                                                        title="Generate Receipt"
-                                                                                                                                                >
-                                                                                                                                                        <span className="text-xs">🧾 Receipt</span>
-                                                                                                                                                </button>
-                                                                                                                                                <button
-                                                                                                                                                        onClick={() => { setSelectedSlipLead(lead); setVendorSlipModalOpen(true); }}
-                                                                                                                                                        className="p-1.5 px-3 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors font-semibold flex items-center space-x-1"
-                                                                                                                                                        title="Generate Vendor Duty Slip"
-                                                                                                                                                >
-                                                                                                                                                        <span className="text-xs">📋 Vendor Slip</span>
-                                                                                                                                                </button>
-                                                                                                                                        </>
-                                                                                                                                )}
-                                                                                                                                <button
-                                                                                                                                        onClick={() => handleDeleteLead(lead._id)}
-                                                                                                                                        className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors inline-block"
-                                                                                                                                        title="Delete Lead"
-                                                                                                                                >
-                                                                                                                                        <Trash2 size={18} />
-                                                                                                                                </button>
-                                                                                                                        </div>
-                                                                                                                </td>
+                                                                <div className="space-y-4">
+                                                                        {/* Leads Filter Bar */}
+                                                                        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 items-center justify-between">
+                                                                                <div className="relative w-full md:w-96">
+                                                                                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={18} />
+                                                                                        <input
+                                                                                                type="text"
+                                                                                                placeholder="Search by customer, phone or vendor..."
+                                                                                                value={leadSearchQuery}
+                                                                                                onChange={(e) => setLeadSearchQuery(e.target.value)}
+                                                                                                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                                                                                        />
+                                                                                </div>
+
+                                                                                <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                                                                                        <div className="flex items-center gap-2 flex-1 md:flex-none">
+                                                                                                <Filter className="text-slate-400" size={18} />
+                                                                                                <select
+                                                                                                        value={leadStatusFilter}
+                                                                                                        onChange={(e) => setLeadStatusFilter(e.target.value)}
+                                                                                                        className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
+                                                                                                >
+                                                                                                        <option value="All">All Statuses</option>
+                                                                                                        <option value="Pending">Pending</option>
+                                                                                                        <option value="Accepted">Accepted</option>
+                                                                                                        <option value="Confirmed">Confirmed</option>
+                                                                                                        <option value="Negotiating">Negotiating</option>
+                                                                                                        <option value="Declined">Declined</option>
+                                                                                                        <option value="Lost">Lost</option>
+                                                                                                </select>
+                                                                                        </div>
+
+                                                                                        <div className="flex items-center gap-2 flex-1 md:flex-none">
+                                                                                                <span className="text-sm text-slate-500 whitespace-nowrap">Sort:</span>
+                                                                                                <select
+                                                                                                        value={leadSortOrder}
+                                                                                                        onChange={(e) => setLeadSortOrder(e.target.value)}
+                                                                                                        className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
+                                                                                                >
+                                                                                                        <option value="newest">Newest First</option>
+                                                                                                        <option value="oldest">Oldest First</option>
+                                                                                                </select>
+                                                                                        </div>
+                                                                                </div>
+                                                                        </div>
+
+                                                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                                <div className="overflow-x-auto">
+                                                                                        <table className="min-w-full divide-y divide-slate-200">
+                                                                                                <thead className="bg-slate-50">
+                                                                                                        <tr>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Customer Name</th>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Phone / Event Date</th>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor</th>
+                                                                                                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
                                                                                                         </tr>
-                                                                                                ))}
-                                                                                        </tbody>
-                                                                                </table>
-                                                                                {leads.length === 0 && (
-                                                                                        <div className="p-6 text-center text-slate-500">No leads found</div>
-                                                                                )}
+                                                                                                </thead>
+                                                                                                <tbody className="bg-white divide-y divide-slate-200">
+                                                                                                        {filteredAndSortedLeads.map((lead) => (
+                                                                                                                <tr key={lead._id}>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{new Date(lead.createdAt).toLocaleDateString()}</td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{lead.customerName}</td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{lead.customerPhone} <br /> <span className="text-xs">{new Date(lead.eventDate).toLocaleDateString()}</span></td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                                                                                                                {lead.vendorId ? (
+                                                                                                                                        <>
+                                                                                                                                                <span className="font-medium text-slate-800">{lead.vendorId.businessName}</span><br />
+                                                                                                                                                <span className="text-xs">{lead.vendorId.serviceCategory}</span>
+                                                                                                                                        </>
+                                                                                                                                ) : 'Unknown Vendor'}
+                                                                                                                        </td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                                                                                                <select
+                                                                                                                                        value={lead.status}
+                                                                                                                                        onChange={(e) => handleLeadStatusUpdate(lead._id, e.target.value)}
+                                                                                                                                        className={`text-xs font-semibold rounded-full px-2 py-1 outline-none cursor-pointer appearance-none ${lead.status === 'Accepted' || lead.status === 'Confirmed' ? 'bg-green-100 text-green-800' :
+                                                                                                                                                lead.status === 'Declined' || lead.status === 'Lost' ? 'bg-red-100 text-red-800' :
+                                                                                                                                                        'bg-yellow-100 text-yellow-800'
+                                                                                                                                                }`}
+                                                                                                                                        style={{ paddingRight: '1rem' }}
+                                                                                                                                >
+                                                                                                                                        {['Pending', 'Accepted', 'Negotiating', 'Confirmed', 'Closed', 'Lost'].map(status => (
+                                                                                                                                                <option key={status} value={status}>{status}</option>
+                                                                                                                                        ))}
+                                                                                                                                </select>
+                                                                                                                        </td>
+                                                                                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                                <div className="flex justify-end space-x-2">
+                                                                                                                                        {(lead.status === 'Accepted' || lead.status === 'Confirmed') && (
+                                                                                                                                                <>
+                                                                                                                                                        <button
+                                                                                                                                                                onClick={() => { setSelectedReceiptLead(lead); setReceiptModalOpen(true); }}
+                                                                                                                                                                className="p-1.5 px-3 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors font-semibold flex items-center space-x-1"
+                                                                                                                                                                title="Generate Receipt"
+                                                                                                                                                        >
+                                                                                                                                                                <span className="text-xs">🧾 Receipt</span>
+                                                                                                                                                        </button>
+                                                                                                                                                        <button
+                                                                                                                                                                onClick={() => { setSelectedSlipLead(lead); setVendorSlipModalOpen(true); }}
+                                                                                                                                                                className="p-1.5 px-3 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors font-semibold flex items-center space-x-1"
+                                                                                                                                                                title="Generate Vendor Duty Slip"
+                                                                                                                                                        >
+                                                                                                                                                                <span className="text-xs">📋 Vendor Slip</span>
+                                                                                                                                                        </button>
+                                                                                                                                                </>
+                                                                                                                                        )}
+                                                                                                                                        <button
+                                                                                                                                                onClick={() => handleDeleteLead(lead._id)}
+                                                                                                                                                className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors inline-block"
+                                                                                                                                                title="Delete Lead"
+                                                                                                                                        >
+                                                                                                                                                <Trash2 size={18} />
+                                                                                                                                        </button>
+                                                                                                                                </div>
+                                                                                                                        </td>
+                                                                                                                </tr>
+                                                                                                        ))}
+                                                                                                </tbody>
+                                                                                        </table>
+                                                                                        {filteredAndSortedLeads.length === 0 && (
+                                                                                                <div className="p-6 text-center text-slate-500">No leads found matching your criteria</div>
+                                                                                        )}
+                                                                                </div>
                                                                         </div>
                                                                 </div>
                                                         )}
