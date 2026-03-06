@@ -14,12 +14,26 @@ export const AuthProvider = ({ children }) => {
          const [loading, setLoading] = useState(true);
 
          useEffect(() => {
-                  // Check for stored user checks
-                  const storedUser = localStorage.getItem('user');
-                  if (storedUser) {
-                           setUser(JSON.parse(storedUser));
-                  }
-                  setLoading(false);
+                  const initAuth = () => {
+                           try {
+                                    // Check for stored user
+                                    const storedUser = localStorage.getItem('user');
+                                    if (storedUser) {
+                                             const parsedUser = JSON.parse(storedUser);
+                                             if (parsedUser && typeof parsedUser === 'object') {
+                                                      setUser(parsedUser);
+                                             }
+                                    }
+                           } catch (error) {
+                                    console.error('Error initializing auth state from localStorage:', error);
+                                    // If localStorage is corrupted, clear it to prevent infinite crashes
+                                    localStorage.removeItem('user');
+                           } finally {
+                                    setLoading(false);
+                           }
+                  };
+
+                  initAuth();
          }, []);
 
          // Allow overriding via VITE_API_BASE_URL (for local dev) or use the deployed Render backend by default
@@ -129,7 +143,14 @@ export const AuthProvider = ({ children }) => {
 
          return (
                   <AuthContext.Provider value={value}>
-                           {!loading && children}
+                           {loading ? (
+                                    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+                                             <div className="w-12 h-12 border-4 border-rose-200 border-t-rose-500 rounded-full animate-spin mb-4"></div>
+                                             <p className="text-slate-600 font-bold animate-pulse">Initializing Portal...</p>
+                                    </div>
+                           ) : (
+                                    children
+                           )}
                   </AuthContext.Provider>
          );
 };
