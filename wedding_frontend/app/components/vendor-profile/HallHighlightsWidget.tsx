@@ -5,35 +5,35 @@ import { Users, Bed, Car, Utensils, Check } from 'lucide-react';
 
 interface HallHighlightsWidgetProps {
          hallDetails: {
-                  guestCapacity?: string;
-                  roomsAvailable?: string;
-                  parkingSpace?: string;
-                  cateringPolicy?: string;
+                  capacity?: string;
+                  rooms?: string;
+                  hasParking?: string;
+                  foodPolicy?: string;
          };
 }
 
 const HallHighlightsWidget: React.FC<HallHighlightsWidgetProps> = ({ hallDetails }) => {
          const highlights = [
                   {
-                           label: hallDetails.guestCapacity || 'Capacity N/A',
+                           label: hallDetails.capacity || 'Capacity N/A',
                            subLabel: 'Guest Capacity',
                            icon: <Users className="text-blue-500" size={24} />,
                            bg: 'bg-blue-50'
                   },
                   {
-                           label: hallDetails.roomsAvailable || 'No Rooms',
+                           label: hallDetails.rooms || 'No Rooms',
                            subLabel: 'Accommodation',
                            icon: <Bed className="text-emerald-500" size={24} />,
                            bg: 'bg-emerald-50'
                   },
                   {
-                           label: hallDetails.parkingSpace || 'No Parking',
+                           label: hallDetails.hasParking || 'No Parking',
                            subLabel: 'Parking Space',
                            icon: <Car className="text-amber-500" size={24} />,
                            bg: 'bg-amber-50'
                   },
                   {
-                           label: hallDetails.cateringPolicy || 'Catering Policy',
+                           label: hallDetails.foodPolicy || 'Catering Policy',
                            subLabel: 'Food & Catering',
                            icon: <Utensils className="text-rose-500" size={24} />,
                            bg: 'bg-rose-50'

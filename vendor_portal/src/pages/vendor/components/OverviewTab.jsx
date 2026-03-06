@@ -23,7 +23,7 @@ const OverviewTab = ({ user, leads }) => {
          };
 
          const completionPercent = calculateCompletion();
-         const recentLeads = leads.filter(l => l.status === 'Pending' || l.status === 'Negotiating').slice(0, 3);
+         const recentLeads = Array.isArray(leads) ? leads.filter(l => l && (l.status === 'Pending' || l.status === 'Negotiating')).slice(0, 3) : [];
 
          const StatCard = ({ icon: Icon, label, value, trend, color, gradient }) => (
                   <div className={`p-6 rounded-2xl shadow-sm border border-slate-100 flex items-start justify-between relative overflow-hidden group hover:shadow-md transition-all duration-300 bg-white`}>

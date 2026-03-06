@@ -95,8 +95,10 @@ const VendorDashboard = () => {
                                 const res = await fetch(`${API_BASE}/api/vendors/${user._id}`);
                                 if (res.ok) {
                                         const freshUser = await res.json();
-                                        setUser(freshUser);
-                                        localStorage.setItem('user', JSON.stringify(freshUser));
+                                        // Ensure role is preserved as 'vendor' if missing from backend response
+                                        const updatedUser = { ...freshUser, role: freshUser.role || 'vendor' };
+                                        setUser(updatedUser);
+                                        localStorage.setItem('user', JSON.stringify(updatedUser));
                                 }
                         } catch (err) {
                                 console.error('Error fetching fresh profile', err);
@@ -327,7 +329,7 @@ const VendorDashboard = () => {
                                 <nav className="flex-1 px-4 space-y-2 overflow-y-auto py-4 scrollbar-hide">
                                         <p className="px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4">Dashboard</p>
                                         <SidebarItem icon={PieChart} label="Overview" id="overview" />
-                                        <SidebarItem icon={LayoutDashboard} label="Enquiries" id="leads" badge={leads.filter(l => l.status === 'Pending').length} />
+                                        <SidebarItem icon={LayoutDashboard} label="Enquiries" id="leads" badge={Array.isArray(leads) ? leads.filter(l => l.status === 'Pending').length : 0} />
 
                                         <p className="px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest mt-8 mb-4">Management</p>
                                         <SidebarItem icon={User} label="Profile & Store" id="profile" />

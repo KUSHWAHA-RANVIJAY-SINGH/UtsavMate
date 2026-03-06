@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
         LayoutDashboard,
@@ -22,7 +22,8 @@ import {
         Plus,
         Image as ImageIcon,
         Wand2,
-        Loader2
+        Loader2,
+        Car
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';

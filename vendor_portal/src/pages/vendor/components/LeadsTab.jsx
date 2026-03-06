@@ -37,7 +37,7 @@ const LeadsTab = ({ leads, isLoadingLeads, handleAcceptLead, handleDeclineLead, 
                                                       <Loader2 className="animate-spin text-rose-500 mb-4" size={40} />
                                                       <p className="text-slate-500 font-medium">Loading your enquiries...</p>
                                              </div>
-                                    ) : leads.map((lead) => (
+                                    ) : (Array.isArray(leads) ? leads : []).map((lead) => (
                                              <div key={lead._id} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md hover:border-slate-200 transition-all group relative overflow-hidden flex flex-col md:flex-row gap-6">
 
                                                       {/* Status Indicator Bar */}

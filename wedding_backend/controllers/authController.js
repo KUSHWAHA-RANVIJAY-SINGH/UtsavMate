@@ -34,7 +34,7 @@ const registerVendor = async (req, res) => {
                            phone: whatsapp,
                            businessName,
                            serviceCategory: category,
-                           location: { block, village: address },
+                           location: { block, village: address, district: "Bhojpur" },
                            pricingStartingAt: price,
                            pricingType: pricingType || "Fixed",
                            primaryVehicleName: primaryVehicleName || "",

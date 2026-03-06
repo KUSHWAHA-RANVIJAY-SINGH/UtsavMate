@@ -5,24 +5,24 @@ import { Users, Snowflake, User, Flower, Check, XCircle } from 'lucide-react';
 
 interface VehicleSpecsWidgetProps {
          vehicleDetails: {
-                  seatingCapacity?: string;
-                  acAvailable?: string;
+                  seater?: string;
+                  isAc?: string;
                   driverIncluded?: string;
-                  decorationPolicy?: string;
+                  decorationIncluded?: string;
          };
 }
 
 const VehicleSpecsWidget: React.FC<VehicleSpecsWidgetProps> = ({ vehicleDetails }) => {
          const specs = [
                   {
-                           label: vehicleDetails.seatingCapacity || 'N/A',
+                           label: vehicleDetails.seater || 'N/A',
                            icon: <Users className="text-blue-500" size={20} />,
-                           value: !!vehicleDetails.seatingCapacity
+                           value: !!vehicleDetails.seater
                   },
                   {
-                           label: vehicleDetails.acAvailable || 'Non-AC',
-                           icon: <Snowflake className={vehicleDetails.acAvailable === 'AC Available' ? 'text-cyan-500' : 'text-slate-400'} size={20} />,
-                           value: vehicleDetails.acAvailable === 'AC Available'
+                           label: vehicleDetails.isAc || 'Non-AC',
+                           icon: <Snowflake className={vehicleDetails.isAc === 'AC Available' ? 'text-cyan-500' : 'text-slate-400'} size={20} />,
+                           value: vehicleDetails.isAc === 'AC Available'
                   },
                   {
                            label: vehicleDetails.driverIncluded === 'Yes' ? 'Driver Included' : 'No Driver',
@@ -30,10 +30,10 @@ const VehicleSpecsWidget: React.FC<VehicleSpecsWidgetProps> = ({ vehicleDetails 
                            value: vehicleDetails.driverIncluded === 'Yes'
                   },
                   {
-                           label: vehicleDetails.decorationPolicy === 'Included' ? 'Decoration Incl.' :
-                                    vehicleDetails.decorationPolicy === "Customer's Choice" ? "Customer's Choice" : 'No Decoration',
-                           icon: <Flower className={vehicleDetails.decorationPolicy !== 'Not Allowed' ? 'text-rose-500' : 'text-slate-400'} size={20} />,
-                           value: vehicleDetails.decorationPolicy !== 'Not Allowed'
+                           label: vehicleDetails.decorationIncluded === 'Included' ? 'Decoration Incl.' :
+                                    vehicleDetails.decorationIncluded === "Customer's Choice" ? "Customer's Choice" : 'No Decoration',
+                           icon: <Flower className={vehicleDetails.decorationIncluded !== 'Not Allowed' ? 'text-rose-500' : 'text-slate-400'} size={20} />,
+                           value: vehicleDetails.decorationIncluded !== 'Not Allowed'
                   }
          ];
 

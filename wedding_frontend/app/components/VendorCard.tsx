@@ -29,16 +29,16 @@ export interface Vendor {
          }[];
          servicesProvided?: string[];
          vehicleDetails?: {
-                  seatingCapacity?: string;
-                  acAvailable?: string;
+                  seater?: string;
+                  isAc?: string;
                   driverIncluded?: string;
-                  decorationPolicy?: string;
+                  decorationIncluded?: string;
          };
          hallDetails?: {
-                  guestCapacity?: string;
-                  roomsAvailable?: string;
-                  parkingSpace?: string;
-                  cateringPolicy?: string;
+                  capacity?: string;
+                  rooms?: string;
+                  hasParking?: string;
+                  foodPolicy?: string;
          };
          vehiclePricing?: {
                   localPackage: {

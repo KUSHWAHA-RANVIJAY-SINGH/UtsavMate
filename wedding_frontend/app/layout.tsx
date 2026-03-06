@@ -79,7 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="hi">
+    <html lang="hi" suppressHydrationWarning>
       <body>
         <AuthProvider>
           {/* SEO Structured Data */}

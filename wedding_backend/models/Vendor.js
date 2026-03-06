@@ -53,7 +53,7 @@ const vendorSchema = new mongoose.Schema(
                            block: String,
                            district: {
                                     type: String,
-                                    required: true,
+                                    default: 'Bhojpur',
                            },
                            state: {
                                     type: String,
@@ -168,6 +168,10 @@ const vendorSchema = new mongoose.Schema(
                            index: true,
                            lowercase: true,
                            trim: true
+                  },
+                  role: {
+                           type: String,
+                           default: 'vendor'
                   }
          },
          { timestamps: true }
