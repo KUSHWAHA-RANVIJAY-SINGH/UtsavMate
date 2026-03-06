@@ -85,7 +85,6 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
                                                                         onClick={() => window.open(`https://wa.me/919905281952?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer')}
                                                                         className="flex-1 min-h-[48px] flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] hover:bg-[#1ebd5c] text-white font-bold text-[14px] shadow-sm transition-colors active:scale-95"
                                                                >
-                                                                        <MessageCircle size={16} className="fill-white" />
                                                                         <span className="truncate">💬 WhatsApp</span>
                                                                </button>
 
@@ -93,7 +92,6 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
                                                                         onClick={() => window.location.href = `tel:+919905281952`}
                                                                         className="flex-1 min-h-[48px] flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-[14px] shadow-sm transition-colors active:scale-95"
                                                                >
-                                                                        <Phone size={16} className="fill-white" />
                                                                         <span className="truncate">📞 Call Expert</span>
                                                                </button>
                                                       </>

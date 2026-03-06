@@ -6,6 +6,13 @@ const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/cl
 const sharp = require('sharp');
 const path = require('path');
 
+// Simple In-Memory Cache for Public Routes
+let cachedFilters = null;
+let filtersCacheTime = 0;
+let cachedCategoryCounts = null;
+let categoryCountsCacheTime = 0;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
+
 // Configure AWS S3
 const s3 = new S3Client({
          region: process.env.AWS_REGION,
@@ -94,13 +101,14 @@ const getAllVendors = async (req, res) => {
                   }
 
                   const skip = (Number(page) - 1) * Number(limit);
+                  const safeLimit = Math.min(Number(limit), 50); // Strict limit to prevent RAM issues
 
                   const [vendors, total] = await Promise.all([
-                           Vendor.find(filter).sort({ isPremium: -1, createdAt: -1 }).skip(skip).limit(Number(limit)),
+                           Vendor.find(filter).sort({ isPremium: -1, createdAt: -1 }).skip(skip).limit(safeLimit),
                            Vendor.countDocuments(filter),
                   ]);
 
-                  res.json({ vendors, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
+                  res.json({ vendors, total, page: Number(page), pages: Math.ceil(total / safeLimit) });
          } catch (error) {
                   res.status(500).json({ message: 'Failed to fetch vendors', error: error.message });
          }
@@ -110,6 +118,11 @@ const getAllVendors = async (req, res) => {
 // @route GET /api/vendors/filters
 const getFilters = async (req, res) => {
          try {
+                  const now = Date.now();
+                  if (cachedFilters && (now - filtersCacheTime < CACHE_DURATION)) {
+                           return res.json(cachedFilters);
+                  }
+
                   const [categories, locations] = await Promise.all([
                            Vendor.distinct('serviceCategory', { isVerified: true, isDeleted: { $ne: true } }),
                            Vendor.distinct('location.block', { isVerified: true, isDeleted: { $ne: true } })
@@ -119,10 +132,13 @@ const getFilters = async (req, res) => {
                   const validCategories = categories.filter(c => c && c.trim() !== '');
                   const validLocations = locations.filter(l => l && l.trim() !== '');
 
-                  res.json({
+                  cachedFilters = {
                            categories: validCategories,
                            locations: validLocations
-                  });
+                  };
+                  filtersCacheTime = now;
+
+                  res.json(cachedFilters);
          } catch (error) {
                   res.status(500).json({ message: 'Failed to fetch filters', error: error.message });
          }
@@ -132,6 +148,11 @@ const getFilters = async (req, res) => {
 // @route GET /api/vendors/category-counts
 const getCategoryCounts = async (req, res) => {
          try {
+                  const now = Date.now();
+                  if (cachedCategoryCounts && (now - categoryCountsCacheTime < CACHE_DURATION)) {
+                           return res.json(cachedCategoryCounts);
+                  }
+
                   const counts = await Vendor.aggregate([
                            { $match: { isVerified: true, isDeleted: { $ne: true } } },
                            { $group: { _id: "$serviceCategory", count: { $sum: 1 } } }
@@ -143,6 +164,9 @@ const getCategoryCounts = async (req, res) => {
                                     result[c._id] = c.count;
                            }
                   });
+
+                  cachedCategoryCounts = result;
+                  categoryCountsCacheTime = now;
 
                   res.json(result);
          } catch (error) {

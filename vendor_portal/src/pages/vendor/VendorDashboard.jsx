@@ -22,17 +22,30 @@ const VendorDashboard = () => {
                 businessName: user?.businessName || '',
                 description: user?.description || '',
                 pricingStartingAt: user?.pricingStartingAt || 0,
+                pricingType: user?.pricingType || 'Fixed',
+                vegPlatePrice: user?.vegPlatePrice || 0,
+                nonVegPlatePrice: user?.nonVegPlatePrice || 0,
                 portfolioImages: user?.portfolioImages || [],
                 servicesProvided: user?.servicesProvided || [],
                 serviceCategory: user?.serviceCategory || '',
-                block: user?.block || '',
+                block: user?.block || user?.location?.block || '',
                 primaryVehicleName: user?.primaryVehicleName || '',
                 vehicleType: user?.vehicleType || 'Others',
                 vehicleDetails: user?.vehicleDetails || {
-                        seatingCapacity: '5 Seater',
-                        acAvailable: 'AC Available',
-                        driverIncluded: 'Yes',
-                        decorationPolicy: "Customer's Choice"
+                        seater: 4,
+                        isAc: true,
+                        decorationIncluded: "Customer's Choice"
+                },
+                hallDetails: user?.hallDetails || {
+                        capacity: 500,
+                        rooms: '',
+                        hasParking: false,
+                        foodPolicy: "In-house Only"
+                },
+                vehiclePricing: user?.vehiclePricing || {
+                        localPackage: { price: 0, hoursIncluded: 12, kmIncluded: 50, extraKmRate: 0, extraHourRate: 0 },
+                        outstation: { perKmRate: 0, minKmPerDay: 250 },
+                        extras: { tollAndParkingExtra: true, driverNightChargeExtra: true }
                 }
         });
         const [newService, setNewService] = useState('');
@@ -46,17 +59,30 @@ const VendorDashboard = () => {
                                 businessName: user.businessName || '',
                                 description: user.description || '',
                                 pricingStartingAt: user.pricingStartingAt || 0,
+                                pricingType: user.pricingType || 'Fixed',
+                                vegPlatePrice: user.vegPlatePrice || 0,
+                                nonVegPlatePrice: user.nonVegPlatePrice || 0,
                                 portfolioImages: user.portfolioImages || [],
                                 servicesProvided: user.servicesProvided || [],
                                 serviceCategory: user.serviceCategory || '',
-                                block: user.block || '',
+                                block: user.block || user.location?.block || '',
                                 primaryVehicleName: user.primaryVehicleName || '',
                                 vehicleType: user.vehicleType || 'Others',
                                 vehicleDetails: user.vehicleDetails || {
-                                        seatingCapacity: '5 Seater',
-                                        acAvailable: 'AC Available',
-                                        driverIncluded: 'Yes',
-                                        decorationPolicy: "Customer's Choice"
+                                        seater: 4,
+                                        isAc: true,
+                                        decorationIncluded: "Customer's Choice"
+                                },
+                                hallDetails: user.hallDetails || {
+                                        capacity: 500,
+                                        rooms: '',
+                                        hasParking: false,
+                                        foodPolicy: "In-house Only"
+                                },
+                                vehiclePricing: user.vehiclePricing || {
+                                        localPackage: { price: 0, hoursIncluded: 12, kmIncluded: 50, extraKmRate: 0, extraHourRate: 0 },
+                                        outstation: { perKmRate: 0, minKmPerDay: 250 },
+                                        extras: { tollAndParkingExtra: true, driverNightChargeExtra: true }
                                 }
                         });
                 }

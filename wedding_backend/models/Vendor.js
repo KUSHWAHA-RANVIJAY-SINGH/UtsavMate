@@ -99,21 +99,13 @@ const vendorSchema = new mongoose.Schema(
                            default: 0,
                   },
                   hallDetails: {
-                           capacity: Number,
-                           rooms: {
-                                    count: Number,
-                                    isAc: Boolean
-                           },
-                           hasParking: Boolean,
-                           decorationPolicy: {
-                                    type: String,
-                                    enum: ["In-house Only", "Outside Allowed", "Customer's Choice"],
-                                    default: "Customer's Choice"
-                           },
+                           capacity: { type: String, default: 'Upto 500 Guests' },
+                           rooms: { type: String, default: '' },
+                           hasParking: { type: String, default: 'No Parking' },
                            foodPolicy: {
                                     type: String,
-                                    enum: ["In-house Only", "Outside Allowed", "Both"],
-                                    default: "In-house Only"
+                                    enum: ["In-house Only", "Outside Allowed", "Both", "Only In-house Catering", "Outside Catering Allowed", "Both Available"],
+                                    default: "Outside Catering Allowed"
                            }
                   },
                   primaryVehicleName: {
@@ -136,16 +128,20 @@ const vendorSchema = new mongoose.Schema(
                   },
                   vehicleDetails: {
                            seater: {
-                                    type: Number,
-                                    default: 4,
+                                    type: String,
+                                    default: '5 Seater',
                            },
                            isAc: {
-                                    type: Boolean,
-                                    default: true,
+                                    type: String,
+                                    default: 'AC Available',
+                           },
+                           driverIncluded: {
+                                    type: String,
+                                    default: 'Yes',
                            },
                            decorationIncluded: {
                                     type: String,
-                                    enum: ["In-house Only", "Outside Allowed", "Customer's Choice"],
+                                    enum: ["In-house Only", "Outside Allowed", "Customer's Choice", "Included", "Not Allowed"],
                                     default: "Customer's Choice",
                            }
                   },

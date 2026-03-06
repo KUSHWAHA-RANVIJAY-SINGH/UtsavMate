@@ -22,6 +22,11 @@ const leadSchema = new mongoose.Schema(
                            type: Date,
                            required: [true, 'Event date is required'],
                   },
+                  eventLocation: {
+                           type: String,
+                           required: [true, 'Event location is required'],
+                           trim: true,
+                  },
                   message: {
                            type: String,
                            trim: true,
@@ -34,7 +39,7 @@ const leadSchema = new mongoose.Schema(
                   },
                   status: {
                            type: String,
-                           enum: ['Pending', 'Accepted', 'Negotiating', 'Confirmed', 'Closed', 'Lost', 'Cancelled'],
+                           enum: ['Pending', 'Accepted', 'Completed', 'Declined'],
                            default: 'Pending',
                   },
                   totalAmount: {

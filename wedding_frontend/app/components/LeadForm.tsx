@@ -16,8 +16,7 @@ export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFor
                   customerPhone: '',
                   customerEmail: '',
                   eventDate: '',
-                  city: '',
-                  budget: '',
+                  eventLocation: '',
                   message: '',
          });
          const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -36,7 +35,8 @@ export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFor
                                     customerPhone: form.customerPhone,
                                     customerEmail: form.customerEmail,
                                     eventDate: form.eventDate,
-                                    message: `Location: ${form.city || 'Not specified'}\nBudget: ${form.budget || 'Not specified'}\n\n${form.message}`,
+                                    eventLocation: form.eventLocation,
+                                    message: form.message,
                                     vendorId
                            };
 
@@ -50,7 +50,7 @@ export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFor
                                     throw new Error(data.message ?? 'Failed to send request');
                            }
                            setStatus('success');
-                           setForm({ customerName: '', customerPhone: '', customerEmail: '', eventDate: '', city: '', budget: '', message: '' });
+                           setForm({ customerName: '', customerPhone: '', customerEmail: '', eventDate: '', eventLocation: '', message: '' });
                   } catch (err: unknown) {
                            setStatus('error');
                            setErrorMsg(err instanceof Error ? err.message : 'Something went wrong');
@@ -137,6 +137,18 @@ export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFor
                                                                required
                                                                min={new Date().toISOString().split('T')[0]}
                                                                suppressHydrationWarning
+                                                      />
+                                             </div>
+
+                                             <div>
+                                                      <label className="text-xs font-medium text-gray-600 mb-1 block">📍 Event / Pickup Location *</label>
+                                                      <input
+                                                               className="form-input"
+                                                               name="eventLocation"
+                                                               placeholder="e.g. Ara, Bihar"
+                                                               value={form.eventLocation}
+                                                               onChange={handleChange}
+                                                               required
                                                       />
                                              </div>
 

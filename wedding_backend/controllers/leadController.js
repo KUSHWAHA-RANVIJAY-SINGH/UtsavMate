@@ -39,15 +39,23 @@ const updateLeadStatus = async (req, res) => {
          try {
                   const { status } = req.body;
                   let finalStatus = status;
-                  if (status === 'Declined') finalStatus = 'Lost';
+                  if (status === 'Lost' || status === 'Declined') finalStatus = 'Declined';
 
-                  const allowed = ['Pending', 'Accepted', 'Negotiating', 'Closed', 'Lost'];
+                  const allowed = ['Pending', 'Accepted', 'Completed', 'Declined'];
                   if (!allowed.includes(finalStatus)) {
                            return res.status(400).json({ message: `Status must be one of: ${allowed.join(', ')}` });
                   }
 
+                  // Fetch existing lead to check current status
+                  const existingLead = await Lead.findById(req.params.id);
+                  if (!existingLead) return res.status(404).json({ message: 'Lead not found' });
+
+                  // Logic Rule: If existing status is NOT 'Pending', block any attempt to change back to 'Pending'
+                  if (existingLead.status !== 'Pending' && finalStatus === 'Pending') {
+                           return res.status(400).json({ message: 'Action not allowed: Cannot revert to Pending after a lead has been unlocked.' });
+                  }
+
                   const lead = await Lead.findByIdAndUpdate(req.params.id, { status: finalStatus }, { new: true }).populate('vendorId', 'businessName serviceCategory');
-                  if (!lead) return res.status(404).json({ message: 'Lead not found' });
                   res.json(lead);
          } catch (error) {
                   res.status(500).json({ message: 'Failed to update lead status', error: error.message });
@@ -74,11 +82,29 @@ const updateLead = async (req, res) => {
 // @route GET /api/leads/all
 const getAllLeads = async (req, res) => {
          try {
+                  const { lastUpdatedAt } = req.query;
+
+                  if (lastUpdatedAt) {
+                           const hasUpdates = await Lead.exists({ updatedAt: { $gt: new Date(lastUpdatedAt) } });
+                           if (!hasUpdates) {
+                                    return res.status(200).json({ hasUpdates: false });
+                           }
+                  }
+
                   const leads = await Lead.find({})
                            .sort({ createdAt: -1 })
                            .populate('vendorId', 'businessName serviceCategory');
 
-                  res.json(leads);
+                  // Get the most recent updatedAt timestamp from the result
+                  const latestUpdate = leads.length > 0
+                           ? leads.reduce((max, lead) => (lead.updatedAt > max ? lead.updatedAt : max), leads[0].updatedAt)
+                           : null;
+
+                  res.json({
+                           hasUpdates: true,
+                           leads,
+                           latestUpdate
+                  });
          } catch (error) {
                   res.status(500).json({ message: 'Failed to fetch all leads', error: error.message });
          }

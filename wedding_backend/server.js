@@ -2,6 +2,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const connectDB = require('./config/db');
 
 // Connect to MongoDB
@@ -10,6 +11,7 @@ connectDB();
 const app = express();
 
 // ── Middleware ──────────────────────────────────────────────
+app.use(compression());
 app.use(cors());
 app.use(express.json());
 

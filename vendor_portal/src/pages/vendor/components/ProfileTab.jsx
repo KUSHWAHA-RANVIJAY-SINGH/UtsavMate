@@ -184,10 +184,10 @@ const ProfileTab = ({
                                                                                  <div>
                                                                                           <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Seating Capacity</label>
                                                                                           <select
-                                                                                                   value={formData.vehicleDetails?.seatingCapacity || '5 Seater'}
+                                                                                                   value={formData.vehicleDetails?.seater || '5 Seater'}
                                                                                                    onChange={(e) => setFormData({
                                                                                                             ...formData,
-                                                                                                            vehicleDetails: { ...formData.vehicleDetails, seatingCapacity: e.target.value }
+                                                                                                            vehicleDetails: { ...formData.vehicleDetails, seater: e.target.value }
                                                                                                    })}
                                                                                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
                                                                                           >
@@ -200,10 +200,10 @@ const ProfileTab = ({
                                                                                  <div>
                                                                                           <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">AC / Non-AC</label>
                                                                                           <select
-                                                                                                   value={formData.vehicleDetails?.acAvailable || 'AC Available'}
+                                                                                                   value={formData.vehicleDetails?.isAc || 'AC Available'}
                                                                                                    onChange={(e) => setFormData({
                                                                                                             ...formData,
-                                                                                                            vehicleDetails: { ...formData.vehicleDetails, acAvailable: e.target.value }
+                                                                                                            vehicleDetails: { ...formData.vehicleDetails, isAc: e.target.value }
                                                                                                    })}
                                                                                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
                                                                                           >
@@ -228,10 +228,10 @@ const ProfileTab = ({
                                                                                  <div>
                                                                                           <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Decoration Policy</label>
                                                                                           <select
-                                                                                                   value={formData.vehicleDetails?.decorationPolicy || "Customer's Choice"}
+                                                                                                   value={formData.vehicleDetails?.decorationIncluded || "Customer's Choice"}
                                                                                                    onChange={(e) => setFormData({
                                                                                                             ...formData,
-                                                                                                            vehicleDetails: { ...formData.vehicleDetails, decorationPolicy: e.target.value }
+                                                                                                            vehicleDetails: { ...formData.vehicleDetails, decorationIncluded: e.target.value }
                                                                                                    })}
                                                                                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
                                                                                           >
@@ -246,10 +246,10 @@ const ProfileTab = ({
                                                                                  <div>
                                                                                           <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Guest Capacity</label>
                                                                                           <select
-                                                                                                   value={formData.hallDetails?.guestCapacity || 'Upto 500 Guests'}
+                                                                                                   value={formData.hallDetails?.capacity || 'Upto 500 Guests'}
                                                                                                    onChange={(e) => setFormData({
                                                                                                             ...formData,
-                                                                                                            hallDetails: { ...formData.hallDetails, guestCapacity: e.target.value }
+                                                                                                            hallDetails: { ...formData.hallDetails, capacity: e.target.value }
                                                                                                    })}
                                                                                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
                                                                                           >
@@ -262,10 +262,10 @@ const ProfileTab = ({
                                                                                           <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Rooms Available</label>
                                                                                           <input
                                                                                                    type="text"
-                                                                                                   value={formData.hallDetails?.roomsAvailable || ''}
+                                                                                                   value={formData.hallDetails?.rooms || ''}
                                                                                                    onChange={(e) => setFormData({
                                                                                                             ...formData,
-                                                                                                            hallDetails: { ...formData.hallDetails, roomsAvailable: e.target.value }
+                                                                                                            hallDetails: { ...formData.hallDetails, rooms: e.target.value }
                                                                                                    })}
                                                                                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
                                                                                                    placeholder="e.g., 2 AC Rooms for Bride/Groom"
@@ -274,10 +274,10 @@ const ProfileTab = ({
                                                                                  <div>
                                                                                           <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Parking Space</label>
                                                                                           <select
-                                                                                                   value={formData.hallDetails?.parkingSpace || 'No Parking'}
+                                                                                                   value={formData.hallDetails?.hasParking || 'No Parking'}
                                                                                                    onChange={(e) => setFormData({
                                                                                                             ...formData,
-                                                                                                            hallDetails: { ...formData.hallDetails, parkingSpace: e.target.value }
+                                                                                                            hallDetails: { ...formData.hallDetails, hasParking: e.target.value }
                                                                                                    })}
                                                                                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
                                                                                           >
@@ -290,10 +290,10 @@ const ProfileTab = ({
                                                                                  <div>
                                                                                           <label className="block text-sm font-bold text-slate-700 mb-2 text-rose-500">Catering Policy</label>
                                                                                           <select
-                                                                                                   value={formData.hallDetails?.cateringPolicy || 'Outside Catering Allowed'}
+                                                                                                   value={formData.hallDetails?.foodPolicy || 'Outside Catering Allowed'}
                                                                                                    onChange={(e) => setFormData({
                                                                                                             ...formData,
-                                                                                                            hallDetails: { ...formData.hallDetails, cateringPolicy: e.target.value }
+                                                                                                            hallDetails: { ...formData.hallDetails, foodPolicy: e.target.value }
                                                                                                    })}
                                                                                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm"
                                                                                           >

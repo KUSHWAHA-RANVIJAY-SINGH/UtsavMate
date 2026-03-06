@@ -131,14 +131,12 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
                                                                onClick={() => window.open(`https://wa.me/919905281952?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer')}
                                                                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-white bg-[#25D366] hover:bg-[#1ebd5c] shadow-[#25D366]/30 shadow-lg hover:shadow-[#25D366]/50 transition-all duration-300 active:scale-95"
                                                       >
-                                                               <MessageCircle size={20} className="fill-white" />
                                                                💬 WhatsApp Booking Desk
                                                       </button>
                                                       <button
                                                                onClick={() => window.location.href = `tel:+919905281952`}
                                                                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all duration-300 active:scale-95"
                                                       >
-                                                               <Phone size={18} className="fill-amber-600" />
                                                                📞 Call UtsavMate Expert
                                                       </button>
                                              </>

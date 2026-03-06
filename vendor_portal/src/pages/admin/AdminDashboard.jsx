@@ -42,6 +42,7 @@ const AdminDashboard = () => {
         const [reviews, setReviews] = useState([]);
         const [messages, setMessages] = useState([]);
         const [isLoading, setIsLoading] = useState(true);
+        const [lastLeadUpdate, setLastLeadUpdate] = useState(null);
 
         // Search & Filter state
         const [searchQuery, setSearchQuery] = useState('');
@@ -141,6 +142,31 @@ const AdminDashboard = () => {
                 fetchDashboardData();
         }, []);
 
+        // Conditional Polling for Leads
+        useEffect(() => {
+                const pollLeads = async () => {
+                        // Only poll if we are on the leads tab or dashboard (to avoid unnecessary calls)
+                        if (activeTab !== 'leads' && activeTab !== 'dashboard') return;
+                        if (!lastLeadUpdate) return;
+
+                        try {
+                                const res = await fetch(`${API_BASE}/api/leads/all?lastUpdatedAt=${lastLeadUpdate}`);
+                                const data = await res.json();
+
+                                if (data.hasUpdates) {
+                                        setLeads(data.leads);
+                                        setLastLeadUpdate(data.latestUpdate);
+                                        console.log('Admin Dashboard: Leads updated via conditional polling');
+                                }
+                        } catch (error) {
+                                console.error('Error polling leads:', error);
+                        }
+                };
+
+                const interval = setInterval(pollLeads, 10000); // 10 seconds
+                return () => clearInterval(interval);
+        }, [activeTab, lastLeadUpdate, API_BASE]);
+
         const fetchDashboardData = async () => {
                 setIsLoading(true);
                 try {
@@ -154,13 +180,18 @@ const AdminDashboard = () => {
 
                         const vendorsData = await vendorsRes.json();
                         const archivedData = await archivedRes.json();
-                        const leadsData = await leadsRes.json();
+                        const leadsResponse = await leadsRes.json();
                         const reviewsData = await reviewsRes.json();
                         const messagesData = await messagesRes.json();
 
                         setVendors(vendorsData.vendors || []);
                         setArchivedVendors(archivedData.vendors || []);
-                        setLeads(leadsData || []);
+
+                        if (leadsResponse.hasUpdates) {
+                                setLeads(leadsResponse.leads || []);
+                                setLastLeadUpdate(leadsResponse.latestUpdate);
+                        }
+
                         setReviews(reviewsData || []);
                         setMessages(messagesData.data || []);
                 } catch (error) {

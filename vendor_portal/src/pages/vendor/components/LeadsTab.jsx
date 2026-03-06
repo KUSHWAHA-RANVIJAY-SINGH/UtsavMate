@@ -1,7 +1,14 @@
 import React from 'react';
-import { Search, Filter, Loader2, Phone, User, Calendar, Check, X } from 'lucide-react';
+import { Search, Filter, Loader2, Phone, User, Calendar, MapPin, Search as SearchIcon } from 'lucide-react';
 
 const LeadsTab = ({ leads, isLoadingLeads, handleAcceptLead, handleDeclineLead, updateLeadStatus }) => {
+         const maskEmail = (email) => {
+                  if (!email) return '*****';
+                  const [user, domain] = email.split('@');
+                  if (!domain) return '*****';
+                  return user.substring(0, 2) + '****@' + domain;
+         };
+
          return (
                   <div className="space-y-8 animate-fade-in-up">
                            {/* Filters & Search */}
@@ -35,45 +42,59 @@ const LeadsTab = ({ leads, isLoadingLeads, handleAcceptLead, handleDeclineLead, 
 
                                                       {/* Status Indicator Bar */}
                                                       <div className={`absolute left-0 top-0 bottom-0 w-1.5 transition-colors ${lead.status === 'Pending' ? 'bg-blue-500' :
-                                                                        lead.status === 'Accepted' ? 'bg-emerald-500' :
-                                                                                 lead.status === 'Negotiating' ? 'bg-orange-500' :
-                                                                                          lead.status === 'Closed' ? 'bg-purple-500' :
-                                                                                                   'bg-slate-400' // Lost
+                                                               lead.status === 'Accepted' ? 'bg-emerald-500' :
+                                                                        lead.status === 'Completed' ? 'bg-purple-500' :
+                                                                                 'bg-rose-500' // Declined
                                                                }`}></div>
 
                                                       <div className="flex-1 pl-2">
                                                                <div className="flex items-center space-x-3 mb-2">
                                                                         <h3 className="text-xl font-bold text-slate-900">{lead.customerName}</h3>
                                                                         <span className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase shadow-sm border ${lead.status === 'Pending' ? 'bg-blue-50 text-blue-600 border-blue-100' :
-                                                                                          lead.status === 'Accepted' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
-                                                                                                   lead.status === 'Negotiating' ? 'bg-orange-50 text-orange-700 border-orange-100' :
-                                                                                                            lead.status === 'Closed' ? 'bg-purple-50 text-purple-700 border-purple-100' :
-                                                                                                                     'bg-slate-100 text-slate-600 border-slate-200' // Lost
+                                                                                 lead.status === 'Accepted' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
+                                                                                          lead.status === 'Completed' ? 'bg-purple-50 text-purple-700 border-purple-100' :
+                                                                                                   'bg-rose-50 text-rose-700 border-rose-100' // Declined
                                                                                  }`}>
                                                                                  {lead.status}
                                                                         </span>
                                                                </div>
 
                                                                <div className="bg-slate-50 rounded-xl p-4 text-slate-600 text-sm border border-slate-100 mb-4 leading-relaxed group-hover:bg-white group-hover:border-slate-200 transition-colors">
+                                                                        <div className="flex items-center space-x-2 text-rose-500 font-bold mb-2">
+                                                                                 <MapPin size={14} />
+                                                                                 <span className="uppercase text-[10px] tracking-widest text-slate-400 font-black">Event Location:</span>
+                                                                                 <span className="text-rose-600">{lead.eventLocation || 'Location Not Specified'}</span>
+                                                                        </div>
+
                                                                         <span className="font-semibold text-slate-400 block mb-1 text-xs uppercase tracking-wider">Message</span>
-                                                                        "{lead.message || 'No additional message provided. Please contact for details.'}"
+                                                                        "{lead.message || 'No additional message provided.'}"
                                                                </div>
 
-                                                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                                                               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                                                                         <div className="flex items-center text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100 shadow-sm">
                                                                                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-3 text-slate-500">
                                                                                           <Phone size={14} />
                                                                                  </div>
-                                                                                 <span className="font-medium">{lead.customerPhone}</span>
+                                                                                 <span className="font-medium">
+                                                                                          {lead.status === 'Pending'
+                                                                                                   ? (lead.customerPhone ? lead.customerPhone.substring(0, 5) + '*****' : '*****')
+                                                                                                   : lead.customerPhone
+                                                                                          }
+                                                                                 </span>
                                                                         </div>
-                                                                        {lead.customerEmail && (
-                                                                                 <div className="flex items-center text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100 shadow-sm truncate">
-                                                                                          <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-3 text-slate-500 shrink-0">
-                                                                                                   <User size={14} />
-                                                                                          </div>
-                                                                                          <span className="font-medium truncate">{lead.customerEmail}</span>
+
+                                                                        <div className="flex items-center text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100 shadow-sm truncate">
+                                                                                 <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-3 text-slate-500 shrink-0">
+                                                                                          <User size={14} />
                                                                                  </div>
-                                                                        )}
+                                                                                 <span className="font-medium truncate">
+                                                                                          {lead.status === 'Pending'
+                                                                                                   ? maskEmail(lead.customerEmail)
+                                                                                                   : lead.customerEmail || 'N/A'
+                                                                                          }
+                                                                                 </span>
+                                                                        </div>
+
                                                                         <div className="flex items-center text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100 shadow-sm">
                                                                                  <div className="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center mr-3 text-rose-500">
                                                                                           <Calendar size={14} />
@@ -91,21 +112,19 @@ const LeadsTab = ({ leads, isLoadingLeads, handleAcceptLead, handleDeclineLead, 
                                                                         onChange={(e) => {
                                                                                  const val = e.target.value;
                                                                                  if (val === 'Accepted') handleAcceptLead(lead._id);
-                                                                                 else if (val === 'Lost' || val === 'Declined') handleDeclineLead(lead._id);
+                                                                                 else if (val === 'Declined') handleDeclineLead(lead._id);
                                                                                  else updateLeadStatus(lead._id, val);
                                                                         }}
                                                                         className={`w-full px-4 py-3 rounded-xl border-2 text-sm font-bold shadow-sm transition-all outline-none appearance-none cursor-pointer ${lead.status === 'Pending' ? 'border-blue-200 bg-blue-50 text-blue-700 hover:border-blue-300' :
-                                                                                          lead.status === 'Accepted' ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300' :
-                                                                                                   lead.status === 'Negotiating' ? 'border-orange-200 bg-orange-50 text-orange-700 hover:border-orange-300' :
-                                                                                                            lead.status === 'Closed' ? 'border-purple-200 bg-purple-50 text-purple-700 hover:border-purple-300' :
-                                                                                                                     'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300' // Lost
+                                                                                 lead.status === 'Accepted' ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300' :
+                                                                                          lead.status === 'Completed' ? 'border-purple-200 bg-purple-50 text-purple-700 hover:border-purple-300' :
+                                                                                                   'border-rose-200 bg-rose-50 text-rose-700 hover:border-rose-300' // Declined
                                                                                  }`}
                                                                >
-                                                                        <option value="Pending">Pending</option>
-                                                                        <option value="Negotiating">Negotiating</option>
+                                                                        {lead.status === 'Pending' && <option value="Pending">Pending</option>}
                                                                         <option value="Accepted">Accepted</option>
-                                                                        <option value="Closed">Closed Substantially</option>
-                                                                        <option value="Lost">Lost</option>
+                                                                        <option value="Completed">Completed</option>
+                                                                        <option value="Declined">Declined</option>
                                                                </select>
                                                                <p className="text-[10px] text-slate-400 text-center mt-1">Status changes save automatically</p>
                                                       </div>
@@ -118,7 +137,7 @@ const LeadsTab = ({ leads, isLoadingLeads, handleAcceptLead, handleDeclineLead, 
                                                       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-rose-50 rounded-full blur-3xl opacity-50"></div>
                                                       <div className="relative z-10">
                                                                <div className="bg-white w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-slate-100 border border-slate-50">
-                                                                        <Search className="text-rose-400" size={32} />
+                                                                        <SearchIcon className="text-rose-400" size={32} />
                                                                </div>
                                                                <h3 className="text-2xl font-bold text-slate-800 mb-2">No leads found yet</h3>
                                                                <p className="text-slate-500 max-w-sm mx-auto">Enhance your profile and add more gallery images to attract customers. Check back later!</p>
