@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Vendor = require('../models/Vendor');
 const Lead = require('../models/Lead');
 const Review = require('../models/Review');
@@ -153,7 +154,17 @@ const getCategoryCounts = async (req, res) => {
 // @route GET /api/vendors/:id
 const getVendorById = async (req, res) => {
          try {
-                  const vendor = await Vendor.findOne({ _id: req.params.id, isDeleted: { $ne: true } });
+                  const { id } = req.params;
+                  let query = { isDeleted: { $ne: true } };
+
+                  // Check if the id is a valid MongoDB ObjectId
+                  if (mongoose.Types.ObjectId.isValid(id)) {
+                           query._id = id;
+                  } else {
+                           query.slug = id;
+                  }
+
+                  const vendor = await Vendor.findOne(query);
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
                   res.json(vendor);
          } catch (error) {

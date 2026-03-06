@@ -5,34 +5,35 @@ import { Users, Snowflake, User, Flower, Check, XCircle } from 'lucide-react';
 
 interface VehicleSpecsWidgetProps {
          vehicleDetails: {
-                  seatingCapacity?: number;
-                  acAvailable?: boolean;
-                  driverIncluded?: boolean;
-                  decorationIncluded?: boolean;
+                  seatingCapacity?: string;
+                  acAvailable?: string;
+                  driverIncluded?: string;
+                  decorationPolicy?: string;
          };
 }
 
 const VehicleSpecsWidget: React.FC<VehicleSpecsWidgetProps> = ({ vehicleDetails }) => {
          const specs = [
                   {
-                           label: `${vehicleDetails.seatingCapacity || 'N/A'} Seater`,
+                           label: vehicleDetails.seatingCapacity || 'N/A',
                            icon: <Users className="text-blue-500" size={20} />,
-                           value: true
+                           value: !!vehicleDetails.seatingCapacity
                   },
                   {
-                           label: vehicleDetails.acAvailable ? 'AC Available' : 'Non AC',
-                           icon: <Snowflake className={vehicleDetails.acAvailable ? 'text-cyan-500' : 'text-slate-400'} size={20} />,
-                           value: vehicleDetails.acAvailable
+                           label: vehicleDetails.acAvailable || 'Non-AC',
+                           icon: <Snowflake className={vehicleDetails.acAvailable === 'AC Available' ? 'text-cyan-500' : 'text-slate-400'} size={20} />,
+                           value: vehicleDetails.acAvailable === 'AC Available'
                   },
                   {
-                           label: vehicleDetails.driverIncluded ? 'Driver Included' : 'No Driver',
-                           icon: <User className={vehicleDetails.driverIncluded ? 'text-amber-500' : 'text-slate-400'} size={20} />,
-                           value: vehicleDetails.driverIncluded
+                           label: vehicleDetails.driverIncluded === 'Yes' ? 'Driver Included' : 'No Driver',
+                           icon: <User className={vehicleDetails.driverIncluded === 'Yes' ? 'text-amber-500' : 'text-slate-400'} size={20} />,
+                           value: vehicleDetails.driverIncluded === 'Yes'
                   },
                   {
-                           label: vehicleDetails.decorationIncluded ? 'Decoration Incl.' : 'No Decoration',
-                           icon: <Flower className={vehicleDetails.decorationIncluded ? 'text-rose-500' : 'text-slate-400'} size={20} />,
-                           value: vehicleDetails.decorationIncluded
+                           label: vehicleDetails.decorationPolicy === 'Included' ? 'Decoration Incl.' :
+                                    vehicleDetails.decorationPolicy === "Customer's Choice" ? "Customer's Choice" : 'No Decoration',
+                           icon: <Flower className={vehicleDetails.decorationPolicy !== 'Not Allowed' ? 'text-rose-500' : 'text-slate-400'} size={20} />,
+                           value: vehicleDetails.decorationPolicy !== 'Not Allowed'
                   }
          ];
 
@@ -50,8 +51,8 @@ const VehicleSpecsWidget: React.FC<VehicleSpecsWidgetProps> = ({ vehicleDetails 
                                              <div
                                                       key={index}
                                                       className={`flex flex-col items-center justify-center p-4 rounded-xl border transition-all duration-300 ${spec.value === false
-                                                                        ? 'bg-slate-50 border-slate-100 opacity-70'
-                                                                        : 'bg-white border-slate-200 hover:border-amber-200 hover:shadow-md'
+                                                               ? 'bg-slate-50 border-slate-100 opacity-70'
+                                                               : 'bg-white border-slate-200 hover:border-amber-200 hover:shadow-md'
                                                                }`}
                                              >
                                                       <div className="mb-3 p-2 rounded-full bg-slate-50">

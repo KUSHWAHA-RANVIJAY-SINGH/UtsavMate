@@ -16,6 +16,7 @@ import PricingSection from '../../components/vendor-profile/PricingSection';
 import MobileStickyCTA from '../../components/vendor-profile/MobileStickyCTA';
 import VehicleSpecsWidget from '../../components/vendor-profile/VehicleSpecsWidget';
 import HallHighlightsWidget from '../../components/vendor-profile/HallHighlightsWidget';
+import ShareProfileButton from '../../components/vendor-profile/ShareProfileButton';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
@@ -175,6 +176,16 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                                  vendorOwner={vendor.ownerName}
                                                                                  vendorCategory={vendor.serviceCategory}
                                                                         />
+                                                                        <div className="mt-4 pt-4 border-t border-slate-100">
+                                                                                 <ShareProfileButton
+                                                                                          vendorName={vendor.businessName}
+                                                                                          vendorDistrict={vendor.location.district}
+                                                                                          vendorPrice={vendor.pricingStartingAt}
+                                                                                          slug={vendor.slug}
+                                                                                          vendorId={vendor._id}
+                                                                                          className="w-full"
+                                                                                 />
+                                                                        </div>
                                                                </div>
 
                                                                {isHighTicket ? (

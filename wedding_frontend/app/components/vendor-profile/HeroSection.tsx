@@ -1,6 +1,7 @@
 import { MapPin, Star, BadgeCheck, Shield } from 'lucide-react';
 import { Vendor } from '../VendorCard';
 import WishlistButton from '../WishlistButton';
+import ShareProfileButton from './ShareProfileButton';
 
 interface HeroSectionProps {
          vendor: Vendor;
@@ -59,7 +60,16 @@ export default function HeroSection({ vendor, emoji, gradient }: HeroSectionProp
                                              )}
                                     </div>
 
-                                    <div className="absolute top-5 right-5">
+                                    <div className="absolute top-5 right-5 flex items-center gap-3">
+                                             <ShareProfileButton
+                                                      vendorName={vendor.businessName}
+                                                      vendorDistrict={vendor.location.district}
+                                                      vendorPrice={vendor.pricingStartingAt}
+                                                      slug={vendor.slug}
+                                                      vendorId={vendor._id}
+                                                      showText={false}
+                                                      className="!px-0 !py-0 bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/30 !rounded-full h-10 w-10 !gap-0"
+                                             />
                                              <WishlistButton vendorId={vendor._id} size={24} className="shadow-lg backdrop-blur-md hover:scale-105" />
                                     </div>
 

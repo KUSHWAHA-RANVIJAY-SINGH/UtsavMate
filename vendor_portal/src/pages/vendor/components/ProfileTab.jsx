@@ -383,9 +383,9 @@ const ProfileTab = ({
                                                                                           <div className="relative group">
                                                                                                    <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
                                                                                                    <input
-                                                                                                            type="number"
+                                                                                                            type="number" min="0"
                                                                                                             value={formData.pricingStartingAt}
-                                                                                                            onChange={(e) => setFormData({ ...formData, pricingStartingAt: e.target.value === '' ? '' : parseInt(e.target.value, 10) })}
+                                                                                                            onChange={(e) => (e.target.value === '' ? setFormData({ ...formData, pricingStartingAt: '' }) : setFormData({ ...formData, pricingStartingAt: Math.max(0, Math.max(0, parseInt(e.target.value, 10))) }))}
                                                                                                             className="w-full pl-9 pr-4 py-2.5 bg-white border border-rose-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none font-bold text-lg text-slate-800 shadow-sm"
                                                                                                             placeholder="e.g. 5100"
                                                                                                    />
@@ -403,83 +403,83 @@ const ProfileTab = ({
                                                                                                             <div className="relative group">
                                                                                                                      <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-emerald-400 font-bold group-focus-within:text-emerald-600 transition-colors">₹</span>
                                                                                                                      <input
-                                                                                                                              type="number"
+                                                                                                                              type="number" min="0"
                                                                                                                               placeholder="Package Price (e.g. 7500)"
                                                                                                                               value={formData.vehiclePricing?.localPackage?.price || ''}
                                                                                                                               onChange={(e) => setFormData({
                                                                                                                                        ...formData,
                                                                                                                                        vehiclePricing: {
                                                                                                                                                 ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, price: e.target.value === '' ? '' : parseInt(e.target.value, 10) }
+                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, price: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
                                                                                                                                        }
                                                                                                                               })}
                                                                                                                               className="w-full pl-9 pr-4 py-2.5 bg-white border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-900 shadow-sm"
                                                                                                                      />
                                                                                                             </div>
                                                                                                    </div>
-                                                                                                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                                                                                   <div className="col-span-2 grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
                                                                                                             <div className="col-span-1">
-                                                                                                                     <label className="block text-[9px] font-bold text-emerald-600 uppercase mb-1 ml-1">Hours Duty</label>
+                                                                                                                     <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Hours Duty</label>
                                                                                                                      <input
-                                                                                                                              type="number"
+                                                                                                                              type="number" min="0"
                                                                                                                               placeholder="12"
                                                                                                                               value={formData.vehiclePricing?.localPackage?.hoursIncluded}
                                                                                                                               onChange={(e) => setFormData({
                                                                                                                                        ...formData,
                                                                                                                                        vehiclePricing: {
                                                                                                                                                 ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, hoursIncluded: e.target.value === '' ? '' : parseInt(e.target.value, 10) }
+                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, hoursIncluded: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
                                                                                                                                        }
                                                                                                                               })}
-                                                                                                                              className="w-full px-3 py-2 bg-white border border-emerald-100 rounded-lg text-sm text-center"
+                                                                                                                              className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-slate-700"
                                                                                                                      />
                                                                                                             </div>
                                                                                                             <div className="col-span-1">
-                                                                                                                     <label className="block text-[9px] font-bold text-emerald-600 uppercase mb-1 ml-1">KM Limit</label>
+                                                                                                                     <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">KM Limit</label>
                                                                                                                      <input
-                                                                                                                              type="number"
+                                                                                                                              type="number" min="0"
                                                                                                                               placeholder="50"
                                                                                                                               value={formData.vehiclePricing?.localPackage?.kmIncluded}
                                                                                                                               onChange={(e) => setFormData({
                                                                                                                                        ...formData,
                                                                                                                                        vehiclePricing: {
                                                                                                                                                 ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, kmIncluded: e.target.value === '' ? '' : parseInt(e.target.value, 10) }
+                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, kmIncluded: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
                                                                                                                                        }
                                                                                                                               })}
-                                                                                                                              className="w-full px-3 py-2 bg-white border border-emerald-100 rounded-lg text-sm text-center"
+                                                                                                                              className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-slate-700"
                                                                                                                      />
                                                                                                             </div>
                                                                                                             <div className="col-span-1">
-                                                                                                                     <label className="block text-[9px] font-bold text-emerald-600 uppercase mb-1 ml-1">Extra KM (₹)</label>
+                                                                                                                     <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Extra KM (₹)</label>
                                                                                                                      <input
-                                                                                                                              type="number"
+                                                                                                                              type="number" min="0"
                                                                                                                               placeholder="18"
                                                                                                                               value={formData.vehiclePricing?.localPackage?.extraKmRate}
                                                                                                                               onChange={(e) => setFormData({
                                                                                                                                        ...formData,
                                                                                                                                        vehiclePricing: {
                                                                                                                                                 ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, extraKmRate: e.target.value === '' ? '' : parseInt(e.target.value, 10) }
+                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, extraKmRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
                                                                                                                                        }
                                                                                                                               })}
-                                                                                                                              className="w-full px-3 py-2 bg-white border border-emerald-100 rounded-lg text-sm text-center font-bold text-emerald-700"
+                                                                                                                              className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-700"
                                                                                                                      />
                                                                                                             </div>
                                                                                                             <div className="col-span-1">
-                                                                                                                     <label className="block text-[9px] font-bold text-emerald-600 uppercase mb-1 ml-1">Extra Hour (₹)</label>
+                                                                                                                     <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Extra Hour (₹)</label>
                                                                                                                      <input
-                                                                                                                              type="number"
+                                                                                                                              type="number" min="0"
                                                                                                                               placeholder="300"
                                                                                                                               value={formData.vehiclePricing?.localPackage?.extraHourRate}
                                                                                                                               onChange={(e) => setFormData({
                                                                                                                                        ...formData,
                                                                                                                                        vehiclePricing: {
                                                                                                                                                 ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, extraHourRate: e.target.value === '' ? '' : parseInt(e.target.value, 10) }
+                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, extraHourRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
                                                                                                                                        }
                                                                                                                               })}
-                                                                                                                              className="w-full px-3 py-2 bg-white border border-emerald-100 rounded-lg text-sm text-center font-bold text-emerald-700"
+                                                                                                                              className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-700"
                                                                                                                      />
                                                                                                             </div>
                                                                                                    </div>
@@ -496,14 +496,14 @@ const ProfileTab = ({
                                                                                                    <div>
                                                                                                             <label className="block text-[9px] font-bold text-blue-600 uppercase mb-1 ml-1">Rate / KM (₹)</label>
                                                                                                             <input
-                                                                                                                     type="number"
+                                                                                                                     type="number" min="0"
                                                                                                                      placeholder="15"
                                                                                                                      value={formData.vehiclePricing?.outstation?.perKmRate || ''}
                                                                                                                      onChange={(e) => setFormData({
                                                                                                                               ...formData,
                                                                                                                               vehiclePricing: {
                                                                                                                                        ...formData.vehiclePricing,
-                                                                                                                                       outstation: { ...formData.vehiclePricing?.outstation, perKmRate: e.target.value === '' ? '' : parseInt(e.target.value, 10) }
+                                                                                                                                       outstation: { ...formData.vehiclePricing?.outstation, perKmRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
                                                                                                                               }
                                                                                                                      })}
                                                                                                                      className="w-full px-3 py-2 bg-white border border-blue-200 rounded-lg font-bold text-blue-900 shadow-sm"
@@ -512,14 +512,14 @@ const ProfileTab = ({
                                                                                                    <div>
                                                                                                             <label className="block text-[9px] font-bold text-blue-600 uppercase mb-1 ml-1">Min KM / Day</label>
                                                                                                             <input
-                                                                                                                     type="number"
+                                                                                                                     type="number" min="0"
                                                                                                                      placeholder="250"
                                                                                                                      value={formData.vehiclePricing?.outstation?.minKmPerDay}
                                                                                                                      onChange={(e) => setFormData({
                                                                                                                               ...formData,
                                                                                                                               vehiclePricing: {
                                                                                                                                        ...formData.vehiclePricing,
-                                                                                                                                       outstation: { ...formData.vehiclePricing?.outstation, minKmPerDay: e.target.value === '' ? '' : parseInt(e.target.value, 10) }
+                                                                                                                                       outstation: { ...formData.vehiclePricing?.outstation, minKmPerDay: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
                                                                                                                               }
                                                                                                                      })}
                                                                                                                      className="w-full px-3 py-2 bg-white border border-blue-100 rounded-lg text-sm text-center"
@@ -599,7 +599,7 @@ const ProfileTab = ({
                                                                                                    type="number"
                                                                                                    min="0"
                                                                                                    value={formData.vegPlatePrice || ''}
-                                                                                                   onChange={(e) => setFormData({ ...formData, vegPlatePrice: e.target.value === '' ? '' : parseInt(e.target.value, 10) })}
+                                                                                                   onChange={(e) => setFormData({ ...formData, vegPlatePrice: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) })}
                                                                                                    className="w-full pl-9 pr-4 py-3 bg-white border border-green-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none font-bold text-xl text-slate-800 shadow-sm"
                                                                                                    placeholder="0"
                                                                                           />
@@ -613,7 +613,7 @@ const ProfileTab = ({
                                                                                                    type="number"
                                                                                                    min="0"
                                                                                                    value={formData.nonVegPlatePrice || ''}
-                                                                                                   onChange={(e) => setFormData({ ...formData, nonVegPlatePrice: e.target.value === '' ? '' : parseInt(e.target.value, 10) })}
+                                                                                                   onChange={(e) => setFormData({ ...formData, nonVegPlatePrice: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) })}
                                                                                                    className="w-full pl-9 pr-4 py-3 bg-white border border-red-200 rounded-xl focus:ring-2 focus:ring-red-500 outline-none font-bold text-xl text-slate-800 shadow-sm"
                                                                                                    placeholder="0"
                                                                                           />

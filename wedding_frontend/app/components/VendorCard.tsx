@@ -5,6 +5,7 @@ import WishlistButton from './WishlistButton';
 
 export interface Vendor {
          _id: string;
+         slug?: string;
          businessName: string;
          ownerName: string;
          phone: string;
@@ -28,10 +29,10 @@ export interface Vendor {
          }[];
          servicesProvided?: string[];
          vehicleDetails?: {
-                  seatingCapacity?: number;
-                  acAvailable?: boolean;
-                  driverIncluded?: boolean;
-                  decorationIncluded?: boolean;
+                  seatingCapacity?: string;
+                  acAvailable?: string;
+                  driverIncluded?: string;
+                  decorationPolicy?: string;
          };
          hallDetails?: {
                   guestCapacity?: string;
