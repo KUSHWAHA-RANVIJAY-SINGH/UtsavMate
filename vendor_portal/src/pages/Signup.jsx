@@ -223,7 +223,7 @@ const Signup = () => {
                                                                                  </div>
                                                                         </div>
 
-                                                                        <div className="grid grid-cols-2 gap-4">
+                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                                                  <div>
                                                                                           <label className="block text-sm font-medium text-slate-700 mb-1.5">Category</label>
                                                                                           <select
@@ -257,7 +257,7 @@ const Signup = () => {
                                                                         </div>
 
                                                                         {formData.category === 'Car & Vehicle Rent' && (
-                                                                                 <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
                                                                                           <div>
                                                                                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Primary Vehicle Name</label>
                                                                                                    <input
@@ -309,7 +309,7 @@ const Signup = () => {
                                                                                           )}
                                                                                  </div>
                                                                                  {formData.pricingType === 'Per Plate' ? (
-                                                                                          <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
                                                                                                    <div>
                                                                                                             <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
                                                                                                                      <span className="w-2 h-2 rounded-full bg-green-500"></span> Veg (₹)

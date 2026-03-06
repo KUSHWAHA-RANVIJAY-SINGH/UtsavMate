@@ -77,11 +77,11 @@ export default async function CustomerHomePage() {
                                              </div>
 
                                              {/* Headline */}
-                                             <h1 className="text-center font-bold text-white leading-tight mb-4 md:mb-6 drop-shadow-2xl">
-                                                      <span className="block text-3xl md:text-5xl lg:text-6xl mb-2 font-display">
+                                             <h1 className="text-center font-bold text-white leading-[1.1] mb-4 md:mb-6 drop-shadow-2xl px-2">
+                                                      <span className="block text-2xl sm:text-3xl md:text-5xl lg:text-6xl mb-1 md:mb-2 font-display">
                                                                Ara & Bhojpur ki Sabse
                                                       </span>
-                                                      <span className="block text-4xl md:text-6xl lg:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200">
+                                                      <span className="block text-3xl sm:text-4xl md:text-6xl lg:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200">
                                                                Bharosemand Wedding Services
                                                       </span>
                                              </h1>

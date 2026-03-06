@@ -143,6 +143,23 @@ const vendorSchema = new mongoose.Schema(
                                     default: 'Outside Catering Allowed'
                            }
                   },
+                  vehiclePricing: {
+                           localPackage: {
+                                    price: { type: Number },
+                                    hoursIncluded: { type: Number, default: 12 },
+                                    kmIncluded: { type: Number, default: 50 },
+                                    extraKmRate: { type: Number },
+                                    extraHourRate: { type: Number }
+                           },
+                           outstation: {
+                                    perKmRate: { type: Number },
+                                    minKmPerDay: { type: Number, default: 250 }
+                           },
+                           extras: {
+                                    tollAndParkingExtra: { type: Boolean, default: true },
+                                    driverNightChargeExtra: { type: Boolean, default: true }
+                           }
+                  },
          },
          { timestamps: true }
 );

@@ -82,6 +82,11 @@ const AdminDashboard = () => {
                         acAvailable: 'AC Available',
                         driverIncluded: 'Yes',
                         decorationPolicy: "Customer's Choice"
+                },
+                vehiclePricing: {
+                        localPackage: { price: '', hoursIncluded: 12, kmIncluded: 50 },
+                        outstation: { perKmRate: '', minKmPerDay: 250 },
+                        extras: { tollAndParkingExtra: true, driverNightChargeExtra: true }
                 }
         });
         const [isSaving, setIsSaving] = useState(false);
@@ -318,6 +323,11 @@ const AdminDashboard = () => {
                                 driverIncluded: 'Yes',
                                 decorationPolicy: "Customer's Choice"
                         },
+                        vehiclePricing: vendor.vehiclePricing || {
+                                localPackage: { price: '', hoursIncluded: 12, kmIncluded: 50 },
+                                outstation: { perKmRate: '', minKmPerDay: 250 },
+                                extras: { tollAndParkingExtra: true, driverNightChargeExtra: true }
+                        },
                         hallDetails: vendor.hallDetails || {
                                 guestCapacity: 'Upto 500 Guests',
                                 roomsAvailable: '',
@@ -354,6 +364,7 @@ const AdminDashboard = () => {
                 formData.append('pricingType', editFormData.pricingType || 'Fixed');
                 formData.append('vegPlatePrice', editFormData.vegPlatePrice || 0);
                 formData.append('nonVegPlatePrice', editFormData.nonVegPlatePrice || 0);
+                formData.append('vehiclePricing', JSON.stringify(editFormData.vehiclePricing));
 
                 // Add existing gallery images as JSON string
                 formData.append('existingGallery', JSON.stringify(existingGallery));
@@ -1139,7 +1150,7 @@ const AdminDashboard = () => {
                                                                         <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Business Name</p>
                                                                         <p className="font-medium text-slate-900 text-base">{viewingVendor.businessName}</p>
                                                                 </div>
-                                                                <div className="grid grid-cols-2 gap-4">
+                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                                         <div>
                                                                                 <p className="text-slate-500 uppercase text-xs font-semibold mb-1">Owner Name</p>
                                                                                 <p className="font-medium text-slate-900">{viewingVendor.ownerName}</p>
@@ -1161,7 +1172,7 @@ const AdminDashboard = () => {
                                                                                 <p className="text-blue-800 font-bold text-xs uppercase tracking-wider flex items-center gap-2">
                                                                                         <Car size={14} /> Vehicle Information
                                                                                 </p>
-                                                                                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
                                                                                         <div>
                                                                                                 <p className="text-blue-600/70 font-medium">Name</p>
                                                                                                 <p className="text-blue-900 font-bold">{viewingVendor.primaryVehicleName || 'N/A'}</p>
@@ -1231,7 +1242,7 @@ const AdminDashboard = () => {
                                                                         </button>
                                                                 </div>
                                                                 <form onSubmit={handleSaveEdit} className="flex-1 overflow-y-auto p-6 space-y-6">
-                                                                        <div className="grid grid-cols-2 gap-4">
+                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                                                 <div>
                                                                                         <label className="block text-sm font-medium text-slate-700 mb-1.5">Business Name</label>
                                                                                         <input
@@ -1258,7 +1269,7 @@ const AdminDashboard = () => {
                                                                                                 )}
                                                                                         </div>
                                                                                         {editFormData.pricingType === "Per Plate" ? (
-                                                                                                <div className="grid grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1">
+                                                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1">
                                                                                                         <div>
                                                                                                                 <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
                                                                                                                         <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span> Veg Price
@@ -1303,7 +1314,7 @@ const AdminDashboard = () => {
                                                                                 </div>
                                                                         </div>
 
-                                                                        <div className="grid grid-cols-2 gap-4">
+                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                                                 <div>
                                                                                         <label className="block text-sm font-medium text-slate-700 mb-1.5">Owner Name</label>
                                                                                         <input
@@ -1348,93 +1359,232 @@ const AdminDashboard = () => {
                                                                         </div>
 
                                                                         {editFormData.serviceCategory === 'Car & Vehicle Rent' && (
-                                                                                <div className="grid grid-cols-2 gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200 animate-in fade-in slide-in-from-top-1">
-                                                                                        <div>
-                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Primary Vehicle Name</label>
-                                                                                                <input
-                                                                                                        type="text"
-                                                                                                        value={editFormData.primaryVehicleName}
-                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, primaryVehicleName: e.target.value })}
-                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
-                                                                                                        placeholder="e.g. Scorpio S11"
-                                                                                                />
+                                                                                <>
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200 animate-in fade-in slide-in-from-top-1">
+                                                                                                <div>
+                                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Primary Vehicle Name</label>
+                                                                                                        <input
+                                                                                                                type="text"
+                                                                                                                value={editFormData.primaryVehicleName}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, primaryVehicleName: e.target.value })}
+                                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                                placeholder="e.g. Scorpio S11"
+                                                                                                        />
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Vehicle Type</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.vehicleType}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, vehicleType: e.target.value })}
+                                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                        >
+                                                                                                                <option value="SUV">SUV</option>
+                                                                                                                <option value="Sedan">Sedan</option>
+                                                                                                                <option value="Hatchback">Hatchback</option>
+                                                                                                                <option value="Rath">Rath</option>
+                                                                                                                <option value="Bus/Tempo">Bus/Tempo</option>
+                                                                                                                <option value="Vintage">Vintage</option>
+                                                                                                                <option value="Others">Others</option>
+                                                                                                        </select>
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Seating Capacity</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.vehicleDetails?.seatingCapacity || '5 Seater'}
+                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                        ...editFormData,
+                                                                                                                        vehicleDetails: { ...editFormData.vehicleDetails, seatingCapacity: e.target.value }
+                                                                                                                })}
+                                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                        >
+                                                                                                                <option value="4 Seater">4 Seater</option>
+                                                                                                                <option value="5 Seater">5 Seater</option>
+                                                                                                                <option value="7 Seater">7 Seater</option>
+                                                                                                                <option value="8+ Seater">8+ Seater</option>
+                                                                                                        </select>
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">AC / Non-AC</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.vehicleDetails?.acAvailable || 'AC Available'}
+                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                        ...editFormData,
+                                                                                                                        vehicleDetails: { ...editFormData.vehicleDetails, acAvailable: e.target.value }
+                                                                                                                })}
+                                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                        >
+                                                                                                                <option value="AC Available">AC Available</option>
+                                                                                                                <option value="Non-AC">Non-AC</option>
+                                                                                                        </select>
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Driver Included</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.vehicleDetails?.driverIncluded || 'Yes'}
+                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                        ...editFormData,
+                                                                                                                        vehicleDetails: { ...editFormData.vehicleDetails, driverIncluded: e.target.value }
+                                                                                                                })}
+                                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                        >
+                                                                                                                <option value="Yes">Yes</option>
+                                                                                                                <option value="No">No</option>
+                                                                                                        </select>
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Decoration Policy</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.vehicleDetails?.decorationPolicy || "Customer's Choice"}
+                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                        ...editFormData,
+                                                                                                                        vehicleDetails: { ...editFormData.vehicleDetails, decorationPolicy: e.target.value }
+                                                                                                                })}
+                                                                                                                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                                                                                                        >
+                                                                                                                <option value="Customer's Choice">Customer's Choice</option>
+                                                                                                                <option value="Included">Included</option>
+                                                                                                                <option value="Not Allowed">Not Allowed</option>
+                                                                                                        </select>
+                                                                                                </div>
                                                                                         </div>
-                                                                                        <div>
-                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Vehicle Type</label>
-                                                                                                <select
-                                                                                                        value={editFormData.vehicleType}
-                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, vehicleType: e.target.value })}
-                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
-                                                                                                >
-                                                                                                        <option value="SUV">SUV</option>
-                                                                                                        <option value="Sedan">Sedan</option>
-                                                                                                        <option value="Hatchback">Hatchback</option>
-                                                                                                        <option value="Rath">Rath</option>
-                                                                                                        <option value="Bus/Tempo">Bus/Tempo</option>
-                                                                                                        <option value="Vintage">Vintage</option>
-                                                                                                        <option value="Others">Others</option>
-                                                                                                </select>
+
+                                                                                        {/* 3-Tier Pricing Model (Vehicle Exclusive) */}
+                                                                                        <div className="mt-4 p-4 bg-amber-50 rounded-xl border border-amber-100 space-y-4">
+                                                                                                <h4 className="text-xs font-black text-amber-700 uppercase tracking-widest flex items-center gap-2">
+                                                                                                        <div className="w-1.5 h-1.5 rounded-full bg-amber-500"></div>
+                                                                                                        3-Tier Pricing Model
+                                                                                                </h4>
+
+                                                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                        {/* Local Package */}
+                                                                                                        <div className="bg-white p-3 rounded-lg border border-amber-200">
+                                                                                                                <label className="block text-[10px] font-bold text-amber-600 uppercase mb-2 line-clamp-1">Local Package</label>
+                                                                                                                <div className="space-y-2">
+                                                                                                                        <div className="relative group">
+                                                                                                                                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-bold group-focus-within:text-amber-500">₹</span>
+                                                                                                                                <input
+                                                                                                                                        type="number"
+                                                                                                                                        placeholder="Price"
+                                                                                                                                        value={editFormData.vehiclePricing?.localPackage?.price || ''}
+                                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                                ...editFormData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                        ...editFormData.vehiclePricing,
+                                                                                                                                                        localPackage: { ...editFormData.vehiclePricing?.localPackage, price: e.target.value }
+                                                                                                                                                }
+                                                                                                                                        })}
+                                                                                                                                        className="w-full pl-7 pr-3 py-1.5 border border-slate-200 rounded text-sm focus:ring-1 focus:ring-amber-500 outline-none font-bold"
+                                                                                                                                />
+                                                                                                                        </div>
+                                                                                                                        <div className="grid grid-cols-2 gap-2">
+                                                                                                                                <div>
+                                                                                                                                        <p className="text-[9px] text-slate-400 mb-0.5 ml-1">Hours</p>
+                                                                                                                                        <input
+                                                                                                                                                type="number"
+                                                                                                                                                value={editFormData.vehiclePricing?.localPackage?.hoursIncluded}
+                                                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                                                        ...editFormData,
+                                                                                                                                                        vehiclePricing: {
+                                                                                                                                                                ...editFormData.vehiclePricing,
+                                                                                                                                                                localPackage: { ...editFormData.vehiclePricing?.localPackage, hoursIncluded: e.target.value }
+                                                                                                                                                        }
+                                                                                                                                                })}
+                                                                                                                                                className="w-full px-2 py-1 border border-slate-100 rounded text-xs text-center"
+                                                                                                                                        />
+                                                                                                                                </div>
+                                                                                                                                <div>
+                                                                                                                                        <p className="text-[9px] text-slate-400 mb-0.5 ml-1">KM</p>
+                                                                                                                                        <input
+                                                                                                                                                type="number"
+                                                                                                                                                value={editFormData.vehiclePricing?.localPackage?.kmIncluded}
+                                                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                                                        ...editFormData,
+                                                                                                                                                        vehiclePricing: {
+                                                                                                                                                                ...editFormData.vehiclePricing,
+                                                                                                                                                                localPackage: { ...editFormData.vehiclePricing?.localPackage, kmIncluded: e.target.value }
+                                                                                                                                                        }
+                                                                                                                                                })}
+                                                                                                                                                className="w-full px-2 py-1 border border-slate-100 rounded text-xs text-center"
+                                                                                                                                        />
+                                                                                                                                </div>
+                                                                                                                        </div>
+                                                                                                                </div>
+                                                                                                        </div>
+
+                                                                                                        {/* Outstation */}
+                                                                                                        <div className="bg-white p-3 rounded-lg border border-amber-200">
+                                                                                                                <label className="block text-[10px] font-bold text-amber-600 uppercase mb-2 line-clamp-1">Outstation Duty</label>
+                                                                                                                <div className="space-y-2">
+                                                                                                                        <div className="relative group">
+                                                                                                                                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-bold group-focus-within:text-amber-500">₹</span>
+                                                                                                                                <input
+                                                                                                                                        type="number"
+                                                                                                                                        placeholder="Rate / KM"
+                                                                                                                                        value={editFormData.vehiclePricing?.outstation?.perKmRate || ''}
+                                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                                ...editFormData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                        ...editFormData.vehiclePricing,
+                                                                                                                                                        outstation: { ...editFormData.vehiclePricing?.outstation, perKmRate: e.target.value }
+                                                                                                                                                }
+                                                                                                                                        })}
+                                                                                                                                        className="w-full pl-7 pr-3 py-1.5 border border-slate-200 rounded text-sm focus:ring-1 focus:ring-amber-500 outline-none font-bold"
+                                                                                                                                />
+                                                                                                                        </div>
+                                                                                                                        <div>
+                                                                                                                                <p className="text-[9px] text-slate-400 mb-0.5 ml-1">Min KM / Day</p>
+                                                                                                                                <input
+                                                                                                                                        type="number"
+                                                                                                                                        value={editFormData.vehiclePricing?.outstation?.minKmPerDay}
+                                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                                ...editFormData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                        ...editFormData.vehiclePricing,
+                                                                                                                                                        outstation: { ...editFormData.vehiclePricing?.outstation, minKmPerDay: e.target.value }
+                                                                                                                                                }
+                                                                                                                                        })}
+                                                                                                                                        className="w-full px-2 py-1 border border-slate-100 rounded text-xs text-center"
+                                                                                                                                />
+                                                                                                                        </div>
+                                                                                                                </div>
+                                                                                                        </div>
+                                                                                                </div>
+
+                                                                                                {/* Extras Toggles */}
+                                                                                                <div className="flex flex-wrap gap-4 pt-2 border-t border-amber-100">
+                                                                                                        <label className="flex items-center gap-2 cursor-pointer group">
+                                                                                                                <input
+                                                                                                                        type="checkbox"
+                                                                                                                        checked={editFormData.vehiclePricing?.extras?.tollAndParkingExtra !== false}
+                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                ...editFormData,
+                                                                                                                                vehiclePricing: {
+                                                                                                                                        ...editFormData.vehiclePricing,
+                                                                                                                                        extras: { ...editFormData.vehiclePricing?.extras, tollAndParkingExtra: e.target.checked }
+                                                                                                                                }
+                                                                                                                        })}
+                                                                                                                        className="w-3.5 h-3.5 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                                                                                                                />
+                                                                                                                <span className="text-[11px] font-bold text-slate-600 group-hover:text-amber-700 transition-colors uppercase">Tolls & Parking Extra</span>
+                                                                                                        </label>
+                                                                                                        <label className="flex items-center gap-2 cursor-pointer group">
+                                                                                                                <input
+                                                                                                                        type="checkbox"
+                                                                                                                        checked={editFormData.vehiclePricing?.extras?.driverNightChargeExtra !== false}
+                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                ...editFormData,
+                                                                                                                                vehiclePricing: {
+                                                                                                                                        ...editFormData.vehiclePricing,
+                                                                                                                                        extras: { ...editFormData.vehiclePricing?.extras, driverNightChargeExtra: e.target.checked }
+                                                                                                                                }
+                                                                                                                        })}
+                                                                                                                        className="w-3.5 h-3.5 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                                                                                                                />
+                                                                                                                <span className="text-[11px] font-bold text-slate-600 group-hover:text-amber-700 transition-colors uppercase">Night Halt Extra</span>
+                                                                                                        </label>
+                                                                                                </div>
                                                                                         </div>
-                                                                                        <div>
-                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Seating Capacity</label>
-                                                                                                <select
-                                                                                                        value={editFormData.vehicleDetails?.seatingCapacity || '5 Seater'}
-                                                                                                        onChange={(e) => setEditFormData({
-                                                                                                                ...editFormData,
-                                                                                                                vehicleDetails: { ...editFormData.vehicleDetails, seatingCapacity: e.target.value }
-                                                                                                        })}
-                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
-                                                                                                >
-                                                                                                        <option value="4 Seater">4 Seater</option>
-                                                                                                        <option value="5 Seater">5 Seater</option>
-                                                                                                        <option value="7 Seater">7 Seater</option>
-                                                                                                        <option value="8+ Seater">8+ Seater</option>
-                                                                                                </select>
-                                                                                        </div>
-                                                                                        <div>
-                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">AC / Non-AC</label>
-                                                                                                <select
-                                                                                                        value={editFormData.vehicleDetails?.acAvailable || 'AC Available'}
-                                                                                                        onChange={(e) => setEditFormData({
-                                                                                                                ...editFormData,
-                                                                                                                vehicleDetails: { ...editFormData.vehicleDetails, acAvailable: e.target.value }
-                                                                                                        })}
-                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
-                                                                                                >
-                                                                                                        <option value="AC Available">AC Available</option>
-                                                                                                        <option value="Non-AC">Non-AC</option>
-                                                                                                </select>
-                                                                                        </div>
-                                                                                        <div>
-                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Driver Included</label>
-                                                                                                <select
-                                                                                                        value={editFormData.vehicleDetails?.driverIncluded || 'Yes'}
-                                                                                                        onChange={(e) => setEditFormData({
-                                                                                                                ...editFormData,
-                                                                                                                vehicleDetails: { ...editFormData.vehicleDetails, driverIncluded: e.target.value }
-                                                                                                        })}
-                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
-                                                                                                >
-                                                                                                        <option value="Yes">Yes</option>
-                                                                                                        <option value="No">No</option>
-                                                                                                </select>
-                                                                                        </div>
-                                                                                        <div>
-                                                                                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Decoration Policy</label>
-                                                                                                <select
-                                                                                                        value={editFormData.vehicleDetails?.decorationPolicy || "Customer's Choice"}
-                                                                                                        onChange={(e) => setEditFormData({
-                                                                                                                ...editFormData,
-                                                                                                                vehicleDetails: { ...editFormData.vehicleDetails, decorationPolicy: e.target.value }
-                                                                                                        })}
-                                                                                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
-                                                                                                >
-                                                                                                        <option value="Customer's Choice">Customer's Choice</option>
-                                                                                                        <option value="Included">Included</option>
-                                                                                                        <option value="Not Allowed">Not Allowed</option>
-                                                                                                </select>
-                                                                                        </div>
-                                                                                </div>
+                                                                                </>
                                                                         )}
 
                                                                         {editFormData.serviceCategory === 'Marriage Hall / Lawn' && (

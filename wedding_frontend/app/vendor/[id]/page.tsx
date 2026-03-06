@@ -151,6 +151,7 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                         category={vendor.serviceCategory}
                                                                         vegPlatePrice={vendor.vegPlatePrice}
                                                                         nonVegPlatePrice={vendor.nonVegPlatePrice}
+                                                                        vehiclePricing={vendor.vehiclePricing}
                                                                />
                                                       </section>
 

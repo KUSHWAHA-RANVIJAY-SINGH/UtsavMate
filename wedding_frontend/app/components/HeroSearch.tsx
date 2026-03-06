@@ -46,32 +46,36 @@ export default function HeroSearch() {
          };
 
          return (
-                  <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-2 flex flex-col sm:flex-row gap-2">
-                           <select
-                                    id="hero-category-select"
-                                    className="flex-1 px-4 py-3 rounded-xl text-sm text-gray-700 border-0 outline-none cursor-pointer"
-                                    style={{ background: '#F9FAFB' }}
-                                    value={selectedCategory}
-                                    onChange={(e) => setSelectedCategory(e.target.value)}
-                           >
-                                    <option value="" disabled>🎊 Choose a Service...</option>
-                                    {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-                           </select>
+                  <div className="max-w-2xl mx-auto bg-white/95 backdrop-blur-sm rounded-2xl md:rounded-full shadow-2xl p-2 md:pl-6 flex flex-col md:flex-row items-stretch md:items-center gap-2 border border-white/20">
+                           <div className="flex-1 flex items-center gap-2 min-h-[48px] border-b md:border-b-0 md:border-r border-slate-100 px-2 md:px-0">
+                                    <span className="text-xl">🎊</span>
+                                    <select
+                                             id="hero-category-select"
+                                             className="w-full bg-transparent py-2 text-sm text-slate-700 outline-none cursor-pointer font-medium"
+                                             value={selectedCategory}
+                                             onChange={(e) => setSelectedCategory(e.target.value)}
+                                    >
+                                             <option value="" disabled>Choose a Service...</option>
+                                             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                                    </select>
+                           </div>
 
-                           <select
-                                    id="hero-block-select"
-                                    className="flex-1 px-4 py-3 rounded-xl text-sm text-gray-700 border-0 outline-none cursor-pointer"
-                                    style={{ background: '#F9FAFB' }}
-                                    value={selectedLocation}
-                                    onChange={(e) => setSelectedLocation(e.target.value)}
-                           >
-                                    <option value="" disabled>📍 Select Block / Area</option>
-                                    {blocks.map((b) => <option key={b} value={b}>{b}</option>)}
-                           </select>
+                           <div className="flex-1 flex items-center gap-2 min-h-[48px] border-b md:border-b-0 md:border-r border-slate-100 px-2 md:px-0">
+                                    <span className="text-xl">📍</span>
+                                    <select
+                                             id="hero-block-select"
+                                             className="w-full bg-transparent py-2 text-sm text-slate-700 outline-none cursor-pointer font-medium"
+                                             value={selectedLocation}
+                                             onChange={(e) => setSelectedLocation(e.target.value)}
+                                    >
+                                             <option value="" disabled>Select Block / Area</option>
+                                             {blocks.map((b) => <option key={b} value={b}>{b}</option>)}
+                                    </select>
+                           </div>
 
                            <button
                                     onClick={handleSearch}
-                                    className="btn-gold px-6 py-3 whitespace-nowrap text-sm"
+                                    className="btn-gold px-8 py-3 rounded-xl md:rounded-full whitespace-nowrap text-base font-bold flex items-center justify-center gap-2 min-h-[48px] hover:scale-105 active:scale-95 transition-all shadow-lg shadow-amber-500/20"
                            >
                                     🔍 Search
                            </button>

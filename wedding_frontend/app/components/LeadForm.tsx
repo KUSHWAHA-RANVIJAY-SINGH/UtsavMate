@@ -122,6 +122,7 @@ export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFor
                                                                type="email"
                                                                value={form.customerEmail}
                                                                onChange={handleChange}
+                                                               suppressHydrationWarning
                                                       />
                                              </div>
 
@@ -135,6 +136,7 @@ export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFor
                                                                onChange={handleChange}
                                                                required
                                                                min={new Date().toISOString().split('T')[0]}
+                                                               suppressHydrationWarning
                                                       />
                                              </div>
 

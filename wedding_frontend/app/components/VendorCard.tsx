@@ -39,6 +39,23 @@ export interface Vendor {
                   parkingSpace?: string;
                   cateringPolicy?: string;
          };
+         vehiclePricing?: {
+                  localPackage: {
+                           price: number;
+                           hoursIncluded: number;
+                           kmIncluded: number;
+                           extraKmRate?: number;
+                           extraHourRate?: number;
+                  };
+                  outstation: {
+                           perKmRate: number;
+                           minKmPerDay: number;
+                  };
+                  extras: {
+                           tollAndParkingExtra: boolean;
+                           driverNightChargeExtra: boolean;
+                  };
+         };
 }
 
 const CATEGORY_EMOJI: Record<string, string> = {

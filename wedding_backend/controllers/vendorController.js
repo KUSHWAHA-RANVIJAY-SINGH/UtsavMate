@@ -207,7 +207,8 @@ const updateVendorAdmin = async (req, res) => {
                            vehicleDetails,
                            hallDetails,
                            vegPlatePrice,
-                           nonVegPlatePrice
+                           nonVegPlatePrice,
+                           vehiclePricing
                   } = req.body;
 
                   const vendor = await Vendor.findById(id);
@@ -243,6 +244,7 @@ const updateVendorAdmin = async (req, res) => {
                            vehicleType: vehicleType || "Others",
                            vehicleDetails: typeof vehicleDetails === 'string' ? JSON.parse(vehicleDetails) : vehicleDetails,
                            hallDetails: typeof hallDetails === 'string' ? JSON.parse(hallDetails) : hallDetails,
+                           vehiclePricing: typeof vehiclePricing === 'string' ? JSON.parse(vehiclePricing) : vehiclePricing,
                            vegPlatePrice: Number(vegPlatePrice) || 0,
                            nonVegPlatePrice: Number(nonVegPlatePrice) || 0
                   };
