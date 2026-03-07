@@ -8,6 +8,7 @@ const {
          getCategoryCounts,
          getVendorById,
          createVendor,
+         createVendorAdmin,
          updateVendor,
          updateVendorAdmin,
          deleteVendor,
@@ -31,6 +32,9 @@ router.route('/category-counts').get(getCategoryCounts);
 // GET  /api/vendors         – list (with filters & pagination)
 // POST /api/vendors         – create
 router.route('/').get(getAllVendors).post(createVendor);
+
+// POST /api/vendors/admin-create
+router.route('/admin-create').post(createVendorAdmin);
 
 // Admin specific update (multipart/gallery)
 // PUT /api/vendors/:id/admin-update

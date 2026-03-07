@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Vendor = require('../models/Vendor');
 const Lead = require('../models/Lead');
 const Review = require('../models/Review');
+const bcrypt = require('bcryptjs');
 const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const sharp = require('sharp');
 const path = require('path');
@@ -207,6 +208,52 @@ const createVendor = async (req, res) => {
          }
 };
 
+// @desc  Create a new vendor by Admin (auto-gen credentials)
+// @route POST /api/vendors/admin-create
+const createVendorAdmin = async (req, res) => {
+         try {
+                  const { businessName, ownerName, phone, serviceCategory, locationBlock } = req.body;
+
+                  // Auto-generate credentials
+                  const email = `${phone}@utsavmate.in`;
+                  const rawPassword = "Utsav@123";
+
+                  // Check if vendor already exists
+                  const vendorExists = await Vendor.findOne({ $or: [{ email }, { phone }] });
+                  if (vendorExists) {
+                           return res.status(400).json({ success: false, message: 'Vendor with this email or phone already exists' });
+                  }
+
+                  // Hash password
+                  const salt = await bcrypt.genSalt(10);
+                  const hashedPassword = await bcrypt.hash(rawPassword, salt);
+
+                  // Create vendor
+                  const vendor = await Vendor.create({
+                           businessName,
+                           ownerName,
+                           phone,
+                           password: hashedPassword,
+                           email,
+                           serviceCategory,
+                           location: { block: locationBlock, village: locationBlock, district: "Bhojpur", state: "Bihar" },
+                           isVerified: true,
+                           role: 'vendor'
+                  });
+
+                  res.status(201).json({
+                           success: true,
+                           message: 'Vendor created and verified successfully',
+                           vendor,
+                           generatedEmail: email,
+                           rawPassword: rawPassword
+                  });
+         } catch (error) {
+                  console.error("Admin Create Vendor Error:", error);
+                  res.status(500).json({ success: false, message: 'Server error', error: error.message });
+         }
+};
+
 // @desc  Update vendor
 // @route PUT /api/vendors/:id
 const updateVendor = async (req, res) => {
@@ -355,6 +402,7 @@ module.exports = {
          getCategoryCounts,
          getVendorById,
          createVendor,
+         createVendorAdmin,
          updateVendor,
          updateVendorAdmin,
          deleteVendor,

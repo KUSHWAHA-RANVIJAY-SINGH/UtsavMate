@@ -32,6 +32,7 @@ import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import CustomerReceiptModal from './CustomerReceiptModal';
 import VendorDutySlipModal from './VendorDutySlipModal';
+import AdminAddVendorModal from './AdminAddVendorModal';
 
 const AdminDashboard = () => {
         const { logout, user, API_BASE } = useAuth();
@@ -73,6 +74,8 @@ const AdminDashboard = () => {
                 commissionKept: '',
                 paymentUtrNumber: ''
         });
+
+        const [addVendorModalOpen, setAddVendorModalOpen] = useState(false);
 
         const [editFormData, setEditFormData] = useState({
                 businessName: '',
@@ -907,6 +910,12 @@ const AdminDashboard = () => {
                                                                                                         <option value="Pending">Pending</option>
                                                                                                         <option value="Verified">Verified</option>
                                                                                                 </select>
+                                                                                                <button
+                                                                                                        onClick={() => setAddVendorModalOpen(true)}
+                                                                                                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all active:scale-95 shadow-sm ml-2 whitespace-nowrap"
+                                                                                                >
+                                                                                                        <Plus size={18} /> Add New Vendor
+                                                                                                </button>
                                                                                         </div>
                                                                                 </div>
 
@@ -2162,6 +2171,12 @@ const AdminDashboard = () => {
                                 isOpen={vendorSlipModalOpen}
                                 onClose={() => { setVendorSlipModalOpen(false); setSelectedSlipLead(null); }}
                                 lead={selectedSlipLead}
+                        />
+                        <AdminAddVendorModal
+                                isOpen={addVendorModalOpen}
+                                onClose={() => setAddVendorModalOpen(false)}
+                                onVendorAdded={fetchDashboardData}
+                                API_BASE={API_BASE}
                         />
                 </>
         );
