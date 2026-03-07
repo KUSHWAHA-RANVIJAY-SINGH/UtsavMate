@@ -4,8 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { siteConfig } from '@/lib/constants';
 
-const API_BASE = siteConfig.API_BASE;
-
 export default function HeroSearch() {
          const router = useRouter();
          const [categories, setCategories] = useState<string[]>(siteConfig.weddingServices);
@@ -19,7 +17,7 @@ export default function HeroSearch() {
          useEffect(() => {
                   const fetchFilters = async () => {
                            try {
-                                    const res = await fetch(`${API_BASE}/api/vendors/filters`);
+                                    const res = await fetch(`${siteConfig.API_BASE}/api/vendors/filters`);
                                     if (res.ok) {
                                              const data = await res.json();
                                              if (data.categories?.length) {
@@ -28,9 +26,11 @@ export default function HeroSearch() {
                                              if (data.locations?.length) {
                                                       setBlocks(prev => Array.from(new Set([...prev, ...data.locations])));
                                              }
+                                    } else {
+                                             console.warn(`Filter API responded with status: ${res.status} for ${siteConfig.API_BASE}`);
                                     }
                            } catch (error) {
-                                    console.error('Failed to fetch filter options:', error);
+                                    console.error('Failed to fetch filter options from:', siteConfig.API_BASE, error);
                            }
                   };
                   fetchFilters();

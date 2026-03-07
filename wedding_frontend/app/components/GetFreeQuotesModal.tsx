@@ -88,33 +88,34 @@ export default function GetFreeQuotesModal() {
 
                            {/* Modal Overlay */}
                            {isOpen && (
-                                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
-                                             {/* Modal Content */}
+                                    <div className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4 pt-16 sm:p-6 sm:pt-6 animate-in fade-in duration-300">
+
+                                             {/* Modal Card */}
                                              <div
-                                                      className="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300"
+                                                      className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-300"
                                                       onClick={(e) => e.stopPropagation()}
                                              >
                                                       {/* Close Button */}
                                                       <button
                                                                onClick={() => setIsOpen(false)}
-                                                               className="absolute top-4 right-4 z-10 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
+                                                               className="absolute top-3 right-3 z-[100] p-2 bg-black/20 hover:bg-black/40 rounded-full text-white flex items-center justify-center transition-all focus:outline-none"
                                                       >
-                                                               <X size={24} />
+                                                               <X className="w-5 h-5" />
                                                       </button>
 
                                                       {!isSuccess ? (
-                                                               <div className="flex flex-col">
-                                                                        {/* Header */}
-                                                                        <div className="bg-orange-500 p-8 text-white">
+                                                               <div className="flex flex-col h-full">
+                                                                        {/* 4. Orange Header Section */}
+                                                                        <div className="bg-orange-500 text-white p-6 pt-8 text-center shrink-0">
                                                                                  <h2 className="text-2xl md:text-3xl font-bold mb-2">Plan Your Wedding 💍</h2>
-                                                                                 <p className="text-orange-100">Get Free Quotes from Trusted Vendors in your city.</p>
+                                                                                 <p className="text-orange-100 text-sm">Get Free Quotes from Trusted Vendors in your city.</p>
                                                                         </div>
 
-                                                                        {/* Form */}
-                                                                        <form onSubmit={handleSubmit} className="p-8 space-y-5">
-                                                                                 <input type="text" name="website" className="hidden" value={formData.website} onChange={handleChange} />
+                                                                        {/* 5. Scrollable Form Body */}
+                                                                        <div className="p-5 overflow-y-auto pb-20">
+                                                                                 <form onSubmit={handleSubmit} className="space-y-5">
+                                                                                          <input type="text" name="website" className="hidden" value={formData.website} onChange={handleChange} />
 
-                                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                                                                           <div className="space-y-1.5">
                                                                                                    <label className="text-sm font-semibold text-slate-700 ml-1">Your Name</label>
                                                                                                    <div className="relative">
@@ -148,9 +149,7 @@ export default function GetFreeQuotesModal() {
                                                                                                             />
                                                                                                    </div>
                                                                                           </div>
-                                                                                 </div>
 
-                                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                                                                           <div className="space-y-1.5">
                                                                                                    <label className="text-sm font-semibold text-slate-700 ml-1">Your City</label>
                                                                                                    <div className="relative">
@@ -182,53 +181,53 @@ export default function GetFreeQuotesModal() {
                                                                                                             />
                                                                                                    </div>
                                                                                           </div>
-                                                                                 </div>
 
-                                                                                 <div className="space-y-1.5">
-                                                                                          <label className="text-sm font-semibold text-slate-700 ml-1">Service Needed</label>
-                                                                                          <select
-                                                                                                   name="service"
-                                                                                                   required
-                                                                                                   value={formData.service}
-                                                                                                   onChange={handleChange}
-                                                                                                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all outline-none appearance-none"
-                                                                                          >
-                                                                                                   <option value="">Select a service</option>
-                                                                                                   {siteConfig.weddingServices.map((service) => (
-                                                                                                            <option key={service} value={service}>{service}</option>
-                                                                                                   ))}
-                                                                                          </select>
-                                                                                 </div>
+                                                                                          <div className="space-y-1.5">
+                                                                                                   <label className="text-sm font-semibold text-slate-700 ml-1">Service Needed</label>
+                                                                                                   <select
+                                                                                                            name="service"
+                                                                                                            required
+                                                                                                            value={formData.service}
+                                                                                                            onChange={handleChange}
+                                                                                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all outline-none appearance-none"
+                                                                                                   >
+                                                                                                            <option value="">Select a service</option>
+                                                                                                            {siteConfig.weddingServices.map((service) => (
+                                                                                                                     <option key={service} value={service}>{service}</option>
+                                                                                                            ))}
+                                                                                                   </select>
+                                                                                          </div>
 
-                                                                                 {error && (
-                                                                                          <p className="text-red-500 text-sm font-medium animate-bounce">{error}</p>
-                                                                                 )}
-
-                                                                                 <button
-                                                                                          type="submit"
-                                                                                          disabled={isSubmitting}
-                                                                                          className="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-lg transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
-                                                                                 >
-                                                                                          {isSubmitting ? (
-                                                                                                   <>
-                                                                                                            <Loader2 className="animate-spin mr-2" size={20} />
-                                                                                                            Sending Request...
-                                                                                                   </>
-                                                                                          ) : (
-                                                                                                   'Get Free Quotes'
+                                                                                          {error && (
+                                                                                                   <p className="text-red-500 text-sm font-medium animate-bounce">{error}</p>
                                                                                           )}
-                                                                                 </button>
-                                                                        </form>
+
+                                                                                          <button
+                                                                                                   type="submit"
+                                                                                                   disabled={isSubmitting}
+                                                                                                   className="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-lg transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
+                                                                                          >
+                                                                                                   {isSubmitting ? (
+                                                                                                            <>
+                                                                                                                     <Loader2 className="animate-spin mr-2" size={20} />
+                                                                                                                     Sending Request...
+                                                                                                            </>
+                                                                                                   ) : (
+                                                                                                            'Get Free Quotes'
+                                                                                                   )}
+                                                                                          </button>
+                                                                                 </form>
+                                                                        </div>
                                                                </div>
                                                       ) : (
                                                                /* Success Screen */
-                                                               <div className="p-10 flex flex-col items-center text-center space-y-6 animate-in zoom-in-95 duration-500">
-                                                                        <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center">
-                                                                                 <CheckCircle2 size={48} />
+                                                               <div className="p-8 flex-1 overflow-y-auto flex flex-col items-center text-center space-y-6 animate-in zoom-in-95 duration-500">
+                                                                        <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center shrink-0">
+                                                                                 <CheckCircle2 size={40} />
                                                                         </div>
                                                                         <div>
-                                                                                 <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Thanks for your request! 🎉</h2>
-                                                                                 <p className="text-slate-600 leading-relaxed">
+                                                                                 <h2 className="text-2xl font-bold text-slate-900 mb-2">Thanks for your request! 🎉</h2>
+                                                                                 <p className="text-slate-600 text-sm leading-relaxed">
                                                                                           We have shared your requirement with trusted vendors. They will contact you shortly with their best quotes.
                                                                                  </p>
                                                                         </div>
@@ -253,7 +252,7 @@ export default function GetFreeQuotesModal() {
                                                       )}
                                              </div>
 
-                                             {/* Close on overlay click */}
+                                             {/* Close on overlay click backdrop */}
                                              <div
                                                       className="absolute inset-0 -z-10"
                                                       onClick={() => setIsOpen(false)}
