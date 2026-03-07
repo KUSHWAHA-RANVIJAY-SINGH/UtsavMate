@@ -216,7 +216,17 @@ const createVendorAdmin = async (req, res) => {
 
                   // Auto-generate credentials
                   const email = `${phone}@utsavmate.in`;
-                  const rawPassword = "Utsav@123";
+
+                  // Generate a random 10-character alphanumeric password
+                  const generateRandomPassword = (length = 10) => {
+                           const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+                           let password = "";
+                           for (let i = 0; i < length; i++) {
+                                    password += chars.charAt(Math.floor(Math.random() * chars.length));
+                           }
+                           return password;
+                  };
+                  const rawPassword = generateRandomPassword();
 
                   // Check if vendor already exists
                   const vendorExists = await Vendor.findOne({ $or: [{ email }, { phone }] });

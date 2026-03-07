@@ -1,23 +1,15 @@
 const mongoose = require('mongoose');
 
 const SERVICE_CATEGORIES = [
-         'Car & Vehicle Rent',
          'Marriage Hall / Lawn',
-         'Bridal Makeup',
-         'Tattoo Artist',
-         'Photographer',
-         'Event Planner',
-         'Caterer',
-         'Florist',
-         'Mehndi Artist',
-         'Jewelry',
-         'Invitation Cards',
-         'Anchor',
-         'Band, Baja & Ghodi',
-         'DJ & Sound',
-         'Lighting & Decoration',
-         'Dance Choreographer',
-         'Travel Agent',
+         'Catering',
+         'Car & Vehicle Rent',
+         'Gol-Gappa / Chaat Counter',
+         'Ice-Cream / Sweets Stall',
+         'Decoration',
+         'Band / DJ / Orchestra',
+         'Makeup Artist',
+         'Photography & Video',
          'Others'
 ];
 

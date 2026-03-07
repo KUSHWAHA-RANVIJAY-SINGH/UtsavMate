@@ -22,10 +22,23 @@ const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
                   'Decoration',
                   'Band / DJ / Orchestra',
                   'Makeup Artist',
-                  'Photography & Video'
+                  'Photography & Video',
+                  'Others'
          ];
 
          if (!isOpen) return null;
+
+         const handleClose = () => {
+                  setFormData({
+                           businessName: '',
+                           ownerName: '',
+                           phone: '',
+                           serviceCategory: '',
+                           locationBlock: ''
+                  });
+                  setSuccessData(null);
+                  onClose();
+         };
 
          const handleSubmit = async (e) => {
                   e.preventDefault();
@@ -70,7 +83,7 @@ const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
                                                       <Store className="text-blue-600" size={24} />
                                                       Add New Vendor
                                              </h2>
-                                             <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+                                             <button onClick={handleClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
                                                       <X size={20} className="text-slate-500" />
                                              </button>
                                     </div>
@@ -200,7 +213,7 @@ const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
                                                                </button>
 
                                                                <button
-                                                                        onClick={onClose}
+                                                                        onClick={handleClose}
                                                                         className="text-slate-500 font-semibold hover:text-slate-700 transition-colors text-sm"
                                                                >
                                                                         Close Modal
