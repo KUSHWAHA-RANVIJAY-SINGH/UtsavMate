@@ -561,12 +561,16 @@ const AdminDashboard = () => {
         };
 
         const generateWhatsAppLink = (lead) => {
+                const maskedPhone = lead.phone && lead.phone.length >= 10
+                        ? lead.phone.substring(0, 5) + "*****"
+                        : lead.phone;
+
                 const message = `🚀 *New Lead from UtsavMate!*
 *Service:* ${lead.service}
 *Location:* ${lead.city}
 *Event Date:* ${new Date(lead.eventDate).toLocaleDateString()}
 *Customer Name:* ${lead.name}
-*Customer Contact:* ${lead.phone}
+*Customer Contact:* ${maskedPhone}
 👉 *Reply to this message if you are available and want to accept this booking!*`;
 
                 const encodedMessage = encodeURIComponent(message);

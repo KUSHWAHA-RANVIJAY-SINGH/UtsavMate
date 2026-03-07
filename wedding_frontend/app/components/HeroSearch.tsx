@@ -2,14 +2,13 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { siteConfig } from '@/lib/constants';
+
+const API_BASE = siteConfig.API_BASE;
 
 export default function HeroSearch() {
          const router = useRouter();
-         const [categories, setCategories] = useState<string[]>([
-                  'Marriage Hall / Lawn', 'Catering', 'Car & Vehicle Rent',
-                  'Gol-Gappa / Chaat Counter', 'Ice-Cream / Sweets Stall', 'Decoration',
-                  'Band / DJ / Orchestra', 'Makeup Artist', 'Photography & Video'
-         ]);
+         const [categories, setCategories] = useState<string[]>(siteConfig.weddingServices);
          const [blocks, setBlocks] = useState<string[]>([
                   'Ara', 'Sandesh', 'Shahpur', 'Koilwar', 'Tarari', 'Piro', 'Jagdishpur', 'Bihiya'
          ]);
@@ -20,7 +19,6 @@ export default function HeroSearch() {
          useEffect(() => {
                   const fetchFilters = async () => {
                            try {
-                                    const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
                                     const res = await fetch(`${API_BASE}/api/vendors/filters`);
                                     if (res.ok) {
                                              const data = await res.json();

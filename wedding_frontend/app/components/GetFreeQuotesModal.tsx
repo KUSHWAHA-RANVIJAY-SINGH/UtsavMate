@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Calendar, Phone, User, MapPin, CheckCircle2, MessageCircle, Loader2 } from 'lucide-react';
 import { siteConfig } from '@/lib/constants';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:5000';
+const API_BASE = siteConfig.API_BASE;
 
 export default function GetFreeQuotesModal() {
          const [isOpen, setIsOpen] = useState(false);
@@ -69,6 +69,7 @@ export default function GetFreeQuotesModal() {
 
                            setIsSuccess(true);
                   } catch (err: any) {
+                           console.error('Lead submission error:', err);
                            setError(err.message || 'Something went wrong. Please try again.');
                   } finally {
                            setIsSubmitting(false);

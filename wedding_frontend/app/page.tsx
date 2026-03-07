@@ -19,7 +19,7 @@ export const metadata: Metadata = {
          },
 };
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = siteConfig.API_BASE;
 
 async function getFeaturedVendors(): Promise<Vendor[]> {
          try {

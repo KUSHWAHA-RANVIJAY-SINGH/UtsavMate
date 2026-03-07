@@ -2,18 +2,23 @@
 import Link from 'next/link';
 import { siteConfig } from '@/lib/constants';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:5000';
+const API_BASE = siteConfig.API_BASE;
 
 async function getCategoryCounts() {
          try {
-                  // Use 127.0.0.1 on server-side to avoid IPv6 resolution delays (Next.js server)
-                  const fetchUrl = API_BASE.replace('localhost', '127.0.0.1');
+                  // Ensure we use the centralized API_BASE and handle localhost/127.0.0.1 if needed for server-side fetching
+                  let fetchUrl = API_BASE;
+                  if (typeof window === 'undefined' && fetchUrl.includes('localhost')) {
+                           fetchUrl = fetchUrl.replace('localhost', '127.0.0.1');
+                  }
+
                   const res = await fetch(`${fetchUrl}/api/vendors/category-counts`, {
                            next: { revalidate: 60 },
                   });
                   if (!res.ok) return {};
                   return await res.json();
-         } catch {
+         } catch (error) {
+                  console.error('Category counts fetch error:', error);
                   return {};
          }
 }
@@ -33,11 +38,11 @@ const CATEGORIES = [
 export default async function CategoryGrid() {
          const counts = await getCategoryCounts();
          return (
-                  <section className="max-w-7xl mx-auto px-4 py-24 relative">
-                           <div className="text-center mb-12">
-                                    <span className="text-amber-600 font-semibold tracking-wider text-sm uppercase">Our Services</span>
-                                    <h2 className="section-title mt-2">Explore by Category</h2>
-                                    <div className="w-24 h-1 bg-gradient-to-r from-amber-300 to-amber-500 mx-auto mt-6 rounded-full"></div>
+                  <section className="max-w-7xl mx-auto px-4 py-8 md:py-24 relative">
+                           <div className="text-center mb-8 md:mb-12">
+                                    <span className="text-amber-600 font-semibold tracking-wider text-[10px] md:text-sm uppercase">Our Services</span>
+                                    <h2 className="text-2xl md:text-4xl font-bold text-slate-900 mt-1 md:mt-2">Explore by Category</h2>
+                                    <div className="w-16 md:w-24 h-1 bg-gradient-to-r from-amber-300 to-amber-500 mx-auto mt-4 md:mt-6 rounded-full"></div>
                            </div>
 
                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-6">
@@ -45,18 +50,18 @@ export default async function CategoryGrid() {
                                              <Link
                                                       key={cat.name}
                                                       href={`/vendors?serviceCategory=${encodeURIComponent(cat.name)}`}
-                                                      className={`group relative overflow-hidden p-4 md:p-8 rounded-2xl md:rounded-3xl border ${cat.border} bg-gradient-to-br ${cat.color} transition-all duration-300 hover:shadow-xl hover:-translate-y-1`}
+                                                      className={`group relative overflow-hidden p-3 md:p-8 rounded-xl md:rounded-3xl border ${cat.border} bg-gradient-to-br ${cat.color} transition-all duration-300 hover:shadow-xl hover:-translate-y-1`}
                                              >
                                                       <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-40 transition-opacity duration-300"></div>
 
-                                                      <div className="relative z-10 flex flex-col items-center gap-2 md:gap-3">
-                                                               <span className="text-3xl md:text-5xl filter drop-shadow-md transition-transform duration-300 group-hover:scale-110">
+                                                      <div className="relative z-10 flex flex-col items-center gap-1.5 md:gap-3">
+                                                               <span className="text-2xl md:text-5xl filter drop-shadow-md transition-transform duration-300 group-hover:scale-110">
                                                                         {cat.emoji}
                                                                </span>
-                                                               <span className={`text-sm md:text-lg font-bold text-center leading-tight ${cat.iconColor} group-hover:text-amber-900 transition-colors`}>
+                                                               <span className={`text-xs md:text-lg font-bold text-center leading-tight ${cat.iconColor} group-hover:text-amber-900 transition-colors`}>
                                                                         {cat.name}
                                                                </span>
-                                                               <span className="text-[10px] md:text-sm font-semibold text-slate-700 bg-white/60 px-2 py-0.5 md:px-3 md:py-1 rounded-full whitespace-nowrap shadow-sm group-hover:bg-white transition-colors mt-1">
+                                                               <span className="text-[9px] md:text-sm font-semibold text-slate-700 bg-white/70 px-2 py-0.5 md:px-3 md:py-1 rounded-full whitespace-nowrap shadow-sm group-hover:bg-white transition-colors">
                                                                         {counts[cat.name] || 0} Vendors Available
                                                                </span>
                                                       </div>
