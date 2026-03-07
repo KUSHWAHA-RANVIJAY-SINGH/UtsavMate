@@ -38,6 +38,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import { AuthProvider } from './context/AuthContext';
 import GlobalWhatsApp from './components/GlobalWhatsApp';
+import { siteConfig } from '@/lib/constants';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const jsonLd = {
@@ -47,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     image: 'https://utsavmate.in/logo.png', // Main optimized logo URL
     '@id': 'https://utsavmate.in',
     url: 'https://utsavmate.in',
-    telephone: '+919905281952',
+    telephone: `+91${siteConfig.supportPhone}`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Ara',

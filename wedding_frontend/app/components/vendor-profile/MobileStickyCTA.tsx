@@ -3,6 +3,7 @@
 import { Phone, MessageCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import LeadCaptureModal from '../LeadCaptureModal';
+import { siteConfig } from '@/lib/constants';
 
 interface MobileStickyCTAProps {
          vendorPhone: string;
@@ -63,7 +64,7 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
 
                            {/* Floating Round WhatsApp Button for Vendor (triggers lead form) */}
                            <button
-                                    onClick={(e) => isHighTicket ? window.open(`https://wa.me/919905281952?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer') : handleActionClick('whatsapp', e)}
+                                    onClick={(e) => isHighTicket ? window.open(`https://wa.me/91${siteConfig.supportPhone}?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer') : handleActionClick('whatsapp', e)}
                                     className="fixed bottom-[110px] right-4 sm:right-6 bg-[#25D366] text-white p-3.5 rounded-full shadow-2xl hover:scale-105 transition-transform z-[100] md:hidden flex items-center justify-center animate-bounce-slow"
                                     aria-label={isHighTicket ? "WhatsApp Booking Desk" : "Chat with Vendor on WhatsApp"}
                            >
@@ -82,14 +83,14 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
                                              {isHighTicket ? (
                                                       <>
                                                                <button
-                                                                        onClick={() => window.open(`https://wa.me/919905281952?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer')}
+                                                                        onClick={() => window.open(`https://wa.me/91${siteConfig.supportPhone}?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer')}
                                                                         className="flex-1 min-h-[48px] flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] hover:bg-[#1ebd5c] text-white font-bold text-[14px] shadow-sm transition-colors active:scale-95"
                                                                >
                                                                         <span className="truncate">💬 WhatsApp</span>
                                                                </button>
 
                                                                <button
-                                                                        onClick={() => window.location.href = `tel:+919905281952`}
+                                                                        onClick={() => window.location.href = `tel:${siteConfig.supportPhone}`}
                                                                         className="flex-1 min-h-[48px] flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-[14px] shadow-sm transition-colors active:scale-95"
                                                                >
                                                                         <span className="truncate">📞 Call Expert</span>

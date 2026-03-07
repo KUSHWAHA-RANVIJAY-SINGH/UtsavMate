@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { siteConfig } from '@/lib/constants';
 
 export default function GlobalWhatsApp() {
          const pathname = usePathname();
@@ -13,7 +14,7 @@ export default function GlobalWhatsApp() {
 
          return (
                   <a
-                           href="https://wa.me/919905281952"
+                           href={siteConfig.whatsappLink}
                            target="_blank"
                            rel="noopener noreferrer"
                            className="fixed bottom-6 right-4 sm:right-6 bg-[#25D366] text-white p-3.5 rounded-full shadow-2xl hover:scale-105 transition-transform z-[100] md:hidden flex items-center justify-center animate-bounce-slow"

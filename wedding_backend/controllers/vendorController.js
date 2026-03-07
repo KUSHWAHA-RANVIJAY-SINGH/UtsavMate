@@ -154,7 +154,7 @@ const getCategoryCounts = async (req, res) => {
                   }
 
                   const counts = await Vendor.aggregate([
-                           { $match: { isVerified: true, isDeleted: { $ne: true } } },
+                           { $match: { isDeleted: { $ne: true } } },
                            { $group: { _id: "$serviceCategory", count: { $sum: 1 } } }
                   ]);
 

@@ -5,6 +5,8 @@
 import CategoryGrid from './components/CategoryGrid';
 import VendorCard, { Vendor } from './components/VendorCard';
 import HeroSearch from './components/HeroSearch';
+import GetFreeQuotesModal from './components/GetFreeQuotesModal';
+import { siteConfig } from '@/lib/constants';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
@@ -92,10 +94,8 @@ export default async function CustomerHomePage() {
 
                                              {/* Mobile First CTAs */}
                                              <div className="flex flex-col sm:flex-row items-center gap-4 mb-10 md:mb-12 w-full sm:w-auto">
-                                                      <Link href="/vendors" className="btn-gold w-full sm:w-auto min-h-[48px] px-8 py-3 text-lg shadow-amber-500/20 shadow-lg !rounded-full">
-                                                               Get Free Quotation
-                                                      </Link>
-                                                      <a href="tel:+919876543210" className="btn-outline text-white w-full sm:w-auto min-h-[48px] px-8 py-3 text-lg bg-white/5 border-white/20 !rounded-full hover:bg-white/10 flex items-center justify-center gap-2">
+                                                      <GetFreeQuotesModal />
+                                                      <a href={`tel:${siteConfig.supportPhone}`} className="btn-outline text-white w-full sm:w-auto min-h-[48px] px-8 py-3 text-lg bg-white/5 border-white/20 !rounded-full hover:bg-white/10 flex items-center justify-center gap-2">
                                                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
                                                                Call Now
                                                       </a>

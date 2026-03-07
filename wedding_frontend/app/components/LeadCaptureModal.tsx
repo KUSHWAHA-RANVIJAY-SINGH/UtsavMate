@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { X, Calendar, Phone, User, Loader2 } from 'lucide-react';
+import { siteConfig } from '@/lib/constants';
 
 interface LeadCaptureModalProps {
          isOpen: boolean;
@@ -114,7 +115,7 @@ export default function LeadCaptureModal({ isOpen, onClose, onSuccess, vendorId,
                                                                                  maxLength={10}
                                                                                  minLength={10}
                                                                                  title="Please enter exactly 10 digits"
-                                                                                 placeholder="e.g. 9905281952"
+                                                                                 placeholder={`e.g. ${siteConfig.supportPhone}`}
                                                                                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all outline-none"
                                                                         />
                                                                </div>

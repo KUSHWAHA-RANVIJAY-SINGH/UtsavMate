@@ -24,6 +24,7 @@ app.use('/api/ai', require('./routes/aiRoutes'));
 
 app.use('/api/contact', require('./routes/contactRoutes'));
 app.use('/api/leads', require('./routes/leads'));
+app.use('/api/global-leads', require('./routes/globalLeads'));
 
 // ── Health Check ────────────────────────────────────────────
 app.get('/', (req, res) => {

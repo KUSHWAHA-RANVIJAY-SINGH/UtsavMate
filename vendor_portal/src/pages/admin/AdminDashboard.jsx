@@ -23,7 +23,8 @@ import {
         Image as ImageIcon,
         Wand2,
         Loader2,
-        Car
+        Car,
+        MessageCircle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -42,6 +43,7 @@ const AdminDashboard = () => {
         const [leads, setLeads] = useState([]);
         const [reviews, setReviews] = useState([]);
         const [messages, setMessages] = useState([]);
+        const [globalLeads, setGlobalLeads] = useState([]);
         const [isLoading, setIsLoading] = useState(true);
         const [lastLeadUpdate, setLastLeadUpdate] = useState(null);
 
@@ -205,12 +207,13 @@ const AdminDashboard = () => {
         const fetchDashboardData = async () => {
                 setIsLoading(true);
                 try {
-                        const [vendorsRes, archivedRes, leadsRes, reviewsRes, messagesRes] = await Promise.all([
+                        const [vendorsRes, archivedRes, leadsRes, reviewsRes, messagesRes, globalLeadsRes] = await Promise.all([
                                 fetch(`${API_BASE}/api/vendors?limit=1000&isDeleted=false`),
                                 fetch(`${API_BASE}/api/vendors?limit=1000&isDeleted=true`),
                                 fetch(`${API_BASE}/api/leads/all`),
                                 fetch(`${API_BASE}/api/reviews/all`),
-                                fetch(`${API_BASE}/api/contact/all`)
+                                fetch(`${API_BASE}/api/contact/all`),
+                                fetch(`${API_BASE}/api/global-leads/admin-all`)
                         ]);
 
                         const vendorsData = await vendorsRes.json();
@@ -218,6 +221,7 @@ const AdminDashboard = () => {
                         const leadsResponse = await leadsRes.json();
                         const reviewsData = await reviewsRes.json();
                         const messagesData = await messagesRes.json();
+                        const globalLeadsData = await globalLeadsRes.json();
 
                         setVendors(vendorsData.vendors || []);
                         setArchivedVendors(archivedData.vendors || []);
@@ -229,6 +233,7 @@ const AdminDashboard = () => {
 
                         setReviews(reviewsData || []);
                         setMessages(messagesData.data || []);
+                        setGlobalLeads(globalLeadsData.leads || []);
                 } catch (error) {
                         console.error('Error fetching admin data:', error);
                 } finally {
@@ -527,6 +532,58 @@ const AdminDashboard = () => {
                 }
         };
 
+        const handleGlobalLeadStatusUpdate = async (leadId, newStatus) => {
+                try {
+                        const response = await axios.patch(`${import.meta.env.VITE_API_URL}/api/global-leads/${leadId}/status`, { status: newStatus });
+                        if (response.data.success) {
+                                setGlobalLeads(globalLeads.map(lead =>
+                                        lead._id === leadId ? { ...lead, status: newStatus } : lead
+                                ));
+                                toast.success(`Status updated to ${newStatus}`);
+                        }
+                } catch (error) {
+                        console.error('Error updating global lead status:', error);
+                        toast.error('Failed to update status');
+                }
+        };
+
+        const handleDeleteGlobalLead = async (id) => {
+                if (!window.confirm('Are you sure you want to permanently delete this global lead?')) return;
+                try {
+                        const res = await fetch(`${API_BASE}/api/global-leads/${id}`, { method: 'DELETE' });
+                        if (res.ok) {
+                                setGlobalLeads(globalLeads.filter(l => l._id !== id));
+                                toast.success('Global lead deleted successfully');
+                        }
+                } catch (error) {
+                        console.error('Error deleting global lead:', error);
+                }
+        };
+
+        const generateWhatsAppLink = (lead) => {
+                const message = `🚀 *New Lead from UtsavMate!*
+*Service:* ${lead.service}
+*Location:* ${lead.city}
+*Event Date:* ${new Date(lead.eventDate).toLocaleDateString()}
+*Customer Name:* ${lead.name}
+*Customer Contact:* ${lead.phone}
+👉 *Reply to this message if you are available and want to accept this booking!*`;
+
+                const encodedMessage = encodeURIComponent(message);
+                const waLink = `https://wa.me/?text=${encodedMessage}`;
+
+                return { waLink, message };
+        };
+
+        const handleWhatsAppClick = async (lead) => {
+                const { waLink } = generateWhatsAppLink(lead);
+                window.open(waLink, '_blank');
+
+                if (lead.status === 'Pending' || !lead.status) {
+                        await handleGlobalLeadStatusUpdate(lead._id, 'Sent to Vendors');
+                }
+        };
+
         const handleLeadStatusUpdate = async (leadId, newStatus) => {
                 if (newStatus === 'Confirmed') {
                         // Open ledger modal instead of direct API call
@@ -682,8 +739,8 @@ const AdminDashboard = () => {
                                                         <SidebarItem icon={Users} label="Manage Vendors" id="vendors" />
                                                         <SidebarItem icon={Archive} label="Archived Vendors" id="archived" />
                                                         <SidebarItem icon={FileText} label="Platform Leads" id="leads" />
+                                                        <SidebarItem icon={Users} label="Global Leads" id="global-leads" />
                                                         <SidebarItem icon={MessageSquare} label="Customer Reviews" id="reviews" />
-                                                        <SidebarItem icon={Mail} label="Contact Messages" id="messages" />
                                                 </nav>
 
                                                 <div className="p-4 border-t border-slate-800">
@@ -721,6 +778,7 @@ const AdminDashboard = () => {
                                                                 {activeTab === 'vendors' && 'All Vendors'}
                                                                 {activeTab === 'archived' && 'Archived Vendors'}
                                                                 {activeTab === 'leads' && 'Platform Leads'}
+                                                                {activeTab === 'global-leads' && 'Global Lead Capture'}
                                                                 {activeTab === 'reviews' && 'Customer Reviews'}
                                                                 {activeTab === 'messages' && 'Contact Messages'}
                                                         </h1>
@@ -738,8 +796,8 @@ const AdminDashboard = () => {
                                                                                         <p className="text-3xl font-bold text-blue-600 mt-2">{vendors.filter(v => !v.isVerified).length}</p>
                                                                                 </div>
                                                                                 <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                                                                                        <h3 className="text-slate-500 text-sm font-medium uppercase">Total Leads</h3>
-                                                                                        <p className="text-3xl font-bold text-green-600 mt-2">{leads.length}</p>
+                                                                                        <h3 className="text-slate-500 text-sm font-medium uppercase">Global Leads</h3>
+                                                                                        <p className="text-3xl font-bold text-amber-600 mt-2">{globalLeads.length}</p>
                                                                                 </div>
                                                                                 <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
                                                                                         <h3 className="text-slate-500 text-sm font-medium uppercase">New Messages</h3>
@@ -1101,6 +1159,84 @@ const AdminDashboard = () => {
                                                                                                 <div className="p-6 text-center text-slate-500">No leads found matching your criteria</div>
                                                                                         )}
                                                                                 </div>
+                                                                        </div>
+                                                                </div>
+                                                        )}
+
+                                                        {activeTab === 'global-leads' && (
+                                                                <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                                                        <div className="overflow-x-auto">
+                                                                                <table className="min-w-full divide-y divide-slate-200">
+                                                                                        <thead className="bg-slate-50">
+                                                                                                <tr>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Customer</th>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Service</th>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">City / Event Date</th>
+                                                                                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                                                                                                        <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                                                                                                </tr>
+                                                                                        </thead>
+                                                                                        <tbody className="bg-white divide-y divide-slate-200">
+                                                                                                {globalLeads.map((lead) => (
+                                                                                                        <tr key={lead._id}>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                                                                                                        {new Date(lead.createdAt).toLocaleDateString()}
+                                                                                                                </td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                                                                                        <div className="font-medium text-slate-900">{lead.name}</div>
+                                                                                                                        <div className="text-slate-500 text-xs">{lead.phone}</div>
+                                                                                                                </td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                                                                                        <span className="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-amber-100 text-amber-800">
+                                                                                                                                {lead.service}
+                                                                                                                        </span>
+                                                                                                                </td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                                                                                                        {lead.city} <br />
+                                                                                                                        <span className="text-xs">{new Date(lead.eventDate).toLocaleDateString()}</span>
+                                                                                                                </td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                                                                                        <select
+                                                                                                                                value={lead.status || 'Pending'}
+                                                                                                                                onChange={(e) => handleGlobalLeadStatusUpdate(lead._id, e.target.value)}
+                                                                                                                                className={`text-xs font-semibold px-2.5 py-1 rounded-full border-none cursor-pointer focus:ring-2 focus:ring-offset-1 ${(lead.status === 'Pending' || !lead.status) ? 'bg-slate-100 text-slate-800' :
+                                                                                                                                        lead.status === 'Sent to Vendors' ? 'bg-blue-100 text-blue-800' :
+                                                                                                                                                lead.status === 'Vendor Accepted' ? 'bg-green-100 text-green-800' :
+                                                                                                                                                        'bg-red-100 text-red-800'
+                                                                                                                                        }`}
+                                                                                                                        >
+                                                                                                                                <option value="Pending">Pending</option>
+                                                                                                                                <option value="Sent to Vendors">Sent to Vendors</option>
+                                                                                                                                <option value="Vendor Accepted">Vendor Accepted</option>
+                                                                                                                                <option value="Closed">Closed</option>
+                                                                                                                        </select>
+                                                                                                                </td>
+                                                                                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                                                                        <div className="flex justify-end space-x-2">
+                                                                                                                                <button
+                                                                                                                                        onClick={() => handleWhatsAppClick(lead)}
+                                                                                                                                        className="p-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded transition-colors"
+                                                                                                                                        title="Forward to Vendor"
+                                                                                                                                >
+                                                                                                                                        <MessageCircle size={18} />
+                                                                                                                                </button>
+                                                                                                                                <button
+                                                                                                                                        onClick={() => handleDeleteGlobalLead(lead._id)}
+                                                                                                                                        className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded transition-colors"
+                                                                                                                                        title="Delete Lead"
+                                                                                                                                >
+                                                                                                                                        <Trash2 size={18} />
+                                                                                                                                </button>
+                                                                                                                        </div>
+                                                                                                                </td>
+                                                                                                        </tr>
+                                                                                                ))}
+                                                                                        </tbody>
+                                                                                </table>
+                                                                                {globalLeads.length === 0 && (
+                                                                                        <div className="p-6 text-center text-slate-500">No global leads captured yet</div>
+                                                                                )}
                                                                         </div>
                                                                 </div>
                                                         )}

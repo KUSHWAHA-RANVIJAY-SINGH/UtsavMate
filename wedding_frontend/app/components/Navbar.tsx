@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { MapPin, Heart, Menu, X, Phone } from 'lucide-react';
+import { siteConfig } from '@/lib/constants';
 
 export default function Navbar() {
          const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -54,7 +55,7 @@ export default function Navbar() {
                                              {/* Support Phone (Desktop) */}
                                              <div className="hidden md:flex items-center gap-2 border-l border-gray-200 pl-4 ml-2">
                                                       <Phone size={14} className="text-orange-500" />
-                                                      <a href="tel:+919905281952" className="text-xs lg:text-sm font-bold text-gray-700 hover:text-orange-500 transition-colors">+91 9905281952</a>
+                                                      <a href={`tel:${siteConfig.supportPhone}`} className="text-xs lg:text-sm font-bold text-gray-700 hover:text-orange-500 transition-colors">{siteConfig.supportPhoneDisplay}</a>
                                              </div>
                                     </div>
 
@@ -143,7 +144,7 @@ export default function Navbar() {
 
                                              <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-center gap-2">
                                                       <Phone size={16} className="text-orange-500" />
-                                                      <a href="tel:+919905281952" className="text-lg font-bold text-gray-800 hover:text-orange-500 transition-colors">+91 9905281952</a>
+                                                      <a href={`tel:${siteConfig.supportPhone}`} className="text-lg font-bold text-gray-800 hover:text-orange-500 transition-colors">{siteConfig.supportPhoneDisplay}</a>
                                              </div>
                                     </div>
                            </div>

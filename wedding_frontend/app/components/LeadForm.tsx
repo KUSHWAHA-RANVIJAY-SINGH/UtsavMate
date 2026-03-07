@@ -1,6 +1,7 @@
 // app/components/LeadForm.tsx – Quote request form for customers
 'use client';
 import { useState, FormEvent } from 'react';
+import { siteConfig } from '@/lib/constants';
 
 interface LeadFormProps {
          vendorId: string;
@@ -99,7 +100,7 @@ export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFor
                                                                <label className="text-xs font-medium text-gray-600 mb-1 block">Phone *</label>
                                                                <input
                                                                         className="form-input"
-                                                                        placeholder="e.g. 9905281952"
+                                                                        placeholder={`e.g. ${siteConfig.supportPhone}`}
                                                                         name="customerPhone"
                                                                         type="tel"
                                                                         value={form.customerPhone}
