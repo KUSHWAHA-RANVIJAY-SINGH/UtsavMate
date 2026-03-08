@@ -17,6 +17,8 @@ import MobileStickyCTA from '../../components/vendor-profile/MobileStickyCTA';
 import VehicleSpecsWidget from '../../components/vendor-profile/VehicleSpecsWidget';
 import HallHighlightsWidget from '../../components/vendor-profile/HallHighlightsWidget';
 import ShareProfileButton from '../../components/vendor-profile/ShareProfileButton';
+import WeddingCardProfileView from '../../components/WeddingCardProfileView';
+import CarVendorProfile from '../../components/CarVendorProfile';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
@@ -68,6 +70,15 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
 
          if (!vendor) {
                   notFound();
+         }
+
+         // Specialized View for Wedding Cards
+         if (vendor.serviceCategory === 'Wedding Cards & Printing') {
+                  return <WeddingCardProfileView vendor={vendor as any} />;
+         }
+
+         if (vendor.serviceCategory === 'Car & Vehicle Rent') {
+                  return <CarVendorProfile vendor={vendor as any} />;
          }
 
          const emoji = CATEGORY_EMOJI[vendor.serviceCategory] ?? '🎊';

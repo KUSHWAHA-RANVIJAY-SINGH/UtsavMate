@@ -27,9 +27,10 @@ const Signup = () => {
          });
 
          const categories = [
-                  'Marriage Hall / Lawn', 'Catering', 'Car & Vehicle Rent',
-                  'Gol-Gappa / Chaat Counter', 'Ice-Cream / Sweets Stall', 'Decoration',
-                  'Band / DJ / Orchestra', 'Makeup Artist', 'Photography & Video'
+                  'Marriage Hall / Lawn', 'Car & Vehicle Rent', 'Decoration',
+                  'Catering', 'Photography & Video', 'Band / DJ / Orchestra',
+                  'Makeup Artist', 'Pandit & Ritual Services', 'Wedding Cards & Printing',
+                  'Mehendi Artist', 'Gol-Gappa / Chaat Counter', 'Ice-Cream / Sweets Stall'
          ];
 
          const blocks = [

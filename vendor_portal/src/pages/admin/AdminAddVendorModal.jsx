@@ -15,14 +15,17 @@ const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
 
          const categories = [
                   'Marriage Hall / Lawn',
-                  'Catering',
                   'Car & Vehicle Rent',
-                  'Gol-Gappa / Chaat Counter',
-                  'Ice-Cream / Sweets Stall',
                   'Decoration',
+                  'Catering',
+                  'Photography & Video',
                   'Band / DJ / Orchestra',
                   'Makeup Artist',
-                  'Photography & Video',
+                  'Pandit & Ritual Services',
+                  'Wedding Cards & Printing',
+                  'Mehendi Artist',
+                  'Gol-Gappa / Chaat Counter',
+                  'Ice-Cream / Sweets Stall',
                   'Others'
          ];
 

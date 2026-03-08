@@ -1608,15 +1608,18 @@ const AdminDashboard = () => {
                                                                                         required
                                                                                 >
                                                                                         <option value="">Select Category</option>
-                                                                                        <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
-                                                                                        <option value="Catering">Catering</option>
-                                                                                        <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
-                                                                                        <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
-                                                                                        <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
-                                                                                        <option value="Decoration">Decoration</option>
-                                                                                        <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
-                                                                                        <option value="Makeup Artist">Makeup Artist</option>
-                                                                                        <option value="Photography & Video">Photography & Video</option>
+                                                                                         <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
+                                                                                         <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
+                                                                                         <option value="Decoration">Decoration</option>
+                                                                                         <option value="Catering">Catering</option>
+                                                                                         <option value="Photography & Video">Photography & Video</option>
+                                                                                         <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
+                                                                                         <option value="Makeup Artist">Makeup Artist</option>
+                                                                                         <option value="Pandit & Ritual Services">Pandit & Ritual Services</option>
+                                                                                         <option value="Wedding Cards & Printing">Wedding Cards & Printing</option>
+                                                                                         <option value="Mehendi Artist">Mehendi Artist</option>
+                                                                                         <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
+                                                                                         <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
                                                                                 </select>
                                                                         </div>
 

@@ -57,6 +57,8 @@ export interface Vendor {
                            driverNightChargeExtra: boolean;
                   };
          };
+         vehicleType?: string;
+         primaryVehicleName?: string;
 }
 
 const CATEGORY_EMOJI: Record<string, string> = {

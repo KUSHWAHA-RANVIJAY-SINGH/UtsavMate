@@ -10,6 +10,9 @@ const SERVICE_CATEGORIES = [
          'Band / DJ / Orchestra',
          'Makeup Artist',
          'Photography & Video',
+         'Pandit & Ritual Services',
+         'Wedding Cards & Printing',
+         'Mehendi Artist',
          'Others'
 ];
 
@@ -168,6 +171,20 @@ const vendorSchema = new mongoose.Schema(
                   role: {
                            type: String,
                            default: 'vendor'
+                  },
+                  // Wedding Cards & Printing specific fields
+                  cardServices: {
+                           type: [String],
+                           enum: ['Printed', 'Digital', 'Box'],
+                           default: []
+                  },
+                  pricePer100Cards: {
+                           type: Number,
+                           default: 0
+                  },
+                  digitalInvitePrice: {
+                           type: Number,
+                           default: 0
                   }
          },
          { timestamps: true }
