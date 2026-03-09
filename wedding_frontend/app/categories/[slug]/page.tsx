@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import WeddingCardsCategoryView from '../../components/WeddingCardsCategoryView';
 import CarRentalCategoryView from '../../components/CarRentalCategoryView';
+import PanditCategoryView from '../../components/PanditCategoryView';
 import { Vendor } from '../../components/VendorCard';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
@@ -28,6 +29,7 @@ const SLUG_TO_CATEGORY: Record<string, string> = {
          'photography-video': 'Photography & Video',
          'makeup-artist': 'Makeup Artist',
          'car-vehicle-rent': 'Car & Vehicle Rent',
+         'pandit-ritual-services': 'Pandit & Ritual Services',
 };
 
 export default async function CategoryDynamicPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -41,6 +43,11 @@ export default async function CategoryDynamicPage({ params }: { params: Promise<
          if (slug === 'car-vehicle-rent') {
                   const vendors = await getVendorsByCategory('Car & Vehicle Rent');
                   return <CarRentalCategoryView vendors={vendors} />;
+         }
+
+         if (slug === 'pandit-ritual-services') {
+                  const vendors = await getVendorsByCategory('Pandit & Ritual Services');
+                  return <PanditCategoryView vendors={vendors} />;
          }
 
          // Generic View or redirection for other categories

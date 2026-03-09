@@ -24,7 +24,11 @@ const leadSchema = new mongoose.Schema(
                   },
                   eventLocation: {
                            type: String,
-                           required: [true, 'Event location is required'],
+                           required: false,
+                           trim: true,
+                  },
+                  ritualNeeded: {
+                           type: String,
                            trim: true,
                   },
                   message: {

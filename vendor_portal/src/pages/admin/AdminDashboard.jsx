@@ -34,6 +34,24 @@ import CustomerReceiptModal from './CustomerReceiptModal';
 import VendorDutySlipModal from './VendorDutySlipModal';
 import AdminAddVendorModal from './AdminAddVendorModal';
 
+const LANGUAGES = ['Hindi', 'Sanskrit', 'English', 'Bhojpuri', 'Maithili'];
+const RITUALS = [
+        'Wedding Puja (Vivah)',
+        'Griha Pravesh (House Warming)',
+        'Mundan (First Hair Cut)',
+        'Satyanarayan Katha',
+        'Rudrabhishek',
+        'Havan/Yagya',
+        'Engagement Ceremony',
+        'Tilak Ceremony',
+        'Namkaran (Naming Ceremony)',
+        'Other Vedic Rituals'
+];
+const VED_SHAKHAS = ['Rigveda', 'Yajurveda', 'Samveda', 'Atharvaveda', 'None'];
+const AVAILABILITY_OPTIONS = ['Full Time', 'Weekends Only', 'Evenings Only', 'Flexible'];
+const SERVICE_AREAS_PANDIT = ['Ara City', 'Bhojpur District', 'Nearby Villages', 'Will travel to other cities'];
+const SAMAGRI_OPTIONS = ['I provide all samagri', 'Family needs to arrange', 'Partially provided'];
+
 const AdminDashboard = () => {
         const { logout, user, API_BASE } = useAuth();
         const navigate = useNavigate();
@@ -99,7 +117,23 @@ const AdminDashboard = () => {
                         localPackage: { price: '', hoursIncluded: 12, kmIncluded: 50 },
                         outstation: { perKmRate: '', minKmPerDay: 250 },
                         extras: { tollAndParkingExtra: true, driverNightChargeExtra: true }
-                }
+                },
+                // Pandit specific fields
+                experience: '',
+                languages: [],
+                rituals: [],
+                vedShakha: 'None',
+                availability: 'Flexible',
+                serviceArea: [],
+                travelCharges: '',
+                samagriArrangement: 'Family needs to arrange',
+                feeStructure: {
+                        startingPrice: '',
+                        weddingPujaRange: '',
+                        grihaPraveshRange: '',
+                        otherRituals: ''
+                },
+                certifications: ''
         });
         const [isSaving, setIsSaving] = useState(false);
         const [isGeneratingBio, setIsGeneratingBio] = useState(false);
@@ -410,7 +444,23 @@ const AdminDashboard = () => {
                         },
                         pricingType: vendor.pricingType || 'Fixed',
                         vegPlatePrice: vendor.vegPlatePrice || '',
-                        nonVegPlatePrice: vendor.nonVegPlatePrice || ''
+                        nonVegPlatePrice: vendor.nonVegPlatePrice || '',
+                        // Pandit specific fields
+                        experience: vendor.experience || '',
+                        languages: vendor.languages || [],
+                        rituals: vendor.rituals || [],
+                        vedShakha: vendor.vedShakha || 'None',
+                        availability: vendor.availability || 'Flexible',
+                        serviceArea: vendor.serviceArea || [],
+                        travelCharges: vendor.travelCharges || '',
+                        samagriArrangement: vendor.samagriArrangement || 'Family needs to arrange',
+                        feeStructure: vendor.feeStructure || {
+                                startingPrice: '',
+                                weddingPujaRange: '',
+                                grihaPraveshRange: '',
+                                otherRituals: ''
+                        },
+                        certifications: vendor.certifications || ''
                 });
                 setExistingGallery(vendor.portfolioImages || []);
                 setSelectedFiles([]);
@@ -439,6 +489,18 @@ const AdminDashboard = () => {
                 formData.append('vegPlatePrice', editFormData.vegPlatePrice || 0);
                 formData.append('nonVegPlatePrice', editFormData.nonVegPlatePrice || 0);
                 formData.append('vehiclePricing', JSON.stringify(editFormData.vehiclePricing));
+
+                // Pandit specific fields
+                formData.append('experience', editFormData.experience || 0);
+                formData.append('languages', JSON.stringify(editFormData.languages || []));
+                formData.append('rituals', JSON.stringify(editFormData.rituals || []));
+                formData.append('vedShakha', editFormData.vedShakha || 'None');
+                formData.append('availability', editFormData.availability || 'Flexible');
+                formData.append('serviceArea', JSON.stringify(editFormData.serviceArea || []));
+                formData.append('travelCharges', editFormData.travelCharges || '');
+                formData.append('samagriArrangement', editFormData.samagriArrangement || 'Family needs to arrange');
+                formData.append('feeStructure', JSON.stringify(editFormData.feeStructure || {}));
+                formData.append('certifications', editFormData.certifications || '');
 
                 // Add existing gallery images as JSON string
                 formData.append('existingGallery', JSON.stringify(existingGallery));
@@ -1608,18 +1670,18 @@ const AdminDashboard = () => {
                                                                                         required
                                                                                 >
                                                                                         <option value="">Select Category</option>
-                                                                                         <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
-                                                                                         <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
-                                                                                         <option value="Decoration">Decoration</option>
-                                                                                         <option value="Catering">Catering</option>
-                                                                                         <option value="Photography & Video">Photography & Video</option>
-                                                                                         <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
-                                                                                         <option value="Makeup Artist">Makeup Artist</option>
-                                                                                         <option value="Pandit & Ritual Services">Pandit & Ritual Services</option>
-                                                                                         <option value="Wedding Cards & Printing">Wedding Cards & Printing</option>
-                                                                                         <option value="Mehendi Artist">Mehendi Artist</option>
-                                                                                         <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
-                                                                                         <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
+                                                                                        <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
+                                                                                        <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
+                                                                                        <option value="Decoration">Decoration</option>
+                                                                                        <option value="Catering">Catering</option>
+                                                                                        <option value="Photography & Video">Photography & Video</option>
+                                                                                        <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
+                                                                                        <option value="Makeup Artist">Makeup Artist</option>
+                                                                                        <option value="Pandit & Ritual Services">Pandit & Ritual Services</option>
+                                                                                        <option value="Wedding Cards & Printing">Wedding Cards & Printing</option>
+                                                                                        <option value="Mehendi Artist">Mehendi Artist</option>
+                                                                                        <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
+                                                                                        <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
                                                                                 </select>
                                                                         </div>
 
@@ -1912,6 +1974,212 @@ const AdminDashboard = () => {
                                                                                                         <option value="Only In-house Catering">Only In-house</option>
                                                                                                         <option value="Both Available">Both</option>
                                                                                                 </select>
+                                                                                        </div>
+                                                                                </div>
+                                                                        )}
+
+                                                                        {editFormData.serviceCategory === 'Pandit & Ritual Services' && (
+                                                                                <div className="p-4 bg-orange-50 rounded-xl border border-orange-100 space-y-6 animate-in fade-in slide-in-from-top-1 mb-6">
+                                                                                        <h4 className="text-xs font-black text-orange-700 uppercase tracking-widest flex items-center gap-2">
+                                                                                                <div className="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
+                                                                                                Pandit Profile Details
+                                                                                        </h4>
+
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Years of Experience</label>
+                                                                                                        <input
+                                                                                                                type="number"
+                                                                                                                value={editFormData.experience}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, experience: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. 10"
+                                                                                                        />
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Ved / Shakha</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.vedShakha}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, vedShakha: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+                                                                                                        >
+                                                                                                                {VED_SHAKHAS.map(v => <option key={v} value={v}>{v}</option>)}
+                                                                                                        </select>
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Languages Spoken</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {LANGUAGES.map(lang => (
+                                                                                                                <label key={lang} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-orange-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.languages?.includes(lang)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.languages || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, lang]
+                                                                                                                                                : prev.filter(l => l !== lang);
+                                                                                                                                        setEditFormData({ ...editFormData, languages: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{lang}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Rituals & Expertise</label>
+                                                                                                <div className="grid grid-cols-1 gap-2 bg-white p-3 rounded-lg border border-slate-200 max-h-48 overflow-y-auto">
+                                                                                                        {RITUALS.map(ritual => (
+                                                                                                                <label key={ritual} className="flex items-center gap-3 cursor-pointer group">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.rituals?.includes(ritual)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.rituals || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, ritual]
+                                                                                                                                                : prev.filter(r => r !== ritual);
+                                                                                                                                        setEditFormData({ ...editFormData, rituals: next });
+                                                                                                                                }}
+                                                                                                                                className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-sm text-slate-700 group-hover:text-orange-600 transition-colors">{ritual}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Service Areas</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {SERVICE_AREAS_PANDIT.map(area => (
+                                                                                                                <label key={area} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-orange-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.serviceArea?.includes(area)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.serviceArea || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, area]
+                                                                                                                                                : prev.filter(a => a !== area);
+                                                                                                                                        setEditFormData({ ...editFormData, serviceArea: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{area}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Availability</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.availability}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, availability: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+                                                                                                        >
+                                                                                                                {AVAILABILITY_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                                                                                                        </select>
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Samagri Arrangement</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.samagriArrangement}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, samagriArrangement: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+                                                                                                        >
+                                                                                                                {SAMAGRI_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                                                                                                        </select>
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div className="space-y-4 pt-4 border-t border-orange-100">
+                                                                                                <h4 className="text-xs font-black text-orange-700 uppercase tracking-widest flex items-center gap-2">
+                                                                                                        Fee Structure
+                                                                                                </h4>
+                                                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                        <div>
+                                                                                                                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Starting Price (₹)</label>
+                                                                                                                <input
+                                                                                                                        type="number"
+                                                                                                                        value={editFormData.feeStructure?.startingPrice}
+                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                ...editFormData,
+                                                                                                                                feeStructure: { ...editFormData.feeStructure, startingPrice: e.target.value }
+                                                                                                                        })}
+                                                                                                                        className="w-full px-3 py-1.5 border border-slate-200 rounded text-sm font-bold"
+                                                                                                                />
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Wedding Puja Range</label>
+                                                                                                                <input
+                                                                                                                        type="text"
+                                                                                                                        value={editFormData.feeStructure?.weddingPujaRange}
+                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                ...editFormData,
+                                                                                                                                feeStructure: { ...editFormData.feeStructure, weddingPujaRange: e.target.value }
+                                                                                                                        })}
+                                                                                                                        className="w-full px-3 py-1.5 border border-slate-200 rounded text-sm"
+                                                                                                                        placeholder="e.g. ₹5100 - ₹11000"
+                                                                                                                />
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Griha Pravesh Range</label>
+                                                                                                                <input
+                                                                                                                        type="text"
+                                                                                                                        value={editFormData.feeStructure?.grihaPraveshRange}
+                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                ...editFormData,
+                                                                                                                                feeStructure: { ...editFormData.feeStructure, grihaPraveshRange: e.target.value }
+                                                                                                                        })}
+                                                                                                                        className="w-full px-3 py-1.5 border border-slate-200 rounded text-sm"
+                                                                                                                        placeholder="e.g. ₹2100 - ₹5100"
+                                                                                                                />
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Other Rituals</label>
+                                                                                                                <input
+                                                                                                                        type="text"
+                                                                                                                        value={editFormData.feeStructure?.otherRituals}
+                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                ...editFormData,
+                                                                                                                                feeStructure: { ...editFormData.feeStructure, otherRituals: e.target.value }
+                                                                                                                        })}
+                                                                                                                        className="w-full px-3 py-1.5 border border-slate-200 rounded text-sm"
+                                                                                                                        placeholder="e.g. ₹501 onwards"
+                                                                                                                />
+                                                                                                        </div>
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Travel Charges</label>
+                                                                                                        <input
+                                                                                                                type="text"
+                                                                                                                value={editFormData.travelCharges}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, travelCharges: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. Extra for > 10km"
+                                                                                                        />
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Certifications</label>
+                                                                                                        <input
+                                                                                                                type="text"
+                                                                                                                value={editFormData.certifications}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, certifications: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. Acharya in Sanskrit"
+                                                                                                        />
+                                                                                                </div>
                                                                                         </div>
                                                                                 </div>
                                                                         )}

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Image as ImageIcon, Loader2, Trash2, Car, Type } from 'lucide-react';
 import WeddingCardsForm from './forms/WeddingCardsForm';
+import PanditForm from './forms/PanditForm';
+import PhotographyForm from './forms/PhotographyForm';
 
 const ProfileTab = ({
          user,
@@ -309,7 +311,11 @@ const ProfileTab = ({
                                                                         </div>
                                                                ) : formData.serviceCategory === 'Wedding Cards & Printing' ? (
                                                                         <WeddingCardsForm formData={formData} setFormData={setFormData} />
-                                                               ) : (
+                                                               ) : formData.serviceCategory === 'Pandit & Ritual Services' ? (
+                                                                         <PanditForm formData={formData} setFormData={setFormData} />
+                                                                ) : formData.serviceCategory === 'Photography & Video' ? (
+                                                                         <PhotographyForm formData={formData} setFormData={setFormData} />
+                                                                ) : (
                                                                         <>
                                                                                  <div className="flex gap-2 mb-4">
                                                                                           <input
@@ -361,7 +367,7 @@ const ProfileTab = ({
                                              </div>
 
                                              <div className="lg:col-span-5 space-y-8">
-                                                      {formData.serviceCategory !== 'Wedding Cards & Printing' && (
+                                                      {formData.serviceCategory !== 'Wedding Cards & Printing' && formData.serviceCategory !== 'Pandit & Ritual Services' && (
                                                                <div className="bg-rose-50 rounded-2xl p-6 border border-rose-100">
                                                                         <div className="flex justify-between items-center mb-5 border-b border-rose-200/60 pb-3">
                                                                                  <h3 className="text-lg font-bold text-slate-800">

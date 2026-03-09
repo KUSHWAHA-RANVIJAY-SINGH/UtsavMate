@@ -204,6 +204,108 @@ const vendorSchema = new mongoose.Schema(
                   turnaroundTime: String,
                   responseTime: String,
 
+                  // Pandit & Ritual Services specific fields
+                  experience: Number,
+                  languages: [{
+                           type: String,
+                           enum: ['Hindi', 'Sanskrit', 'English', 'Bhojpuri', 'Maithili']
+                  }],
+                  rituals: [{
+                           type: String,
+                           enum: [
+                                    'Wedding Puja (Vivah)',
+                                    'Griha Pravesh (House Warming)',
+                                    'Mundan (First Hair Cut)',
+                                    'Satyanarayan Katha',
+                                    'Rudrabhishek',
+                                    'Havan/Yagya',
+                                    'Engagement Ceremony',
+                                    'Tilak Ceremony',
+                                    'Namkaran (Naming Ceremony)',
+                                    'Other Vedic Rituals'
+                           ]
+                  }],
+                  vedShakha: {
+                           type: String,
+                           enum: ['Rigveda', 'Yajurveda', 'Samveda', 'Atharvaveda', 'None']
+                  },
+                  availability: {
+                           type: String,
+                           enum: ['Full Time', 'Weekends Only', 'Evenings Only', 'Flexible']
+                  },
+                  serviceArea: [{
+                           type: String,
+                           enum: ['Ara City', 'Bhojpur District', 'Nearby Villages', 'Will travel to other cities']
+                  }],
+                  travelCharges: String,
+                  samagriArrangement: {
+                           type: String,
+                           enum: ['I provide all samagri', 'Family needs to arrange', 'Partially provided']
+                  },
+                  feeStructure: {
+                           startingPrice: Number,
+                           weddingPujaRange: String,
+                           grihaPraveshRange: String,
+                           otherRituals: String
+                  },
+                  certifications: String,
+
+                  // Photography & Video specific fields
+                  yearsOfExperience: Number,
+                  teamSize: String,
+                  servicesOffered: [{
+                           type: String,
+                           enum: [
+                                    'Wedding Photography',
+                                    'Pre-wedding Shoot',
+                                    'Candid Photography',
+                                    'Traditional Photography',
+                                    'Cinematography (Videography)',
+                                    'Drone Shots',
+                                    'Album Design',
+                                    'Same-day Edit',
+                                    'Engagement Shoot',
+                                    'Maternity Shoot'
+                           ]
+                  }],
+                  photographyStyle: [{
+                           type: String,
+                           enum: ['Candid', 'Traditional', 'Artistic', 'Documentary', 'Fashion']
+                  }],
+                  equipment: [{
+                           type: String,
+                           enum: ['DSLR Cameras', 'Mirrorless Cameras', 'Drone', 'Gimbal/Stabilizer', 'Studio Setup', 'Lighting Equipment']
+                  }],
+                  coverageOptions: [{
+                           type: String,
+                           enum: ['Full Day (12+ hours)', 'Half Day (6-8 hours)', 'Per Event Basis']
+                  }],
+                  deliverables: [{
+                           type: String,
+                           enum: [
+                                    'High-res Photos (Digital)',
+                                    'Printed Album',
+                                    'Photo Book',
+                                    'USB Drive with all photos',
+                                    'Video Highlights (3-5 mins)',
+                                    'Full Wedding Video',
+                                    'Raw Footage'
+                           ]
+                  }],
+                  turnaroundTime: String,
+                  secondPhotographer: {
+                           type: String,
+                           enum: ['Available at extra cost', 'Included in package', 'Not available']
+                  },
+                  pricingPackages: {
+                           startingPrice: Number,
+                           packages: [{
+                                    name: String,  // Silver, Gold, Platinum
+                                    description: String,
+                                    price: Number,
+                                    features: [String]
+                           }]
+                  },
                   // Generic features & amenities, overridden for this category
                   featuresAndAmenities: {
                            type: Map,

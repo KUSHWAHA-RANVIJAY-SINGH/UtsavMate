@@ -18,6 +18,8 @@ import VehicleSpecsWidget from '../../components/vendor-profile/VehicleSpecsWidg
 import HallHighlightsWidget from '../../components/vendor-profile/HallHighlightsWidget';
 import ShareProfileButton from '../../components/vendor-profile/ShareProfileButton';
 import WeddingCardsProfile from '../../components/vendor/profile/WeddingCardsProfile';
+import PanditProfile from '../../components/vendor/profile/PanditProfile';
+import PhotographyProfile from '../../components/vendor/profile/PhotographyProfile';
 import CarVendorProfile from '../../components/CarVendorProfile';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
@@ -77,8 +79,16 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                   return <WeddingCardsProfile vendor={vendor as any} />;
          }
 
+         if (vendor.serviceCategory === 'Pandit & Ritual Services') {
+                  return <PanditProfile vendor={vendor as any} />;
+         }
+
          if (vendor.serviceCategory === 'Car & Vehicle Rent') {
                   return <CarVendorProfile vendor={vendor as any} />;
+         }
+
+         if (vendor.serviceCategory === 'Photography & Video') {
+                  return <PhotographyProfile vendor={vendor as any} />;
          }
 
          const emoji = CATEGORY_EMOJI[vendor.serviceCategory] ?? '🎊';

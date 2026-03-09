@@ -300,8 +300,28 @@ const updateVendorAdmin = async (req, res) => {
                            hallDetails,
                            vegPlatePrice,
                            nonVegPlatePrice,
-                           vehiclePricing
-                  } = req.body;
+                           vehiclePricing,
+                           experience,
+                           languages,
+                           rituals,
+                           vedShakha,
+                           availability,
+                           serviceArea,
+                           travelCharges,
+                           samagriArrangement,
+                                                       feeStructure,
+                            certifications,
+                            yearsOfExperience,
+                            teamSize,
+                            servicesOffered,
+                            photographyStyle,
+                            equipment,
+                            coverageOptions,
+                            deliverables,
+                            turnaroundTime,
+                            secondPhotographer,
+                            pricingPackages
+                   } = req.body;
 
                   const vendor = await Vendor.findById(id);
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
@@ -338,8 +358,29 @@ const updateVendorAdmin = async (req, res) => {
                            hallDetails: typeof hallDetails === 'string' ? JSON.parse(hallDetails) : hallDetails,
                            vehiclePricing: typeof vehiclePricing === 'string' ? JSON.parse(vehiclePricing) : vehiclePricing,
                            vegPlatePrice: Number(vegPlatePrice) || 0,
-                           nonVegPlatePrice: Number(nonVegPlatePrice) || 0
-                  };
+                           nonVegPlatePrice: Number(nonVegPlatePrice) || 0,
+                           // Pandit Specific Fields
+                           experience: Number(experience) || 0,
+                           languages: typeof languages === 'string' ? JSON.parse(languages) : languages,
+                           rituals: typeof rituals === 'string' ? JSON.parse(rituals) : rituals,
+                           vedShakha: vedShakha || "",
+                           availability: availability || "",
+                           serviceArea: typeof serviceArea === 'string' ? JSON.parse(serviceArea) : serviceArea,
+                           travelCharges: travelCharges || "",
+                           samagriArrangement: samagriArrangement || "",
+                           feeStructure: typeof feeStructure === 'string' ? JSON.parse(feeStructure) : feeStructure,
+                                                       certifications: certifications || "",
+                            yearsOfExperience: Number(yearsOfExperience) || 0,
+                            teamSize: teamSize || "",
+                            servicesOffered: typeof servicesOffered === 'string' ? JSON.parse(servicesOffered) : servicesOffered,
+                            photographyStyle: typeof photographyStyle === 'string' ? JSON.parse(photographyStyle) : photographyStyle,
+                            equipment: typeof equipment === 'string' ? JSON.parse(equipment) : equipment,
+                            coverageOptions: typeof coverageOptions === 'string' ? JSON.parse(coverageOptions) : coverageOptions,
+                            deliverables: typeof deliverables === 'string' ? JSON.parse(deliverables) : deliverables,
+                            turnaroundTime: turnaroundTime || "",
+                            secondPhotographer: secondPhotographer || "Not available",
+                            pricingPackages: typeof pricingPackages === 'string' ? JSON.parse(pricingPackages) : pricingPackages
+                   };
 
                   const updatedVendor = await Vendor.findByIdAndUpdate(id, updatedData, {
                            new: true,
