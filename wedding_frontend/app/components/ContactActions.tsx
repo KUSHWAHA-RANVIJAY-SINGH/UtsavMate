@@ -22,9 +22,16 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
 
          // Check localStorage on mount
          useEffect(() => {
-                  const captured = localStorage.getItem('UtsavMate_lead_captured');
-                  if (captured === 'true') {
-                           setHasLeadCaptured(true);
+                  try {
+                           const storedIds = localStorage.getItem('UtsavMate_unlocked_vendors');
+                           if (storedIds) {
+                                    const unlockedVendorIds = JSON.parse(storedIds) as string[];
+                                    if (unlockedVendorIds.includes(vendorId)) {
+                                             setHasLeadCaptured(true);
+                                    }
+                           }
+                  } catch (e) {
+                           console.error("Error reading unlocked vendors from localStorage", e);
                   }
 
                   // If someone came back explicitly having revealed it
@@ -69,8 +76,20 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
          };
 
          const handleModalSuccess = () => {
-                  // Save flag in local storage
-                  localStorage.setItem('UtsavMate_lead_captured', 'true');
+                  // Save vendor ID in an array in local storage
+                  try {
+                           const storedIds = localStorage.getItem('UtsavMate_unlocked_vendors');
+                           const unlockedVendorIds = storedIds ? JSON.parse(storedIds) as string[] : [];
+                           if (!unlockedVendorIds.includes(vendorId)) {
+                                    unlockedVendorIds.push(vendorId);
+                                    localStorage.setItem('UtsavMate_unlocked_vendors', JSON.stringify(unlockedVendorIds));
+                           }
+                  } catch (e) {
+                           console.error("Error saving unlocked vendor to localStorage", e);
+                           // Fallback to storing just this one if JSON parsing fails
+                           localStorage.setItem('UtsavMate_unlocked_vendors', JSON.stringify([vendorId]));
+                  }
+
                   setHasLeadCaptured(true);
                   setIsModalOpen(false);
 
@@ -167,6 +186,7 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
                                     onSuccess={handleModalSuccess}
                                     vendorId={vendorId}
                                     vendorName={vendorName}
+                                    vendorCategory={vendorCategory || ''}
                                     actionType={pendingAction || 'whatsapp'}
                            />
                   </>

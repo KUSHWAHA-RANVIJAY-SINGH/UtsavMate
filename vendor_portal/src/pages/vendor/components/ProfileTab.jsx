@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image as ImageIcon, Loader2, Trash2, Car, Type } from 'lucide-react';
+import WeddingCardsForm from './forms/WeddingCardsForm';
 
 const ProfileTab = ({
          user,
@@ -150,18 +151,18 @@ const ProfileTab = ({
                                                                                           className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none shadow-sm appearance-none"
                                                                                  >
                                                                                           <option value="" disabled>Select your service category</option>
-                                                                                           <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
-                                                                                           <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
-                                                                                           <option value="Decoration">Decoration</option>
-                                                                                           <option value="Catering">Catering</option>
-                                                                                           <option value="Photography & Video">Photography & Video</option>
-                                                                                           <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
-                                                                                           <option value="Makeup Artist">Makeup Artist</option>
-                                                                                           <option value="Pandit & Ritual Services">Pandit & Ritual Services</option>
-                                                                                           <option value="Wedding Cards & Printing">Wedding Cards & Printing</option>
-                                                                                           <option value="Mehendi Artist">Mehendi Artist</option>
-                                                                                           <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
-                                                                                           <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
+                                                                                          <option value="Marriage Hall / Lawn">Marriage Hall / Lawn</option>
+                                                                                          <option value="Car & Vehicle Rent">Car & Vehicle Rent</option>
+                                                                                          <option value="Decoration">Decoration</option>
+                                                                                          <option value="Catering">Catering</option>
+                                                                                          <option value="Photography & Video">Photography & Video</option>
+                                                                                          <option value="Band / DJ / Orchestra">Band / DJ / Orchestra</option>
+                                                                                          <option value="Makeup Artist">Makeup Artist</option>
+                                                                                          <option value="Pandit & Ritual Services">Pandit & Ritual Services</option>
+                                                                                          <option value="Wedding Cards & Printing">Wedding Cards & Printing</option>
+                                                                                          <option value="Mehendi Artist">Mehendi Artist</option>
+                                                                                          <option value="Gol-Gappa / Chaat Counter">Gol-Gappa / Chaat Counter</option>
+                                                                                          <option value="Ice-Cream / Sweets Stall">Ice-Cream / Sweets Stall</option>
                                                                                  </select>
                                                                         </div>
                                                                         <div>
@@ -306,6 +307,8 @@ const ProfileTab = ({
                                                                                           </select>
                                                                                  </div>
                                                                         </div>
+                                                               ) : formData.serviceCategory === 'Wedding Cards & Printing' ? (
+                                                                        <WeddingCardsForm formData={formData} setFormData={setFormData} />
                                                                ) : (
                                                                         <>
                                                                                  <div className="flex gap-2 mb-4">
@@ -358,316 +361,349 @@ const ProfileTab = ({
                                              </div>
 
                                              <div className="lg:col-span-5 space-y-8">
-                                                      <div className="bg-rose-50 rounded-2xl p-6 border border-rose-100">
-                                                               <div className="flex justify-between items-center mb-5 border-b border-rose-200/60 pb-3">
-                                                                        <h3 className="text-lg font-bold text-slate-800">
-                                                                                 {formData.serviceCategory === 'Car & Vehicle Rent' ? 'Wedding Pricing Model' : 'Starting Price (₹)'}
-                                                                        </h3>
-                                                                        {formData.serviceCategory === 'Marriage Hall / Lawn' ? (
-                                                                                 <select
-                                                                                          value={formData.pricingType || 'Fixed'}
-                                                                                          onChange={(e) => setFormData({ ...formData, pricingType: e.target.value })}
-                                                                                          className="text-xs font-bold bg-rose-600 text-white rounded-full px-3 py-1.5 focus:ring-0 cursor-pointer shadow-sm border-none"
-                                                                                 >
-                                                                                          <option value="Venue Rent Only">Venue Rent Only</option>
-                                                                                          <option value="Per Plate">Per Plate</option>
-                                                                                          <option value="Complete Package">Complete Package</option>
-                                                                                 </select>
-                                                                        ) : formData.serviceCategory === 'Car & Vehicle Rent' && (
-                                                                                 <span className="text-[10px] font-black bg-slate-800 text-white px-2 py-1 rounded-md uppercase tracking-tighter">3-Tier Model</span>
-                                                                        )}
-                                                               </div>
+                                                      {formData.serviceCategory !== 'Wedding Cards & Printing' && (
+                                                               <div className="bg-rose-50 rounded-2xl p-6 border border-rose-100">
+                                                                        <div className="flex justify-between items-center mb-5 border-b border-rose-200/60 pb-3">
+                                                                                 <h3 className="text-lg font-bold text-slate-800">
+                                                                                          {formData.serviceCategory === 'Car & Vehicle Rent' ? 'Wedding Pricing Model' : formData.serviceCategory === 'Wedding Cards & Printing' ? 'Wedding Cards Pricing' : 'Starting Price (₹)'}
+                                                                                 </h3>
+                                                                                 {formData.serviceCategory === 'Marriage Hall / Lawn' ? (
+                                                                                          <select
+                                                                                                   value={formData.pricingType || 'Fixed'}
+                                                                                                   onChange={(e) => setFormData({ ...formData, pricingType: e.target.value })}
+                                                                                                   className="text-xs font-bold bg-rose-600 text-white rounded-full px-3 py-1.5 focus:ring-0 cursor-pointer shadow-sm border-none"
+                                                                                          >
+                                                                                                   <option value="Venue Rent Only">Venue Rent Only</option>
+                                                                                                   <option value="Per Plate">Per Plate</option>
+                                                                                                   <option value="Complete Package">Complete Package</option>
+                                                                                          </select>
+                                                                                 ) : formData.serviceCategory === 'Car & Vehicle Rent' && (
+                                                                                          <span className="text-[10px] font-black bg-slate-800 text-white px-2 py-1 rounded-md uppercase tracking-tighter">3-Tier Model</span>
+                                                                                 )}
+                                                                        </div>
 
-                                                               {formData.serviceCategory === 'Car & Vehicle Rent' ? (
-                                                                        <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
-                                                                                 {/* 1. Base / Starting Price */}
-                                                                                 <div className="bg-white/60 p-4 rounded-xl border border-rose-100/50">
-                                                                                          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">1. Base/Starting Price (Show on Cards)</label>
+                                                                        {formData.serviceCategory === 'Wedding Cards & Printing' ? (
+                                                                                 <div className="space-y-5 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                                                                   <div className="bg-white/60 p-4 rounded-xl border border-rose-100/50">
+                                                                                                            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Printed Cards: Price per 100</label>
+                                                                                                            <div className="relative group">
+                                                                                                                     <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
+                                                                                                                     <input
+                                                                                                                              type="number" min="0"
+                                                                                                                              value={formData.printedCardsDetails?.pricePer100 || ''}
+                                                                                                                              onChange={(e) => setFormData({ ...formData, printedCardsDetails: { ...(formData.printedCardsDetails || {}), pricePer100: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) } })}
+                                                                                                                              className="w-full pl-9 pr-4 py-2 bg-white border border-rose-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none font-bold text-slate-800 shadow-sm"
+                                                                                                                              placeholder="e.g. 5000"
+                                                                                                                     />
+                                                                                                            </div>
+                                                                                                   </div>
+                                                                                                   <div className="bg-white/60 p-4 rounded-xl border border-rose-100/50">
+                                                                                                            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Digital Invites: Starting Price</label>
+                                                                                                            <div className="relative group">
+                                                                                                                     <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
+                                                                                                                     <input
+                                                                                                                              type="number" min="0"
+                                                                                                                              value={formData.digitalInvitesDetails?.startingPrice || ''}
+                                                                                                                              onChange={(e) => setFormData({ ...formData, digitalInvitesDetails: { ...(formData.digitalInvitesDetails || {}), startingPrice: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) } })}
+                                                                                                                              className="w-full pl-9 pr-4 py-2 bg-white border border-rose-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none font-bold text-slate-800 shadow-sm"
+                                                                                                                              placeholder="e.g. 1500"
+                                                                                                                     />
+                                                                                                            </div>
+                                                                                                   </div>
+                                                                                          </div>
+                                                                                 </div>
+                                                                        ) : formData.serviceCategory === 'Car & Vehicle Rent' ? (
+                                                                                 <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
+                                                                                          {/* 1. Base / Starting Price */}
+                                                                                          <div className="bg-white/60 p-4 rounded-xl border border-rose-100/50">
+                                                                                                   <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">1. Base/Starting Price (Show on Cards)</label>
+                                                                                                   <div className="relative group">
+                                                                                                            <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
+                                                                                                            <input
+                                                                                                                     type="number" min="0"
+                                                                                                                     value={formData.pricingStartingAt}
+                                                                                                                     onChange={(e) => (e.target.value === '' ? setFormData({ ...formData, pricingStartingAt: '' }) : setFormData({ ...formData, pricingStartingAt: Math.max(0, Math.max(0, parseInt(e.target.value, 10))) }))}
+                                                                                                                     className="w-full pl-9 pr-4 py-2.5 bg-white border border-rose-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none font-bold text-lg text-slate-800 shadow-sm"
+                                                                                                                     placeholder="e.g. 5100"
+                                                                                                            />
+                                                                                                   </div>
+                                                                                          </div>
+
+                                                                                          {/* 2. Local Wedding Package */}
+                                                                                          <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
+                                                                                                   <h4 className="text-xs font-black text-emerald-700 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                                                                                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                                                                                                            Local Wedding Package
+                                                                                                   </h4>
+                                                                                                   <div className="grid grid-cols-2 gap-3">
+                                                                                                            <div className="col-span-2">
+                                                                                                                     <div className="relative group">
+                                                                                                                              <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-emerald-400 font-bold group-focus-within:text-emerald-600 transition-colors">₹</span>
+                                                                                                                              <input
+                                                                                                                                       type="number" min="0"
+                                                                                                                                       placeholder="Package Price (e.g. 7500)"
+                                                                                                                                       value={formData.vehiclePricing?.localPackage?.price || ''}
+                                                                                                                                       onChange={(e) => setFormData({
+                                                                                                                                                ...formData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                         ...formData.vehiclePricing,
+                                                                                                                                                         localPackage: { ...formData.vehiclePricing?.localPackage, price: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
+                                                                                                                                                }
+                                                                                                                                       })}
+                                                                                                                                       className="w-full pl-9 pr-4 py-2.5 bg-white border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-900 shadow-sm"
+                                                                                                                              />
+                                                                                                                     </div>
+                                                                                                            </div>
+                                                                                                            <div className="col-span-2 grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
+                                                                                                                     <div className="col-span-1">
+                                                                                                                              <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Hours Duty</label>
+                                                                                                                              <input
+                                                                                                                                       type="number" min="0"
+                                                                                                                                       placeholder="12"
+                                                                                                                                       value={formData.vehiclePricing?.localPackage?.hoursIncluded}
+                                                                                                                                       onChange={(e) => setFormData({
+                                                                                                                                                ...formData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                         ...formData.vehiclePricing,
+                                                                                                                                                         localPackage: { ...formData.vehiclePricing?.localPackage, hoursIncluded: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
+                                                                                                                                                }
+                                                                                                                                       })}
+                                                                                                                                       className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-slate-700"
+                                                                                                                              />
+                                                                                                                     </div>
+                                                                                                                     <div className="col-span-1">
+                                                                                                                              <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">KM Limit</label>
+                                                                                                                              <input
+                                                                                                                                       type="number" min="0"
+                                                                                                                                       placeholder="50"
+                                                                                                                                       value={formData.vehiclePricing?.localPackage?.kmIncluded}
+                                                                                                                                       onChange={(e) => setFormData({
+                                                                                                                                                ...formData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                         ...formData.vehiclePricing,
+                                                                                                                                                         localPackage: { ...formData.vehiclePricing?.localPackage, kmIncluded: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
+                                                                                                                                                }
+                                                                                                                                       })}
+                                                                                                                                       className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-slate-700"
+                                                                                                                              />
+                                                                                                                     </div>
+                                                                                                                     <div className="col-span-1">
+                                                                                                                              <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Extra KM (₹)</label>
+                                                                                                                              <input
+                                                                                                                                       type="number" min="0"
+                                                                                                                                       placeholder="18"
+                                                                                                                                       value={formData.vehiclePricing?.localPackage?.extraKmRate}
+                                                                                                                                       onChange={(e) => setFormData({
+                                                                                                                                                ...formData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                         ...formData.vehiclePricing,
+                                                                                                                                                         localPackage: { ...formData.vehiclePricing?.localPackage, extraKmRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
+                                                                                                                                                }
+                                                                                                                                       })}
+                                                                                                                                       className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-700"
+                                                                                                                              />
+                                                                                                                     </div>
+                                                                                                                     <div className="col-span-1">
+                                                                                                                              <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Extra Hour (₹)</label>
+                                                                                                                              <input
+                                                                                                                                       type="number" min="0"
+                                                                                                                                       placeholder="300"
+                                                                                                                                       value={formData.vehiclePricing?.localPackage?.extraHourRate}
+                                                                                                                                       onChange={(e) => setFormData({
+                                                                                                                                                ...formData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                         ...formData.vehiclePricing,
+                                                                                                                                                         localPackage: { ...formData.vehiclePricing?.localPackage, extraHourRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
+                                                                                                                                                }
+                                                                                                                                       })}
+                                                                                                                                       className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-700"
+                                                                                                                              />
+                                                                                                                     </div>
+                                                                                                            </div>
+                                                                                                   </div>
+                                                                                          </div>
+
+                                                                                          {/* 3. Outstation Duty */}
+                                                                                          <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100">
+                                                                                                   <h4 className="text-xs font-black text-blue-700 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                                                                                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+                                                                                                            Outstation Duty
+                                                                                                   </h4>
+                                                                                                   <div className="grid grid-cols-2 gap-3">
+                                                                                                            <div>
+                                                                                                                     <label className="block text-[9px] font-bold text-blue-600 uppercase mb-1 ml-1">Rate / KM (₹)</label>
+                                                                                                                     <input
+                                                                                                                              type="number" min="0"
+                                                                                                                              placeholder="15"
+                                                                                                                              value={formData.vehiclePricing?.outstation?.perKmRate || ''}
+                                                                                                                              onChange={(e) => setFormData({
+                                                                                                                                       ...formData,
+                                                                                                                                       vehiclePricing: {
+                                                                                                                                                ...formData.vehiclePricing,
+                                                                                                                                                outstation: { ...formData.vehiclePricing?.outstation, perKmRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
+                                                                                                                                       }
+                                                                                                                              })}
+                                                                                                                              className="w-full px-3 py-2 bg-white border border-blue-200 rounded-lg font-bold text-blue-900 shadow-sm"
+                                                                                                                     />
+                                                                                                            </div>
+                                                                                                            <div>
+                                                                                                                     <label className="block text-[9px] font-bold text-blue-600 uppercase mb-1 ml-1">Min KM / Day</label>
+                                                                                                                     <input
+                                                                                                                              type="number" min="0"
+                                                                                                                              placeholder="250"
+                                                                                                                              value={formData.vehiclePricing?.outstation?.minKmPerDay}
+                                                                                                                              onChange={(e) => setFormData({
+                                                                                                                                       ...formData,
+                                                                                                                                       vehiclePricing: {
+                                                                                                                                                ...formData.vehiclePricing,
+                                                                                                                                                outstation: { ...formData.vehiclePricing?.outstation, minKmPerDay: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
+                                                                                                                                       }
+                                                                                                                              })}
+                                                                                                                              className="w-full px-3 py-2 bg-white border border-blue-100 rounded-lg text-sm text-center"
+                                                                                                                     />
+                                                                                                            </div>
+                                                                                                   </div>
+                                                                                          </div>
+
+                                                                                          {/* 4. Extra Charges (Toggles) */}
+                                                                                          <div className="bg-slate-100/50 p-4 rounded-xl border border-slate-200">
+                                                                                                   <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Include / Exclude Extras</h4>
+                                                                                                   <div className="space-y-3">
+                                                                                                            <label className="flex items-center justify-between cursor-pointer group">
+                                                                                                                     <span className="text-sm font-medium text-slate-700">Toll & Parking Extra?</span>
+                                                                                                                     <div className="relative">
+                                                                                                                              <input
+                                                                                                                                       type="checkbox"
+                                                                                                                                       className="sr-only peer"
+                                                                                                                                       checked={formData.vehiclePricing?.extras?.tollAndParkingExtra !== false}
+                                                                                                                                       onChange={(e) => setFormData({
+                                                                                                                                                ...formData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                         ...formData.vehiclePricing,
+                                                                                                                                                         extras: { ...formData.vehiclePricing?.extras, tollAndParkingExtra: e.target.checked }
+                                                                                                                                                }
+                                                                                                                                       })}
+                                                                                                                              />
+                                                                                                                              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-800"></div>
+                                                                                                                     </div>
+                                                                                                            </label>
+                                                                                                            <label className="flex items-center justify-between cursor-pointer group">
+                                                                                                                     <span className="text-sm font-medium text-slate-700">Driver Night Halt Extra?</span>
+                                                                                                                     <div className="relative">
+                                                                                                                              <input
+                                                                                                                                       type="checkbox"
+                                                                                                                                       className="sr-only peer"
+                                                                                                                                       checked={formData.vehiclePricing?.extras?.driverNightChargeExtra !== false}
+                                                                                                                                       onChange={(e) => setFormData({
+                                                                                                                                                ...formData,
+                                                                                                                                                vehiclePricing: {
+                                                                                                                                                         ...formData.vehiclePricing,
+                                                                                                                                                         extras: { ...formData.vehiclePricing?.extras, driverNightChargeExtra: e.target.checked }
+                                                                                                                                                }
+                                                                                                                                       })}
+                                                                                                                              />
+                                                                                                                              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-800"></div>
+                                                                                                                     </div>
+                                                                                                            </label>
+                                                                                                   </div>
+
+                                                                                                   {/* Dynamic Note */}
+                                                                                                   <div className="mt-4 p-3 bg-slate-800 rounded-lg border border-slate-700 animate-in fade-in duration-300">
+                                                                                                            <div className="flex gap-2">
+                                                                                                                     <div className="w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center text-[10px] font-black text-slate-900 mt-1 shrink-0">!</div>
+                                                                                                                     <p className="text-[11px] font-bold text-slate-300 leading-relaxed italic">
+                                                                                                                              {formData.vehiclePricing?.extras?.tollAndParkingExtra !== false && formData.vehiclePricing?.extras?.driverNightChargeExtra !== false
+                                                                                                                                       ? "Fuel (Diesel), Toll Tax, Parking and Driver Night Allowance are extra and payable directly to the driver."
+                                                                                                                                       : formData.vehiclePricing?.extras?.tollAndParkingExtra !== false
+                                                                                                                                                ? "Fuel (Diesel), Toll Tax and Parking charges are extra and payable by the customer."
+                                                                                                                                                : formData.vehiclePricing?.extras?.driverNightChargeExtra !== false
+                                                                                                                                                         ? "Fuel (Diesel) and Driver Night Allowance are extra and payable by the customer."
+                                                                                                                                                         : "Fuel (Diesel) cost will be borne by the customer. No additional charges for toll, parking or driver night halt."
+                                                                                                                              }
+                                                                                                                     </p>
+                                                                                                            </div>
+                                                                                                   </div>
+                                                                                          </div>
+                                                                                 </div>
+                                                                        ) : formData.pricingType === 'Per Plate' ? (
+                                                                                 <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
                                                                                           <div className="relative group">
-                                                                                                   <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
+                                                                                                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
+                                                                                                            <span className="w-2 h-2 rounded-full bg-green-500"></span> Veg Plate
+                                                                                                   </label>
+                                                                                                   <span className="absolute bottom-4 left-4 flex items-center text-slate-400 font-bold group-focus-within:text-green-600 transition-colors">₹</span>
                                                                                                    <input
-                                                                                                            type="number" min="0"
-                                                                                                            value={formData.pricingStartingAt}
-                                                                                                            onChange={(e) => (e.target.value === '' ? setFormData({ ...formData, pricingStartingAt: '' }) : setFormData({ ...formData, pricingStartingAt: Math.max(0, Math.max(0, parseInt(e.target.value, 10))) }))}
-                                                                                                            className="w-full pl-9 pr-4 py-2.5 bg-white border border-rose-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none font-bold text-lg text-slate-800 shadow-sm"
-                                                                                                            placeholder="e.g. 5100"
+                                                                                                            type="number"
+                                                                                                            min="0"
+                                                                                                            value={formData.vegPlatePrice || ''}
+                                                                                                            onChange={(e) => setFormData({ ...formData, vegPlatePrice: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) })}
+                                                                                                            className="w-full pl-9 pr-4 py-3 bg-white border border-green-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none font-bold text-xl text-slate-800 shadow-sm"
+                                                                                                            placeholder="0"
+                                                                                                   />
+                                                                                          </div>
+                                                                                          <div className="relative group">
+                                                                                                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
+                                                                                                            <span className="w-2 h-2 rounded-full bg-red-600"></span> Non-Veg
+                                                                                                   </label>
+                                                                                                   <span className="absolute bottom-4 left-4 flex items-center text-slate-400 font-bold group-focus-within:text-red-700 transition-colors">₹</span>
+                                                                                                   <input
+                                                                                                            type="number"
+                                                                                                            min="0"
+                                                                                                            value={formData.nonVegPlatePrice || ''}
+                                                                                                            onChange={(e) => setFormData({ ...formData, nonVegPlatePrice: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) })}
+                                                                                                            className="w-full pl-9 pr-4 py-3 bg-white border border-red-200 rounded-xl focus:ring-2 focus:ring-red-500 outline-none font-bold text-xl text-slate-800 shadow-sm"
+                                                                                                            placeholder="0"
                                                                                                    />
                                                                                           </div>
                                                                                  </div>
-
-                                                                                 {/* 2. Local Wedding Package */}
-                                                                                 <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
-                                                                                          <h4 className="text-xs font-black text-emerald-700 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                                                                                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                                                                                                   Local Wedding Package
-                                                                                          </h4>
-                                                                                          <div className="grid grid-cols-2 gap-3">
-                                                                                                   <div className="col-span-2">
-                                                                                                            <div className="relative group">
-                                                                                                                     <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-emerald-400 font-bold group-focus-within:text-emerald-600 transition-colors">₹</span>
-                                                                                                                     <input
-                                                                                                                              type="number" min="0"
-                                                                                                                              placeholder="Package Price (e.g. 7500)"
-                                                                                                                              value={formData.vehiclePricing?.localPackage?.price || ''}
-                                                                                                                              onChange={(e) => setFormData({
-                                                                                                                                       ...formData,
-                                                                                                                                       vehiclePricing: {
-                                                                                                                                                ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, price: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
-                                                                                                                                       }
-                                                                                                                              })}
-                                                                                                                              className="w-full pl-9 pr-4 py-2.5 bg-white border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-900 shadow-sm"
-                                                                                                                     />
-                                                                                                            </div>
-                                                                                                   </div>
-                                                                                                   <div className="col-span-2 grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
-                                                                                                            <div className="col-span-1">
-                                                                                                                     <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Hours Duty</label>
-                                                                                                                     <input
-                                                                                                                              type="number" min="0"
-                                                                                                                              placeholder="12"
-                                                                                                                              value={formData.vehiclePricing?.localPackage?.hoursIncluded}
-                                                                                                                              onChange={(e) => setFormData({
-                                                                                                                                       ...formData,
-                                                                                                                                       vehiclePricing: {
-                                                                                                                                                ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, hoursIncluded: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
-                                                                                                                                       }
-                                                                                                                              })}
-                                                                                                                              className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-slate-700"
-                                                                                                                     />
-                                                                                                            </div>
-                                                                                                            <div className="col-span-1">
-                                                                                                                     <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">KM Limit</label>
-                                                                                                                     <input
-                                                                                                                              type="number" min="0"
-                                                                                                                              placeholder="50"
-                                                                                                                              value={formData.vehiclePricing?.localPackage?.kmIncluded}
-                                                                                                                              onChange={(e) => setFormData({
-                                                                                                                                       ...formData,
-                                                                                                                                       vehiclePricing: {
-                                                                                                                                                ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, kmIncluded: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
-                                                                                                                                       }
-                                                                                                                              })}
-                                                                                                                              className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-slate-700"
-                                                                                                                     />
-                                                                                                            </div>
-                                                                                                            <div className="col-span-1">
-                                                                                                                     <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Extra KM (₹)</label>
-                                                                                                                     <input
-                                                                                                                              type="number" min="0"
-                                                                                                                              placeholder="18"
-                                                                                                                              value={formData.vehiclePricing?.localPackage?.extraKmRate}
-                                                                                                                              onChange={(e) => setFormData({
-                                                                                                                                       ...formData,
-                                                                                                                                       vehiclePricing: {
-                                                                                                                                                ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, extraKmRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
-                                                                                                                                       }
-                                                                                                                              })}
-                                                                                                                              className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-700"
-                                                                                                                     />
-                                                                                                            </div>
-                                                                                                            <div className="col-span-1">
-                                                                                                                     <label className="block text-[10px] font-black text-emerald-600 uppercase mb-1 ml-1">Extra Hour (₹)</label>
-                                                                                                                     <input
-                                                                                                                              type="number" min="0"
-                                                                                                                              placeholder="300"
-                                                                                                                              value={formData.vehiclePricing?.localPackage?.extraHourRate}
-                                                                                                                              onChange={(e) => setFormData({
-                                                                                                                                       ...formData,
-                                                                                                                                       vehiclePricing: {
-                                                                                                                                                ...formData.vehiclePricing,
-                                                                                                                                                localPackage: { ...formData.vehiclePricing?.localPackage, extraHourRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
-                                                                                                                                       }
-                                                                                                                              })}
-                                                                                                                              className="w-full px-3 py-2.5 bg-white border border-emerald-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-700"
-                                                                                                                     />
-                                                                                                            </div>
-                                                                                                   </div>
-                                                                                          </div>
-                                                                                 </div>
-
-                                                                                 {/* 3. Outstation Duty */}
-                                                                                 <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100">
-                                                                                          <h4 className="text-xs font-black text-blue-700 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                                                                                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                                                                                                   Outstation Duty
-                                                                                          </h4>
-                                                                                          <div className="grid grid-cols-2 gap-3">
-                                                                                                   <div>
-                                                                                                            <label className="block text-[9px] font-bold text-blue-600 uppercase mb-1 ml-1">Rate / KM (₹)</label>
-                                                                                                            <input
-                                                                                                                     type="number" min="0"
-                                                                                                                     placeholder="15"
-                                                                                                                     value={formData.vehiclePricing?.outstation?.perKmRate || ''}
-                                                                                                                     onChange={(e) => setFormData({
-                                                                                                                              ...formData,
-                                                                                                                              vehiclePricing: {
-                                                                                                                                       ...formData.vehiclePricing,
-                                                                                                                                       outstation: { ...formData.vehiclePricing?.outstation, perKmRate: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
-                                                                                                                              }
-                                                                                                                     })}
-                                                                                                                     className="w-full px-3 py-2 bg-white border border-blue-200 rounded-lg font-bold text-blue-900 shadow-sm"
-                                                                                                            />
-                                                                                                   </div>
-                                                                                                   <div>
-                                                                                                            <label className="block text-[9px] font-bold text-blue-600 uppercase mb-1 ml-1">Min KM / Day</label>
-                                                                                                            <input
-                                                                                                                     type="number" min="0"
-                                                                                                                     placeholder="250"
-                                                                                                                     value={formData.vehiclePricing?.outstation?.minKmPerDay}
-                                                                                                                     onChange={(e) => setFormData({
-                                                                                                                              ...formData,
-                                                                                                                              vehiclePricing: {
-                                                                                                                                       ...formData.vehiclePricing,
-                                                                                                                                       outstation: { ...formData.vehiclePricing?.outstation, minKmPerDay: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }
-                                                                                                                              }
-                                                                                                                     })}
-                                                                                                                     className="w-full px-3 py-2 bg-white border border-blue-100 rounded-lg text-sm text-center"
-                                                                                                            />
-                                                                                                   </div>
-                                                                                          </div>
-                                                                                 </div>
-
-                                                                                 {/* 4. Extra Charges (Toggles) */}
-                                                                                 <div className="bg-slate-100/50 p-4 rounded-xl border border-slate-200">
-                                                                                          <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Include / Exclude Extras</h4>
-                                                                                          <div className="space-y-3">
-                                                                                                   <label className="flex items-center justify-between cursor-pointer group">
-                                                                                                            <span className="text-sm font-medium text-slate-700">Toll & Parking Extra?</span>
-                                                                                                            <div className="relative">
-                                                                                                                     <input
-                                                                                                                              type="checkbox"
-                                                                                                                              className="sr-only peer"
-                                                                                                                              checked={formData.vehiclePricing?.extras?.tollAndParkingExtra !== false}
-                                                                                                                              onChange={(e) => setFormData({
-                                                                                                                                       ...formData,
-                                                                                                                                       vehiclePricing: {
-                                                                                                                                                ...formData.vehiclePricing,
-                                                                                                                                                extras: { ...formData.vehiclePricing?.extras, tollAndParkingExtra: e.target.checked }
-                                                                                                                                       }
-                                                                                                                              })}
-                                                                                                                     />
-                                                                                                                     <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-800"></div>
-                                                                                                            </div>
-                                                                                                   </label>
-                                                                                                   <label className="flex items-center justify-between cursor-pointer group">
-                                                                                                            <span className="text-sm font-medium text-slate-700">Driver Night Halt Extra?</span>
-                                                                                                            <div className="relative">
-                                                                                                                     <input
-                                                                                                                              type="checkbox"
-                                                                                                                              className="sr-only peer"
-                                                                                                                              checked={formData.vehiclePricing?.extras?.driverNightChargeExtra !== false}
-                                                                                                                              onChange={(e) => setFormData({
-                                                                                                                                       ...formData,
-                                                                                                                                       vehiclePricing: {
-                                                                                                                                                ...formData.vehiclePricing,
-                                                                                                                                                extras: { ...formData.vehiclePricing?.extras, driverNightChargeExtra: e.target.checked }
-                                                                                                                                       }
-                                                                                                                              })}
-                                                                                                                     />
-                                                                                                                     <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-800"></div>
-                                                                                                            </div>
-                                                                                                   </label>
-                                                                                          </div>
-
-                                                                                          {/* Dynamic Note */}
-                                                                                          <div className="mt-4 p-3 bg-slate-800 rounded-lg border border-slate-700 animate-in fade-in duration-300">
-                                                                                                   <div className="flex gap-2">
-                                                                                                            <div className="w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center text-[10px] font-black text-slate-900 mt-1 shrink-0">!</div>
-                                                                                                            <p className="text-[11px] font-bold text-slate-300 leading-relaxed italic">
-                                                                                                                     {formData.vehiclePricing?.extras?.tollAndParkingExtra !== false && formData.vehiclePricing?.extras?.driverNightChargeExtra !== false
-                                                                                                                              ? "Fuel (Diesel), Toll Tax, Parking and Driver Night Allowance are extra and payable directly to the driver."
-                                                                                                                              : formData.vehiclePricing?.extras?.tollAndParkingExtra !== false
-                                                                                                                                       ? "Fuel (Diesel), Toll Tax and Parking charges are extra and payable by the customer."
-                                                                                                                                       : formData.vehiclePricing?.extras?.driverNightChargeExtra !== false
-                                                                                                                                                ? "Fuel (Diesel) and Driver Night Allowance are extra and payable by the customer."
-                                                                                                                                                : "Fuel (Diesel) cost will be borne by the customer. No additional charges for toll, parking or driver night halt."
-                                                                                                                     }
-                                                                                                            </p>
-                                                                                                   </div>
-                                                                                          </div>
-                                                                                 </div>
-                                                                        </div>
-                                                               ) : formData.pricingType === 'Per Plate' ? (
-                                                                        <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                                                                                 <div className="relative group">
-                                                                                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
-                                                                                                   <span className="w-2 h-2 rounded-full bg-green-500"></span> Veg Plate
-                                                                                          </label>
-                                                                                          <span className="absolute bottom-4 left-4 flex items-center text-slate-400 font-bold group-focus-within:text-green-600 transition-colors">₹</span>
-                                                                                          <input
-                                                                                                   type="number"
-                                                                                                   min="0"
-                                                                                                   value={formData.vegPlatePrice || ''}
-                                                                                                   onChange={(e) => setFormData({ ...formData, vegPlatePrice: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) })}
-                                                                                                   className="w-full pl-9 pr-4 py-3 bg-white border border-green-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none font-bold text-xl text-slate-800 shadow-sm"
-                                                                                                   placeholder="0"
-                                                                                          />
-                                                                                 </div>
-                                                                                 <div className="relative group">
-                                                                                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 px-1 flex items-center gap-1">
-                                                                                                   <span className="w-2 h-2 rounded-full bg-red-600"></span> Non-Veg
-                                                                                          </label>
-                                                                                          <span className="absolute bottom-4 left-4 flex items-center text-slate-400 font-bold group-focus-within:text-red-700 transition-colors">₹</span>
-                                                                                          <input
-                                                                                                   type="number"
-                                                                                                   min="0"
-                                                                                                   value={formData.nonVegPlatePrice || ''}
-                                                                                                   onChange={(e) => setFormData({ ...formData, nonVegPlatePrice: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) })}
-                                                                                                   className="w-full pl-9 pr-4 py-3 bg-white border border-red-200 rounded-xl focus:ring-2 focus:ring-red-500 outline-none font-bold text-xl text-slate-800 shadow-sm"
-                                                                                                   placeholder="0"
-                                                                                          />
-                                                                                 </div>
-                                                                        </div>
-                                                               ) : (
-                                                                        <div className="relative group">
-                                                                                 <span className="absolute inset-y-0 left-0 pl-5 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
-                                                                                 <input
-                                                                                          type="number"
-                                                                                          min="0"
-                                                                                          value={formData.pricingStartingAt}
-                                                                                          onChange={(e) => {
-                                                                                                   // Get the raw value
-                                                                                                   let val = e.target.value;
-
-                                                                                                   // Allow empty string to delete all digits
-                                                                                                   if (val === '') {
-                                                                                                            setFormData({ ...formData, pricingStartingAt: '' });
-                                                                                                            return;
-                                                                                                   }
-
-                                                                                                   // Parse as number to remove leading zeros, then back to string
-                                                                                                   const numVal = parseInt(val, 10);
-
-                                                                                                   // If it's a valid number and not negative
-                                                                                                   if (!isNaN(numVal) && numVal >= 0) {
-                                                                                                            setFormData({ ...formData, pricingStartingAt: numVal });
-                                                                                                   }
-                                                                                          }}
-                                                                                          className="w-full pl-10 pr-5 py-4 bg-white border border-rose-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none font-black text-2xl text-slate-800 shadow-sm"
-                                                                                          placeholder="0"
-                                                                                 />
-                                                                        </div>
-                                                               )}
-                                                               <p className={`text-xs mt-3 font-medium flex items-center gap-1 ${formData.serviceCategory === 'Car & Vehicle Rent' ? 'text-amber-600' : 'text-rose-600'}`}>
-                                                                        {formData.serviceCategory === 'Car & Vehicle Rent' ? (
-                                                                                 <><span>💡</span> Note: Transparency in pricing helps you get more bookings & avoids disputes.</>
-                                                                        ) : formData.serviceCategory === 'Marriage Hall / Lawn' ? (
-                                                                                 <>
-                                                                                          <span>✨</span>
-                                                                                          {formData.pricingType === 'Venue Rent Only' && "Clarified as: Space / Venue Rent Only."}
-                                                                                          {formData.pricingType === 'Per Plate' && "Clarified as: Per Plate Catering Charge."}
-                                                                                          {formData.pricingType === 'Complete Package' && "Clarified as: Full Wedding Package."}
-                                                                                          {(!formData.pricingType || formData.pricingType === 'Fixed') && "Clarified as: Fixed Starting Price."}
-                                                                                 </>
                                                                         ) : (
-                                                                                 <><span>💡</span> Customers prefer vendors with clear starting prices.</>
+                                                                                 <div className="relative group">
+                                                                                          <span className="absolute inset-y-0 left-0 pl-5 flex items-center text-slate-400 font-bold group-focus-within:text-rose-500 transition-colors">₹</span>
+                                                                                          <input
+                                                                                                   type="number"
+                                                                                                   min="0"
+                                                                                                   value={formData.pricingStartingAt}
+                                                                                                   onChange={(e) => {
+                                                                                                            // Get the raw value
+                                                                                                            let val = e.target.value;
+
+                                                                                                            // Allow empty string to delete all digits
+                                                                                                            if (val === '') {
+                                                                                                                     setFormData({ ...formData, pricingStartingAt: '' });
+                                                                                                                     return;
+                                                                                                            }
+
+                                                                                                            // Parse as number to remove leading zeros, then back to string
+                                                                                                            const numVal = parseInt(val, 10);
+
+                                                                                                            // If it's a valid number and not negative
+                                                                                                            if (!isNaN(numVal) && numVal >= 0) {
+                                                                                                                     setFormData({ ...formData, pricingStartingAt: numVal });
+                                                                                                            }
+                                                                                                   }}
+                                                                                                   className="w-full pl-10 pr-5 py-4 bg-white border border-rose-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none font-black text-2xl text-slate-800 shadow-sm"
+                                                                                                   placeholder="0"
+                                                                                          />
+                                                                                 </div>
                                                                         )}
-                                                               </p>
-                                                      </div>
+                                                                        <p className={`text-xs mt-3 font-medium flex items-center gap-1 ${formData.serviceCategory === 'Car & Vehicle Rent' ? 'text-amber-600' : 'text-rose-600'}`}>
+                                                                                 {formData.serviceCategory === 'Car & Vehicle Rent' ? (
+                                                                                          <><span>💡</span> Note: Transparency in pricing helps you get more bookings & avoids disputes.</>
+                                                                                 ) : formData.serviceCategory === 'Marriage Hall / Lawn' ? (
+                                                                                          <>
+                                                                                                   <span>✨</span>
+                                                                                                   {formData.pricingType === 'Venue Rent Only' && "Clarified as: Space / Venue Rent Only."}
+                                                                                                   {formData.pricingType === 'Per Plate' && "Clarified as: Per Plate Catering Charge."}
+                                                                                                   {formData.pricingType === 'Complete Package' && "Clarified as: Full Wedding Package."}
+                                                                                                   {(!formData.pricingType || formData.pricingType === 'Fixed') && "Clarified as: Fixed Starting Price."}
+                                                                                          </>
+                                                                                 ) : (
+                                                                                          <><span>💡</span> Customers prefer vendors with clear starting prices.</>
+                                                                                 )}
+                                                                        </p>
+                                                               </div>
+                                                      )}
                                                       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
                                                                <h3 className="text-lg font-bold text-slate-800 border-b border-slate-200 pb-3 mb-5 flex justify-between items-center">
                                                                         <span>Media Gallery</span>

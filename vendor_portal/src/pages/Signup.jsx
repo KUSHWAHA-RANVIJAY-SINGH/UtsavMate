@@ -23,7 +23,9 @@ const Signup = () => {
                   vegPlatePrice: '',
                   nonVegPlatePrice: '',
                   primaryVehicleName: '',
-                  vehicleType: 'Others'
+                  vehicleType: 'Others',
+                  turnaroundTime: '',
+                  cardTypesOffered: 'Both'
          });
 
          const categories = [
@@ -288,6 +290,37 @@ const Signup = () => {
                                                                                                             <option value="Vintage">Vintage</option>
                                                                                                             <option value="Others">Others</option>
                                                                                                    </select>
+                                                                                          </div>
+                                                                                 </div>
+                                                                        )}
+
+                                                                        {formData.category === 'Wedding Cards & Printing' && (
+                                                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                                                          <div>
+                                                                                                   <label className="block text-sm font-medium text-slate-700 mb-1.5">Card Types Offered</label>
+                                                                                                   <select
+                                                                                                            name="cardTypesOffered"
+                                                                                                            required
+                                                                                                            className="input-primary"
+                                                                                                            value={formData.cardTypesOffered}
+                                                                                                            onChange={handleChange}
+                                                                                                   >
+                                                                                                            <option value="Printed">Printed Only</option>
+                                                                                                            <option value="Digital">Digital Only</option>
+                                                                                                            <option value="Both">Both Printed & Digital</option>
+                                                                                                   </select>
+                                                                                          </div>
+                                                                                          <div>
+                                                                                                   <label className="block text-sm font-medium text-slate-700 mb-1.5">Turnaround Time</label>
+                                                                                                   <input
+                                                                                                            type="text"
+                                                                                                            name="turnaroundTime"
+                                                                                                            required
+                                                                                                            className="input-primary"
+                                                                                                            placeholder="e.g. 3-5 Business Days"
+                                                                                                            value={formData.turnaroundTime}
+                                                                                                            onChange={handleChange}
+                                                                                                   />
                                                                                           </div>
                                                                                  </div>
                                                                         )}

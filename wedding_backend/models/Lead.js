@@ -39,7 +39,7 @@ const leadSchema = new mongoose.Schema(
                   },
                   status: {
                            type: String,
-                           enum: ['Pending', 'Accepted', 'Completed', 'Declined'],
+                           enum: ['Pending', 'Accepted', 'Negotiating', 'Confirmed', 'Completed', 'Closed', 'Lost', 'Declined'],
                            default: 'Pending',
                   },
                   totalAmount: {

@@ -173,18 +173,42 @@ const vendorSchema = new mongoose.Schema(
                            default: 'vendor'
                   },
                   // Wedding Cards & Printing specific fields
-                  cardServices: {
-                           type: [String],
-                           enum: ['Printed', 'Digital', 'Box'],
-                           default: []
+                  cardTypesOffered: [{
+                           type: String,
+                           enum: ['printed', 'digital', 'both']
+                  }],
+                  printedCardsDetails: {
+                           minOrderQuantity: Number,
+                           pricePer100: Number,
+                           paperOptions: [{
+                                    type: String,
+                                    enum: ['Matt', 'Glossy', 'Handmade', 'Textured', 'Recycled']
+                           }],
+                           sizeOptions: [{
+                                    type: String,
+                                    enum: ['5x7', '6x8', '7x9', 'Custom']
+                           }]
                   },
-                  pricePer100Cards: {
-                           type: Number,
-                           default: 0
+                  digitalInvitesDetails: {
+                           startingPrice: Number,
+                           formatsOffered: [{
+                                    type: String,
+                                    enum: ['MP4', 'GIF', 'SVG', 'PDF', 'Animated Video']
+                           }],
+                           customDesignAvailable: Boolean
                   },
-                  digitalInvitePrice: {
-                           type: Number,
-                           default: 0
+                  additionalServices: [{
+                           type: String,
+                           enum: ['Envelope Printing', 'Address Printing', 'Return Gifts', 'Shipping Available', 'Rush Orders Available']
+                  }],
+                  turnaroundTime: String,
+                  responseTime: String,
+
+                  // Generic features & amenities, overridden for this category
+                  featuresAndAmenities: {
+                           type: Map,
+                           of: Boolean,
+                           default: {}
                   }
          },
          { timestamps: true }

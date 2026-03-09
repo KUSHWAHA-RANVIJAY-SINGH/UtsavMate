@@ -18,11 +18,18 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
          const [hasLeadCaptured, setHasLeadCaptured] = useState(false);
 
          useEffect(() => {
-                  const captured = localStorage.getItem('UtsavMate_lead_captured');
-                  if (captured === 'true') {
-                           setHasLeadCaptured(true);
+                  try {
+                           const storedIds = localStorage.getItem('UtsavMate_unlocked_vendors');
+                           if (storedIds) {
+                                    const unlockedVendorIds = JSON.parse(storedIds) as string[];
+                                    if (unlockedVendorIds.includes(vendorId)) {
+                                             setHasLeadCaptured(true);
+                                    }
+                           }
+                  } catch (e) {
+                           console.error("Error reading unlocked vendors from localStorage", e);
                   }
-         }, []);
+         }, [vendorId]);
 
          const executeAction = (action: 'whatsapp' | 'call') => {
                   if (action === 'whatsapp') {
@@ -46,7 +53,18 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
          };
 
          const handleModalSuccess = () => {
-                  localStorage.setItem('UtsavMate_lead_captured', 'true');
+                  try {
+                           const storedIds = localStorage.getItem('UtsavMate_unlocked_vendors');
+                           const unlockedVendorIds = storedIds ? JSON.parse(storedIds) as string[] : [];
+                           if (!unlockedVendorIds.includes(vendorId)) {
+                                    unlockedVendorIds.push(vendorId);
+                                    localStorage.setItem('UtsavMate_unlocked_vendors', JSON.stringify(unlockedVendorIds));
+                           }
+                  } catch (e) {
+                           console.error("Error saving unlocked vendor to localStorage", e);
+                           localStorage.setItem('UtsavMate_unlocked_vendors', JSON.stringify([vendorId]));
+                  }
+
                   setHasLeadCaptured(true);
                   setIsModalOpen(false);
                   if (pendingAction) {
@@ -120,10 +138,11 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
 
                            <LeadCaptureModal
                                     isOpen={isModalOpen}
-                                    onClose={() => { setIsModalOpen(false); setPendingAction(null); }}
+                                    onClose={() => setIsModalOpen(false)}
                                     onSuccess={handleModalSuccess}
                                     vendorId={vendorId}
                                     vendorName={vendorName}
+                                    vendorCategory={vendorCategory || ''}
                                     actionType={pendingAction || 'whatsapp'}
                            />
                   </>
