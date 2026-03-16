@@ -32,7 +32,7 @@ export default function Footer() {
                                                                         <Link href="/saved" className="hover:text-orange-400 transition-colors">Saved</Link>
                                                                </li>
                                                                <li>
-                                                                        <a href="https://vendor.utsavmate.in/login" className="hover:text-orange-400 transition-colors">Vendor Login</a>
+                                                                        <a href={`${siteConfig.vendorPortalUrl}/login`} className="hover:text-orange-400 transition-colors">Vendor Login</a>
                                                                </li>
                                                       </ul>
                                              </div>

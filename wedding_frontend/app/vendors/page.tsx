@@ -88,8 +88,7 @@ export default async function VendorsPage({ searchParams }: { searchParams: Prom
                            <section className="bg-slate-900 pt-24 pb-12 px-4">
                                     <div className="max-w-7xl mx-auto text-center">
                                              <h1 className="text-3xl md:text-4xl font-display font-bold text-white mb-6">
-                                                      Find the Best {activeCategory ? `${activeCategory}s` : 'Wedding Vendors'}
-                                                      {activeLocation && <span className="text-amber-400"> in {activeLocation}</span>}
+                                                      {activeCategory ? `Best ${activeCategory} in ${activeLocation || 'Ara & Bhojpur'}` : 'Verified Wedding Vendors in Ara & Bhojpur'}
                                              </h1>
                                              <HeroSearch />
                                     </div>

@@ -2,6 +2,7 @@ export const siteConfig = {
          supportPhone: "9135173003",
          supportPhoneDisplay: "+91 91351-73003",
          whatsappLink: "https://wa.me/919135173003",
+         vendorPortalUrl: "https://vendor.utsavmate.in",
          API_BASE: process.env.NEXT_PUBLIC_API_URL ||
                   (typeof window !== 'undefined' &&
                            (window.location.hostname === 'localhost' ||

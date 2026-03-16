@@ -139,4 +139,52 @@ const googleLogin = async (req, res) => {
          }
 };
 
-module.exports = { registerVendor, loginVendor, googleLogin };
+const changePassword = async (req, res) => {
+	try {
+		const { vendorId, currentPassword, newPassword } = req.body;
+
+		const vendor = await Vendor.findById(vendorId);
+		if (!vendor) {
+			return res.status(404).json({ message: 'Vendor not found' });
+		}
+
+		// Verify current password
+		const isMatch = await bcrypt.compare(currentPassword, vendor.password);
+		if (!isMatch) {
+			return res.status(400).json({ message: 'Incorrect current password' });
+		}
+
+		// Hash new password
+		const salt = await bcrypt.genSalt(10);
+		vendor.password = await bcrypt.hash(newPassword, salt);
+		await vendor.save();
+
+		res.json({ message: 'Password updated successfully' });
+	} catch (error) {
+		console.error("Change password error:", error);
+		res.status(500).json({ message: 'Server error', error: error.message });
+	}
+};
+
+const adminResetPassword = async (req, res) => {
+	try {
+		const { vendorId, newPassword } = req.body;
+
+		const vendor = await Vendor.findById(vendorId);
+		if (!vendor) {
+			return res.status(404).json({ message: 'Vendor not found' });
+		}
+
+		// Hash new password
+		const salt = await bcrypt.genSalt(10);
+		vendor.password = await bcrypt.hash(newPassword, salt);
+		await vendor.save();
+
+		res.json({ message: 'Vendor password reset successfully' });
+	} catch (error) {
+		console.error("Admin reset password error:", error);
+		res.status(500).json({ message: 'Server error', error: error.message });
+	}
+};
+
+module.exports = { registerVendor, loginVendor, googleLogin, changePassword, adminResetPassword };

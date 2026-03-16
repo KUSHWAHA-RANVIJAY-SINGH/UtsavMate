@@ -11,8 +11,8 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-         title: 'UtsavMate | Plan Weddings in Ara & Bhojpur',
-         description: 'Discover and book verified Marriage Halls, Caterers, Makeup Artists, and Wedding Photographers in Ara and Bhojpur, Bihar. 100% Genuine Local Vendors.',
+         title: 'Best Wedding Planners in Ara | UtsavMate - Bhojpur Wedding Services',
+         description: 'Find top Marriage Halls in Ara Bihar, best Wedding Photographers in Bhojpur, and Bridal Makeup Artists. Book complete wedding packages at best prices on UtsavMate.',
          alternates: {
                   canonical: '/',
          },
@@ -80,15 +80,15 @@ export default async function CustomerHomePage() {
                                              {/* Headline */}
                                              <h1 className="text-center font-bold text-white leading-[1.1] mb-4 md:mb-6 drop-shadow-2xl px-2">
                                                       <span className="block text-2xl sm:text-3xl md:text-5xl lg:text-6xl mb-1 md:mb-2 font-display">
-                                                               Ara & Bhojpur ki Sabse
+                                                               Best Wedding Planners in Ara &amp;
                                                       </span>
                                                       <span className="block text-3xl sm:text-4xl md:text-6xl lg:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200">
-                                                               Bharosemand Wedding Services
+                                                               Bhojpur Wedding Services
                                                       </span>
                                              </h1>
 
                                              <p className="text-base md:text-xl text-slate-200/90 max-w-2xl mx-auto text-center mb-8 font-light leading-relaxed">
-                                                      Book verified Marriage Halls, Caterers, Makeup Artists & more at the best prices. Shaadi ki taiyari, ab hui aasaan!
+                                                      Book verified Marriage Halls, Caterers, Makeup Artists &amp; Bhojpur wedding services at the best prices. Shaadi ki taiyari, ab hui aasaan!
                                              </p>
 
                                              {/* Mobile First CTAs */}
@@ -214,7 +214,7 @@ export default async function CustomerHomePage() {
                                                                         <div className="flex items-center gap-1 text-amber-500 mb-6 mt-2 relative z-10">
                                                                                  {"★★★★★"}
                                                                         </div>
-                                                                        <p className="text-slate-700 italic mb-8 leading-relaxed md:text-lg relative z-10 text-base">"{review.feedback}"</p>
+                                                                        <p className="text-slate-700 italic mb-8 leading-relaxed md:text-lg relative z-10 text-base">&ldquo;{review.feedback}&rdquo;</p>
                                                                         <div className="flex items-center gap-4 relative z-10 pt-4 border-t border-slate-100">
                                                                                  <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-xl">{review.name[0]}</div>
                                                                                  <div>

@@ -21,6 +21,7 @@ import WeddingCardsProfile from '../../components/vendor/profile/WeddingCardsPro
 import PanditProfile from '../../components/vendor/profile/PanditProfile';
 import PhotographyProfile from '../../components/vendor/profile/PhotographyProfile';
 import CarVendorProfile from '../../components/CarVendorProfile';
+import { Helmet } from 'react-helmet-async';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
@@ -74,21 +75,56 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                   notFound();
          }
 
+         const title = `${vendor.businessName} - Best ${vendor.serviceCategory} in ${vendor.location.district} | UtsavMate`;
+         const description = `Contact ${vendor.businessName} for premium ${vendor.serviceCategory} services in ${vendor.location.district}, Bhojpur. Verified vendor on UtsavMate. Book now for your wedding and special events.`;
+
          // Specialized View for Wedding Cards
          if (vendor.serviceCategory === 'Wedding Cards & Printing') {
-                  return <WeddingCardsProfile vendor={vendor as any} />;
+                  return (
+                           <>
+                                    <Helmet>
+                                             <title>{title}</title>
+                                             <meta name="description" content={description} />
+                                    </Helmet>
+                                    <WeddingCardsProfile vendor={vendor} />
+                           </>
+                  );
          }
 
          if (vendor.serviceCategory === 'Pandit & Ritual Services') {
-                  return <PanditProfile vendor={vendor as any} />;
+                  return (
+                           <>
+                                    <Helmet>
+                                             <title>{title}</title>
+                                             <meta name="description" content={description} />
+                                    </Helmet>
+                                    <PanditProfile vendor={vendor} />
+                           </>
+                  );
          }
 
          if (vendor.serviceCategory === 'Car & Vehicle Rent') {
-                  return <CarVendorProfile vendor={vendor as any} />;
+                  return (
+                           <>
+                                    <Helmet>
+                                             <title>{title}</title>
+                                             <meta name="description" content={description} />
+                                    </Helmet>
+                                    <CarVendorProfile vendor={vendor} />
+                           </>
+                  );
          }
 
          if (vendor.serviceCategory === 'Photography & Video') {
-                  return <PhotographyProfile vendor={vendor as any} />;
+                  return (
+                           <>
+                                    <Helmet>
+                                             <title>{title}</title>
+                                             <meta name="description" content={description} />
+                                    </Helmet>
+                                    <PhotographyProfile vendor={vendor} />
+                           </>
+                  );
          }
 
          const emoji = CATEGORY_EMOJI[vendor.serviceCategory] ?? '🎊';
@@ -97,6 +133,10 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
 
          return (
                   <div className="min-h-screen bg-slate-50 relative pb-20 md:pb-12">
+                           <Helmet>
+                                    <title>{title}</title>
+                                    <meta name="description" content={description} />
+                           </Helmet>
                            <div className="pt-20"></div>
 
                            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -133,7 +173,7 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                                  />
                                                                         ) : (
                                                                                  <span className="italic text-slate-400">
-                                                                                          This vendor hasn't provided a description yet. Please contact them directly for more details about their services.
+                                                                                          This vendor hasn&apos;t provided a description yet. Please contact them directly for more details about their services.
                                                                                  </span>
                                                                         )}
                                                                </div>

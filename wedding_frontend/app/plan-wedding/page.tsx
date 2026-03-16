@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { siteConfig } from '@/lib/constants';
+import { Helmet } from 'react-helmet-async';
 
 const API_BASE = siteConfig.API_BASE;
 
@@ -66,7 +67,7 @@ export default function PlanWeddingPage() {
                                     eventDate: '',
                            });
 
-                  } catch (err: any) {
+                  } catch (err: unknown) {
                            console.error('Lead submission error:', err);
                            setStatus('error');
                            setErrorMsg(err.message || 'Failed to submit. Please try again.');
@@ -75,6 +76,10 @@ export default function PlanWeddingPage() {
 
          return (
                   <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
+                           <Helmet>
+                                    <title>Plan Your Wedding in Ara | UtsavMate - Free Quotes</title>
+                                    <meta name="description" content="Get free quotes from verified wedding vendors in Ara and Bhojpur. Share your requirements and let our experts help you plan your dream wedding." />
+                           </Helmet>
 
                            <div className="w-full max-w-2xl mb-8">
                                     <Link href="/" className="inline-flex items-center text-slate-500 hover:text-orange-600 transition-colors font-medium">
@@ -91,7 +96,7 @@ export default function PlanWeddingPage() {
                                                       Plan Your Dream Wedding 💍
                                              </h1>
                                              <p className="text-orange-50 text-lg">
-                                                      Get free quotes from Ara & Bhojpur's top vendors
+                                                      Get free quotes from Ara &amp; Bhojpur&apos;s top vendors
                                              </p>
                                     </div>
 
@@ -133,8 +138,8 @@ export default function PlanWeddingPage() {
                                                                                                    type="button"
                                                                                                    onClick={() => setQuickService(service.name)}
                                                                                                    className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all ${formData.service === service.name
-                                                                                                                     ? 'bg-orange-100 text-orange-700 border-2 border-orange-500 shadow-sm'
-                                                                                                                     : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                                                                                                            ? 'bg-orange-100 text-orange-700 border-2 border-orange-500 shadow-sm'
+                                                                                                            : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:border-slate-300'
                                                                                                             }`}
                                                                                           >
                                                                                                    <span className="text-lg">{service.icon}</span>
@@ -254,7 +259,7 @@ export default function PlanWeddingPage() {
                            <div className="mt-12 flex flex-wrap justify-center gap-6 text-slate-400 max-w-2xl px-4 pb-12">
                                     <div className="flex items-center gap-2">
                                              <span className="text-xl">🏆</span>
-                                             <span className="text-sm font-medium">Bhojpur's #1 Wedding Platform</span>
+                                             <span className="text-sm font-medium">Bhojpur&apos;s #1 Wedding Platform</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                              <span className="text-xl">🛡️</span>

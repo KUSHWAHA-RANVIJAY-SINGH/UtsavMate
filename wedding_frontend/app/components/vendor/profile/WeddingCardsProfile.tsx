@@ -5,7 +5,6 @@ import { MapPin, CheckCircle2, QrCode, Monitor, Mail, Phone, Share2, ClipboardLi
 import LightboxGallery from '../../LightboxGallery';
 import CustomRequestModal from '../../CustomRequestModal';
 import { Vendor } from '../../VendorCard';
-import { siteConfig } from '@/lib/constants';
 
 interface WeddingCardProfileViewProps {
          vendor: Vendor & {
@@ -251,7 +250,7 @@ export default function WeddingCardsProfile({ vendor }: WeddingCardProfileViewPr
                                                                                  <QrCode size={30} />
                                                                         </div>
                                                                         <h4 className="font-bold text-slate-900 mb-2">Share this Artist</h4>
-                                                                        <p className="text-slate-500 text-sm mb-6 leading-relaxed">Know someone who's looking for perfect wedding cards in Ara?</p>
+                                                                        <p className="text-slate-500 text-sm mb-6 leading-relaxed">Know someone who&apos;s looking for perfect wedding cards in Ara?</p>
                                                                         <button className="w-full bg-white text-slate-900 font-bold py-3 rounded-xl border border-amber-200 hover:bg-amber-100 transition-colors flex items-center justify-center gap-2">
                                                                                  <Share2 size={18} /> Copy Link
                                                                         </button>

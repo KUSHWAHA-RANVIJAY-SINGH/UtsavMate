@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import {
-        LayoutDashboard, User, CreditCard, LogOut, Menu, Bell, PieChart
+        LayoutDashboard, User, CreditCard, LogOut, Menu, Bell, PieChart, Lock
 } from 'lucide-react';
 
 // Import newly created tab components
@@ -10,6 +10,7 @@ import OverviewTab from './components/OverviewTab';
 import ProfileTab from './components/ProfileTab';
 import LeadsTab from './components/LeadsTab';
 import SubscriptionTab from './components/SubscriptionTab';
+import SecurityTab from './components/SecurityTab';
 
 const VendorDashboard = () => {
         const { logout, user, setUser, API_BASE } = useAuth();
@@ -333,6 +334,7 @@ const VendorDashboard = () => {
 
                                         <p className="px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest mt-8 mb-4">Management</p>
                                         <SidebarItem icon={User} label="Profile & Store" id="profile" />
+                                        <SidebarItem icon={Lock} label="Security" id="security" />
                                         <SidebarItem icon={CreditCard} label="Subscription" id="subscription" />
                                 </nav>
 
@@ -362,6 +364,7 @@ const VendorDashboard = () => {
                                                         {activeTab === 'overview' && 'Overview'}
                                                         {activeTab === 'leads' && 'Customer Enquiries'}
                                                         {activeTab === 'profile' && 'Storefront Profile'}
+                                                        {activeTab === 'security' && 'Security Settings'}
                                                         {activeTab === 'subscription' && 'Plan & Billing'}
                                                 </h2>
                                         </div>
@@ -405,6 +408,7 @@ const VendorDashboard = () => {
                                                                 updateLeadStatus={updateLeadStatus}
                                                         />
                                                 )}
+                                                {activeTab === 'security' && <SecurityTab />}
                                                 {activeTab === 'subscription' && <SubscriptionTab user={user} />}
                                         </div>
                                 </main>

@@ -80,7 +80,7 @@ export default function Navbar() {
                                              </Link>
 
                                              <a
-                                                      href="https://function-wale.vercel.app/login"
+                                                      href={`${siteConfig.vendorPortalUrl}/login`}
                                                       className="flex items-center justify-center px-6 py-2.5 text-sm font-bold text-white bg-orange-500 rounded-lg shadow-sm hover:bg-orange-600 transition-all active:scale-95"
                                              >
                                                       Vendor Login
@@ -134,7 +134,7 @@ export default function Navbar() {
 
                                              <div className="mt-6 pt-2">
                                                       <a
-                                                               href="https://function-wale.vercel.app/login"
+                                                               href={`${siteConfig.vendorPortalUrl}/login`}
                                                                className="w-full flex items-center justify-center px-6 py-4 text-base font-bold text-white bg-orange-500 rounded-lg shadow-md hover:bg-orange-600 transition-all active:scale-95"
                                                                onClick={() => setIsMobileMenuOpen(false)}
                                                       >

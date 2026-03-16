@@ -24,7 +24,8 @@ import {
         Wand2,
         Loader2,
         Car,
-        MessageCircle
+        MessageCircle,
+        Lock
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -82,6 +83,8 @@ const AdminDashboard = () => {
         const [selectedReceiptLead, setSelectedReceiptLead] = useState(null);
         const [vendorSlipModalOpen, setVendorSlipModalOpen] = useState(false);
         const [selectedSlipLead, setSelectedSlipLead] = useState(null);
+        const [adminNewPassword, setAdminNewPassword] = useState('');
+        const [isResettingPassword, setIsResettingPassword] = useState(false);
 
         // Ledger Modal state
         const [ledgerModalOpen, setLedgerModalOpen] = useState(false);
@@ -530,6 +533,42 @@ const AdminDashboard = () => {
                                 toast.error('Error updating vendor profile');
                         })
                         .finally(() => setIsSaving(false));
+        };
+
+        const handleAdminResetPassword = async () => {
+                if (!adminNewPassword) {
+                        toast.error('Please enter a new password');
+                        return;
+                }
+                if (adminNewPassword.length < 6) {
+                        toast.error('Password must be at least 6 characters');
+                        return;
+                }
+
+                setIsResettingPassword(true);
+                try {
+                        const res = await fetch(`${API_BASE}/api/auth/admin/reset-password`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                        vendorId: editingVendor._id,
+                                        newPassword: adminNewPassword
+                                })
+                        });
+
+                        const data = await res.json();
+                        if (res.ok) {
+                                toast.success('Password reset successfully');
+                                setAdminNewPassword('');
+                        } else {
+                                toast.error(data.message || 'Failed to reset password');
+                        }
+                } catch (error) {
+                        console.error('Reset password error:', error);
+                        toast.error('Server error resetting password');
+                } finally {
+                        setIsResettingPassword(false);
+                }
         };
 
         const handleGenerateBio = async () => {
@@ -2316,6 +2355,32 @@ const AdminDashboard = () => {
                                                                                                 </div>
                                                                                         </div>
                                                                                 )}
+                                                                                <div className="pt-6 border-t border-slate-100 mb-6 px-6 pb-2">
+                                                                                        <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                                                                                <Lock size={16} className="text-blue-500" />
+                                                                                                Reset Vendor Password
+                                                                                        </h4>
+                                                                                        <div className="flex gap-3">
+                                                                                                <input
+                                                                                                        type="text"
+                                                                                                        placeholder="Enter new password"
+                                                                                                        value={adminNewPassword}
+                                                                                                        onChange={(e) => setAdminNewPassword(e.target.value)}
+                                                                                                        className="flex-1 px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                                                                                />
+                                                                                                <button
+                                                                                                        type="button"
+                                                                                                        onClick={handleAdminResetPassword}
+                                                                                                        disabled={isResettingPassword || !adminNewPassword}
+                                                                                                        className="px-4 py-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-sm font-bold transition-colors disabled:opacity-50"
+                                                                                                >
+                                                                                                        {isResettingPassword ? 'Resetting...' : 'Reset'}
+                                                                                                </button>
+                                                                                        </div>
+                                                                                        <p className="text-[10px] text-slate-500 mt-2 italic">
+                                                                                                *This will change the vendor's password immediately. They will need to use the new password for their next login.
+                                                                                        </p>
+                                                                                </div>
                                                                         </div>
                                                                 </form>
                                                                 <div className="p-6 border-t border-slate-100 flex gap-3 justify-end bg-slate-50">

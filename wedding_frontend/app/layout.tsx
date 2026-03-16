@@ -39,6 +39,7 @@ import Footer from './components/Footer';
 import { AuthProvider } from './context/AuthContext';
 import GlobalWhatsApp from './components/GlobalWhatsApp';
 import { siteConfig } from '@/lib/constants';
+import SEOProvider from './components/SEOProvider';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const jsonLd = {
@@ -83,18 +84,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="hi" suppressHydrationWarning>
       <body>
         <AuthProvider>
-          {/* SEO Structured Data */}
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          />
-          <Navbar />
-          {children}
-          <Footer />
-          <Toaster position="top-center" />
+          <SEOProvider>
+            {/* SEO Structured Data */}
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            />
+            <Navbar />
+            {children}
+            <Footer />
+            <Toaster position="top-center" />
 
-          {/* Sticky WhatsApp CTA for Mobile */}
-          <GlobalWhatsApp />
+            {/* Sticky WhatsApp CTA for Mobile */}
+            <GlobalWhatsApp />
+          </SEOProvider>
         </AuthProvider>
       </body>
     </html >
