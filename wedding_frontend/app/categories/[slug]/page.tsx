@@ -32,6 +32,16 @@ const SLUG_TO_CATEGORY: Record<string, string> = {
          'pandit-ritual-services': 'Pandit & Ritual Services',
 };
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<import('next').Metadata> {
+         const { slug } = await params;
+         const categoryName = SLUG_TO_CATEGORY[slug] || 'Wedding Services';
+         
+         return {
+                  title: `${categoryName} in Ara & Bhojpur | UtsavMate`,
+                  description: `Find the best ${categoryName} in Ara, Bihar. Compare verified vendors, check portfolios, and book the perfect ${categoryName} for your wedding.`,
+         };
+}
+
 export default async function CategoryDynamicPage({ params }: { params: Promise<{ slug: string }> }) {
          const { slug } = await params;
 

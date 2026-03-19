@@ -212,7 +212,7 @@ const createVendor = async (req, res) => {
 // @route POST /api/vendors/admin-create
 const createVendorAdmin = async (req, res) => {
          try {
-                  const { businessName, ownerName, phone, serviceCategory, locationBlock } = req.body;
+                  const { businessName, ownerName, phone, serviceCategory, locationBlock, decorationTypes, eventsCovered, experienceYears } = req.body;
 
                   // Auto-generate credentials
                   const email = `${phone}@utsavmate.in`;
@@ -248,7 +248,10 @@ const createVendorAdmin = async (req, res) => {
                            serviceCategory,
                            location: { block: locationBlock, village: locationBlock, district: "Bhojpur", state: "Bihar" },
                            isVerified: true,
-                           role: 'vendor'
+                           role: 'vendor',
+                           decorationTypes: decorationTypes || [],
+                           eventsCovered: eventsCovered || [],
+                           experienceYears: Number(experienceYears) || 0
                   });
 
                   res.status(201).json({
@@ -320,8 +323,11 @@ const updateVendorAdmin = async (req, res) => {
                             deliverables,
                             turnaroundTime,
                             secondPhotographer,
-                            pricingPackages
-                   } = req.body;
+                            pricingPackages,
+                            decorationTypes,
+                            eventsCovered,
+                            experienceYears
+                    } = req.body;
 
                   const vendor = await Vendor.findById(id);
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
@@ -370,17 +376,21 @@ const updateVendorAdmin = async (req, res) => {
                            samagriArrangement: samagriArrangement || "",
                            feeStructure: typeof feeStructure === 'string' ? JSON.parse(feeStructure) : feeStructure,
                                                        certifications: certifications || "",
-                            yearsOfExperience: Number(yearsOfExperience) || 0,
-                            teamSize: teamSize || "",
-                            servicesOffered: typeof servicesOffered === 'string' ? JSON.parse(servicesOffered) : servicesOffered,
-                            photographyStyle: typeof photographyStyle === 'string' ? JSON.parse(photographyStyle) : photographyStyle,
-                            equipment: typeof equipment === 'string' ? JSON.parse(equipment) : equipment,
-                            coverageOptions: typeof coverageOptions === 'string' ? JSON.parse(coverageOptions) : coverageOptions,
-                            deliverables: typeof deliverables === 'string' ? JSON.parse(deliverables) : deliverables,
-                            turnaroundTime: turnaroundTime || "",
-                            secondPhotographer: secondPhotographer || "Not available",
-                            pricingPackages: typeof pricingPackages === 'string' ? JSON.parse(pricingPackages) : pricingPackages
-                   };
+                             yearsOfExperience: Number(yearsOfExperience) || 0,
+                             teamSize: teamSize || "",
+                             servicesOffered: typeof servicesOffered === 'string' ? JSON.parse(servicesOffered) : servicesOffered,
+                             photographyStyle: typeof photographyStyle === 'string' ? JSON.parse(photographyStyle) : photographyStyle,
+                             equipment: typeof equipment === 'string' ? JSON.parse(equipment) : equipment,
+                             coverageOptions: typeof coverageOptions === 'string' ? JSON.parse(coverageOptions) : coverageOptions,
+                             deliverables: typeof deliverables === 'string' ? JSON.parse(deliverables) : deliverables,
+                             turnaroundTime: turnaroundTime || "",
+                             secondPhotographer: secondPhotographer || "Not available",
+                             pricingPackages: typeof pricingPackages === 'string' ? JSON.parse(pricingPackages) : pricingPackages,
+                             // Decoration Specific Fields
+                             decorationTypes: typeof decorationTypes === 'string' ? JSON.parse(decorationTypes) : decorationTypes,
+                             eventsCovered: typeof eventsCovered === 'string' ? JSON.parse(eventsCovered) : eventsCovered,
+                             experienceYears: Number(experienceYears) || 0
+                    };
 
                   const updatedVendor = await Vendor.findByIdAndUpdate(id, updatedData, {
                            new: true,

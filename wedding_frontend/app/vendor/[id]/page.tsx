@@ -1,4 +1,4 @@
-// app/vendor/[id]/page.tsx
+import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
@@ -20,8 +20,8 @@ import ShareProfileButton from '../../components/vendor-profile/ShareProfileButt
 import WeddingCardsProfile from '../../components/vendor/profile/WeddingCardsProfile';
 import PanditProfile from '../../components/vendor/profile/PanditProfile';
 import PhotographyProfile from '../../components/vendor/profile/PhotographyProfile';
+import DecorationProfile from '../../components/vendor/profile/DecorationProfile';
 import CarVendorProfile from '../../components/CarVendorProfile';
-import { Helmet } from 'react-helmet-async';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
 
@@ -60,11 +60,35 @@ async function getVendor(id: string): Promise<Vendor | null> {
                            if (res.status === 404) return null;
                            throw new Error('Failed to fetch vendor details');
                   }
-                  return await res.json();
-         } catch (error) {
-                  console.error('Error fetching vendor:', error);
-                  return null;
+                   return await res.json();
+          } catch (error) {
+                   console.error('Error fetching vendor:', error);
+                   return null;
+          }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+         const resolvedParams = await params;
+         const vendor = await getVendor(resolvedParams.id);
+         
+         if (!vendor) {
+                  return {
+                           title: 'Vendor Not Found | UtsavMate',
+                  };
          }
+
+         const title = `${vendor.businessName} - Best ${vendor.serviceCategory} in ${vendor.location.district} | UtsavMate`;
+         const description = `Contact ${vendor.businessName} for premium ${vendor.serviceCategory} services in ${vendor.location.district}, Bhojpur. Verified vendor on UtsavMate. Book now for your wedding and special events.`;
+
+         return {
+                  title,
+                  description,
+                  openGraph: {
+                           title,
+                           description,
+                           images: vendor.portfolioImages?.[0] ? [{ url: vendor.portfolioImages[0] }] : [],
+                  },
+         };
 }
 
 export default async function VendorDetailsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -81,49 +105,31 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
          // Specialized View for Wedding Cards
          if (vendor.serviceCategory === 'Wedding Cards & Printing') {
                   return (
-                           <>
-                                    <Helmet>
-                                             <title>{title}</title>
-                                             <meta name="description" content={description} />
-                                    </Helmet>
-                                    <WeddingCardsProfile vendor={vendor} />
-                           </>
+                           <WeddingCardsProfile vendor={vendor} />
                   );
          }
 
          if (vendor.serviceCategory === 'Pandit & Ritual Services') {
                   return (
-                           <>
-                                    <Helmet>
-                                             <title>{title}</title>
-                                             <meta name="description" content={description} />
-                                    </Helmet>
-                                    <PanditProfile vendor={vendor} />
-                           </>
+                           <PanditProfile vendor={vendor} />
                   );
          }
 
          if (vendor.serviceCategory === 'Car & Vehicle Rent') {
                   return (
-                           <>
-                                    <Helmet>
-                                             <title>{title}</title>
-                                             <meta name="description" content={description} />
-                                    </Helmet>
-                                    <CarVendorProfile vendor={vendor} />
-                           </>
+                           <CarVendorProfile vendor={vendor} />
+                  );
+         }
+
+         if (vendor.serviceCategory === 'Decoration') {
+                  return (
+                           <DecorationProfile vendor={vendor} />
                   );
          }
 
          if (vendor.serviceCategory === 'Photography & Video') {
                   return (
-                           <>
-                                    <Helmet>
-                                             <title>{title}</title>
-                                             <meta name="description" content={description} />
-                                    </Helmet>
-                                    <PhotographyProfile vendor={vendor} />
-                           </>
+                           <PhotographyProfile vendor={vendor} />
                   );
          }
 
@@ -133,10 +139,6 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
 
          return (
                   <div className="min-h-screen bg-slate-50 relative pb-20 md:pb-12">
-                           <Helmet>
-                                    <title>{title}</title>
-                                    <meta name="description" content={description} />
-                           </Helmet>
                            <div className="pt-20"></div>
 
                            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

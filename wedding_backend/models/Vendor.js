@@ -267,53 +267,65 @@ const vendorSchema = new mongoose.Schema(
                                     'Engagement Shoot',
                                     'Maternity Shoot'
                            ]
-                  }],
-                  photographyStyle: [{
-                           type: String,
-                           enum: ['Candid', 'Traditional', 'Artistic', 'Documentary', 'Fashion']
-                  }],
-                  equipment: [{
-                           type: String,
-                           enum: ['DSLR Cameras', 'Mirrorless Cameras', 'Drone', 'Gimbal/Stabilizer', 'Studio Setup', 'Lighting Equipment']
-                  }],
-                  coverageOptions: [{
-                           type: String,
-                           enum: ['Full Day (12+ hours)', 'Half Day (6-8 hours)', 'Per Event Basis']
-                  }],
-                  deliverables: [{
-                           type: String,
-                           enum: [
-                                    'High-res Photos (Digital)',
-                                    'Printed Album',
-                                    'Photo Book',
-                                    'USB Drive with all photos',
-                                    'Video Highlights (3-5 mins)',
-                                    'Full Wedding Video',
-                                    'Raw Footage'
-                           ]
-                  }],
-                  turnaroundTime: String,
-                  secondPhotographer: {
-                           type: String,
-                           enum: ['Available at extra cost', 'Included in package', 'Not available']
-                  },
-                  pricingPackages: {
-                           startingPrice: Number,
-                           packages: [{
-                                    name: String,  // Silver, Gold, Platinum
-                                    description: String,
-                                    price: Number,
-                                    features: [String]
-                           }]
-                  },
-                  // Generic features & amenities, overridden for this category
-                  featuresAndAmenities: {
-                           type: Map,
-                           of: Boolean,
-                           default: {}
-                  }
-         },
-         { timestamps: true }
+                   }],
+                   photographyStyle: [{
+                            type: String,
+                            enum: ['Candid', 'Traditional', 'Artistic', 'Documentary', 'Fashion']
+                   }],
+                   equipment: [{
+                            type: String,
+                            enum: ['DSLR Cameras', 'Mirrorless Cameras', 'Drone', 'Gimbal/Stabilizer', 'Studio Setup', 'Lighting Equipment']
+                   }],
+                   coverageOptions: [{
+                            type: String,
+                            enum: ['Full Day (12+ hours)', 'Half Day (6-8 hours)', 'Per Event Basis']
+                   }],
+                   deliverables: [{
+                            type: String,
+                            enum: [
+                                     'High-res Photos (Digital)',
+                                     'Printed Album',
+                                     'Photo Book',
+                                     'USB Drive with all photos',
+                                     'Video Highlights (3-5 mins)',
+                                     'Full Wedding Video',
+                                     'Raw Footage'
+                            ]
+                   }],
+                   turnaroundTime: String,
+                   secondPhotographer: {
+                            type: String,
+                            enum: ['Available at extra cost', 'Included in package', 'Not available']
+                   },
+                   pricingPackages: {
+                            startingPrice: Number,
+                            packages: [{
+                                     name: String,  // Silver, Gold, Platinum
+                                     description: String,
+                                     price: Number,
+                                     features: [String]
+                            }]
+                   },
+
+                   // Decoration specific fields
+                   decorationTypes: [{
+                            type: String,
+                            enum: ['Floral', 'Theme Based', 'Lighting & Truss', 'Balloon Decor', 'Traditional', 'Modern/Minimalist']
+                   }],
+                   eventsCovered: [{
+                            type: String,
+                            enum: ['Wedding', 'Reception', 'Haldi & Mehendi', 'Sangeet', 'Corporate Events', 'Birthdays']
+                   }],
+                   experienceYears: Number,
+
+                   // Generic features & amenities, overridden for this category
+                   featuresAndAmenities: {
+                            type: Map,
+                            of: Boolean,
+                            default: {}
+                   }
+          },
+          { timestamps: true }
 );
 
 // Pre-save hook to generate slug

@@ -8,7 +8,10 @@ const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
                   ownerName: '',
                   phone: '',
                   serviceCategory: '',
-                  locationBlock: ''
+                  locationBlock: '',
+                  decorationTypes: [],
+                  eventsCovered: [],
+                  experienceYears: ''
          });
          const [isSubmitting, setIsSubmitting] = useState(false);
          const [successData, setSuccessData] = useState(null);
@@ -37,7 +40,10 @@ const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
                            ownerName: '',
                            phone: '',
                            serviceCategory: '',
-                           locationBlock: ''
+                           locationBlock: '',
+                           decorationTypes: [],
+                           eventsCovered: [],
+                           experienceYears: ''
                   });
                   setSuccessData(null);
                   onClose();
@@ -170,6 +176,61 @@ const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
                                                                                  </div>
                                                                         </div>
                                                                </div>
+
+                                                               {formData.serviceCategory === 'Decoration' && (
+                                                                        <div className="p-4 bg-pink-50 rounded-xl border border-pink-100 space-y-4 animate-in fade-in slide-in-from-top-1">
+                                                                                 <div>
+                                                                                          <label className="block text-[10px] font-bold text-pink-700 uppercase mb-2">Decoration Types</label>
+                                                                                          <div className="flex flex-wrap gap-2">
+                                                                                                   {['Floral', 'Theme Based', 'Lighting & Truss', 'Balloon Decor', 'Traditional', 'Modern/Minimalist'].map(type => (
+                                                                                                            <label key={type} className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-full border border-pink-100 cursor-pointer hover:border-pink-200">
+                                                                                                                     <input
+                                                                                                                              type="checkbox"
+                                                                                                                              checked={formData.decorationTypes?.includes(type)}
+                                                                                                                              onChange={(e) => {
+                                                                                                                                       const prev = formData.decorationTypes || [];
+                                                                                                                                       const next = e.target.checked ? [...prev, type] : prev.filter(t => t !== type);
+                                                                                                                                       setFormData({ ...formData, decorationTypes: next });
+                                                                                                                              }}
+                                                                                                                              className="w-3 h-3 rounded text-pink-600 focus:ring-pink-500"
+                                                                                                                     />
+                                                                                                                     <span className="text-[10px] font-medium text-slate-700">{type}</span>
+                                                                                                            </label>
+                                                                                                   ))}
+                                                                                          </div>
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-[10px] font-bold text-pink-700 uppercase mb-2">Events Covered</label>
+                                                                                          <div className="flex flex-wrap gap-2">
+                                                                                                   {['Wedding', 'Reception', 'Haldi & Mehendi', 'Sangeet', 'Corporate Events', 'Birthdays'].map(event => (
+                                                                                                            <label key={event} className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-full border border-pink-100 cursor-pointer hover:border-pink-200">
+                                                                                                                     <input
+                                                                                                                              type="checkbox"
+                                                                                                                              checked={formData.eventsCovered?.includes(event)}
+                                                                                                                              onChange={(e) => {
+                                                                                                                                       const prev = formData.eventsCovered || [];
+                                                                                                                                       const next = e.target.checked ? [...prev, event] : prev.filter(ev => ev !== event);
+                                                                                                                                       setFormData({ ...formData, eventsCovered: next });
+                                                                                                                              }}
+                                                                                                                              className="w-3 h-3 rounded text-pink-600 focus:ring-pink-500"
+                                                                                                                     />
+                                                                                                                     <span className="text-[10px] font-medium text-slate-700">{event}</span>
+                                                                                                            </label>
+                                                                                                   ))}
+                                                                                          </div>
+                                                                                 </div>
+                                                                                 <div>
+                                                                                          <label className="block text-[10px] font-bold text-pink-700 uppercase mb-1">Experience Years</label>
+                                                                                          <input
+                                                                                                   type="number"
+                                                                                                   className="w-full px-3 py-1.5 border border-pink-100 rounded-lg outline-none text-xs"
+                                                                                                   placeholder="e.g. 5"
+                                                                                                   value={formData.experienceYears}
+                                                                                                   onChange={(e) => setFormData({ ...formData, experienceYears: e.target.value })}
+                                                                                          />
+                                                                                 </div>
+                                                                        </div>
+                                                               )}
 
                                                                <button
                                                                         type="submit"

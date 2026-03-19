@@ -1,14 +1,15 @@
+import { Metadata } from 'next';
 import Link from 'next/link';
 import CategoryGrid from '../components/CategoryGrid';
-import { Helmet } from 'react-helmet-async';
+
+export const metadata: Metadata = {
+         title: 'Browse Wedding Categories in Ara | UtsavMate',
+         description: 'Explore various wedding service categories in Ara and Bhojpur. From Marriage Halls to Makeup Artists, find everything you need for your wedding.',
+};
 
 export default function CategoriesPage() {
          return (
                   <div className="min-h-[calc(100vh-64px)] bg-slate-50 flex flex-col">
-                           <Helmet>
-                                    <title>Browse Wedding Categories in Ara | UtsavMate</title>
-                                    <meta name="description" content="Explore various wedding service categories in Ara and Bhojpur. From Marriage Halls to Makeup Artists, find everything you need for your wedding." />
-                           </Helmet>
 
 
                            <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-12 md:py-20">

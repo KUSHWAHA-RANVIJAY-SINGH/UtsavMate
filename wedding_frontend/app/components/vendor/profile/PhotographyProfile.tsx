@@ -23,6 +23,7 @@ import {
          LucideIcon
 } from 'lucide-react';
 import LightboxGallery from '../../LightboxGallery';
+import SharePopup from '../../vendor-profile/SharePopup';
 import { Vendor } from '../../VendorCard';
 
 interface PhotographyProfileProps {
@@ -50,6 +51,7 @@ interface PhotographyProfileProps {
 
 export default function PhotographyProfile({ vendor }: PhotographyProfileProps) {
          const [isPhoneRevealed, setIsPhoneRevealed] = useState(false);
+         const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
          useEffect(() => {
                   const revealed = sessionStorage.getItem(`phone_revealed_${vendor._id}`);
@@ -307,14 +309,27 @@ export default function PhotographyProfile({ vendor }: PhotographyProfileProps) 
                                                                         </div>
                                                                         <h4 className="font-black text-slate-900 mb-2 uppercase tracking-tight">Share Artist Profile</h4>
                                                                         <p className="text-slate-500 text-xs font-bold mb-6 leading-relaxed uppercase tracking-tighter">ARA'S TOP RATED PHOTOGRAPHER</p>
-                                                                        <button className="w-full bg-white text-slate-900 font-bold py-4 rounded-2xl border border-rose-200 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all flex items-center justify-center gap-2 shadow-sm group active:scale-95">
-                                                                                 <Share2 size={18} className="group-hover:animate-pulse" /> COPY PROFILE LINK
+                                                                        <button 
+                                                                                 onClick={() => setIsShareModalOpen(true)}
+                                                                                 className="w-full bg-white text-slate-900 font-bold py-4 rounded-2xl border border-rose-200 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all flex items-center justify-center gap-2 shadow-sm group active:scale-95"
+                                                                        >
+                                                                                 <Share2 size={18} className="group-hover:animate-pulse" /> Share Profile
                                                                         </button>
-                                                               </div>
-                                                      </div>
-                                             </div>
-                                    </div>
-                           </main>
+                                                                </div>
+                                                       </div>
+                                              </div>
+                                     </div>
+                            </main>
+
+                           <SharePopup
+                                    isOpen={isShareModalOpen}
+                                    onClose={() => setIsShareModalOpen(false)}
+                                    vendorName={vendor.businessName}
+                                    vendorDistrict={vendor.location?.district}
+                                    vendorPrice={vendor.pricingStartingAt}
+                                    slug={vendor.slug}
+                                    vendorId={vendor._id}
+                           />
                   </div>
          );
 }

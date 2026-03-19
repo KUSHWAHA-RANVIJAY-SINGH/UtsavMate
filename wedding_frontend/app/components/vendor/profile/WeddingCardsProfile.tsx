@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, CheckCircle2, QrCode, Monitor, Mail, Phone, Share2, ClipboardList, Zap } from 'lucide-react';
 import LightboxGallery from '../../LightboxGallery';
 import CustomRequestModal from '../../CustomRequestModal';
+import SharePopup from '../../vendor-profile/SharePopup';
 import { Vendor } from '../../VendorCard';
 
 interface WeddingCardProfileViewProps {
@@ -28,6 +29,7 @@ interface WeddingCardProfileViewProps {
 export default function WeddingCardsProfile({ vendor }: WeddingCardProfileViewProps) {
          const [isModalOpen, setIsModalOpen] = useState(false);
          const [isPhoneRevealed, setIsPhoneRevealed] = useState(false);
+         const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
          useEffect(() => {
                   const revealed = sessionStorage.getItem(`phone_revealed_${vendor._id}`);
@@ -251,8 +253,11 @@ export default function WeddingCardsProfile({ vendor }: WeddingCardProfileViewPr
                                                                         </div>
                                                                         <h4 className="font-bold text-slate-900 mb-2">Share this Artist</h4>
                                                                         <p className="text-slate-500 text-sm mb-6 leading-relaxed">Know someone who&apos;s looking for perfect wedding cards in Ara?</p>
-                                                                        <button className="w-full bg-white text-slate-900 font-bold py-3 rounded-xl border border-amber-200 hover:bg-amber-100 transition-colors flex items-center justify-center gap-2">
-                                                                                 <Share2 size={18} /> Copy Link
+                                                                        <button 
+                                                                                 onClick={() => setIsShareModalOpen(true)}
+                                                                                 className="w-full bg-white text-slate-900 font-bold py-3 rounded-xl border border-amber-200 hover:bg-amber-100 transition-colors flex items-center justify-center gap-2"
+                                                                        >
+                                                                                 <Share2 size={18} /> Share Profile
                                                                         </button>
                                                                </div>
                                                       </div>
@@ -260,6 +265,15 @@ export default function WeddingCardsProfile({ vendor }: WeddingCardProfileViewPr
                                     </div>
                            </main>
 
+                           <SharePopup
+                                    isOpen={isShareModalOpen}
+                                    onClose={() => setIsShareModalOpen(false)}
+                                    vendorName={vendor.businessName}
+                                    vendorDistrict={vendor.location?.district}
+                                    vendorPrice={vendor.pricingStartingAt}
+                                    slug={vendor.slug}
+                                    vendorId={vendor._id}
+                           />
                            {/* Render the Custom Modal outside layout bounds */}
                            <CustomRequestModal
                                     isOpen={isModalOpen}

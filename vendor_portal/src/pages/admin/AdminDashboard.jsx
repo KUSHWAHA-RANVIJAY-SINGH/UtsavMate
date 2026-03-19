@@ -53,6 +53,43 @@ const AVAILABILITY_OPTIONS = ['Full Time', 'Weekends Only', 'Evenings Only', 'Fl
 const SERVICE_AREAS_PANDIT = ['Ara City', 'Bhojpur District', 'Nearby Villages', 'Will travel to other cities'];
 const SAMAGRI_OPTIONS = ['I provide all samagri', 'Family needs to arrange', 'Partially provided'];
 
+const DECORATION_TYPES = ['Floral', 'Theme Based', 'Lighting & Truss', 'Balloon Decor', 'Traditional', 'Modern/Minimalist'];
+const DECORATION_EVENTS = ['Wedding', 'Reception', 'Haldi & Mehendi', 'Sangeet', 'Corporate Events', 'Birthdays'];
+
+// Photography Constants
+const SERVICES_PHOTO = [
+	'Wedding Photography',
+	'Pre-wedding Shoot',
+	'Candid Photography',
+	'Traditional Photography',
+	'Cinematography (Videography)',
+	'Drone Shots',
+	'Album Design',
+	'Same-day Edit',
+	'Engagement Shoot',
+	'Maternity Shoot'
+];
+const STYLES_PHOTO = ['Candid', 'Traditional', 'Artistic', 'Documentary', 'Fashion'];
+const EQUIPMENT_PHOTO = ['DSLR Cameras', 'Mirrorless Cameras', 'Drone', 'Gimbal/Stabilizer', 'Studio Setup', 'Lighting Equipment'];
+const COVERAGE_PHOTO = ['Full Day (12+ hours)', 'Half Day (6-8 hours)', 'Per Event Basis'];
+const DELIVERABLES_PHOTO = [
+	'High-res Photos (Digital)',
+	'Printed Album',
+	'Photo Book',
+	'USB Drive with all photos',
+	'Video Highlights (3-5 mins)',
+	'Full Wedding Video',
+	'Raw Footage'
+];
+const SECOND_PHOTOGRAPHER_OPTS = ['Available at extra cost', 'Included in package', 'Not available'];
+
+// Wedding Cards Constants
+const PAPER_OPTIONS = ['Matt', 'Glossy', 'Handmade', 'Textured', 'Recycled'];
+const SIZE_OPTIONS = ['5x7', '6x8', '7x9', 'Custom'];
+const FORMATS_OFFERED = ['MP4', 'GIF', 'SVG', 'PDF', 'Animated Video'];
+const ADDITIONAL_SERVICES = ['Envelope Printing', 'Address Printing', 'Return Gifts', 'Shipping Available', 'Rush Orders Available'];
+
+
 const AdminDashboard = () => {
         const { logout, user, API_BASE } = useAuth();
         const navigate = useNavigate();
@@ -416,6 +453,20 @@ const AdminDashboard = () => {
 
         const handleEditClick = (vendor) => {
                 setEditingVendor(vendor);
+
+                const safeParse = (data, fallback) => {
+                        if (!data) return fallback;
+                        if (typeof data === 'string' && (data.startsWith('[') || data.startsWith('{'))) {
+                                try {
+                                        return JSON.parse(data);
+                                } catch (e) {
+                                        console.error("Error parsing field:", e);
+                                        return data || fallback;
+                                }
+                        }
+                        return data;
+                };
+
                 setEditFormData({
                         businessName: vendor.businessName || '',
                         ownerName: vendor.ownerName || '',
@@ -428,43 +479,77 @@ const AdminDashboard = () => {
                         pricingStartingAt: vendor.pricingStartingAt || '',
                         primaryVehicleName: vendor.primaryVehicleName || '',
                         vehicleType: vendor.vehicleType || 'Others',
-                        vehicleDetails: vendor.vehicleDetails || {
+                        vehicleDetails: safeParse(vendor.vehicleDetails, {
                                 seatingCapacity: '5 Seater',
                                 acAvailable: 'AC Available',
                                 driverIncluded: 'Yes',
                                 decorationPolicy: "Customer's Choice"
-                        },
-                        vehiclePricing: vendor.vehiclePricing || {
+                        }),
+                        vehiclePricing: safeParse(vendor.vehiclePricing, {
                                 localPackage: { price: '', hoursIncluded: 12, kmIncluded: 50 },
                                 outstation: { perKmRate: '', minKmPerDay: 250 },
                                 extras: { tollAndParkingExtra: true, driverNightChargeExtra: true }
-                        },
-                        hallDetails: vendor.hallDetails || {
+                        }),
+                        hallDetails: safeParse(vendor.hallDetails, {
                                 guestCapacity: 'Upto 500 Guests',
                                 roomsAvailable: '',
                                 parkingSpace: 'No Parking',
                                 cateringPolicy: 'Outside Catering Allowed'
-                        },
+                        }),
                         pricingType: vendor.pricingType || 'Fixed',
                         vegPlatePrice: vendor.vegPlatePrice || '',
                         nonVegPlatePrice: vendor.nonVegPlatePrice || '',
                         // Pandit specific fields
                         experience: vendor.experience || '',
-                        languages: vendor.languages || [],
-                        rituals: vendor.rituals || [],
+                        languages: safeParse(vendor.languages, []),
+                        rituals: safeParse(vendor.rituals, []),
                         vedShakha: vendor.vedShakha || 'None',
                         availability: vendor.availability || 'Flexible',
-                        serviceArea: vendor.serviceArea || [],
+                        serviceArea: safeParse(vendor.serviceArea, []),
                         travelCharges: vendor.travelCharges || '',
                         samagriArrangement: vendor.samagriArrangement || 'Family needs to arrange',
-                        feeStructure: vendor.feeStructure || {
+                        feeStructure: safeParse(vendor.feeStructure, {
                                 startingPrice: '',
                                 weddingPujaRange: '',
                                 grihaPraveshRange: '',
                                 otherRituals: ''
-                        },
-                        certifications: vendor.certifications || ''
+                        }),
+                        certifications: vendor.certifications || '',
+                        // Decoration specific fields
+                        decorationTypes: safeParse(vendor.decorationTypes, []),
+                        eventsCovered: safeParse(vendor.eventsCovered, []),
+                        experienceYears: vendor.experienceYears || '',
+                        // Photography specific fields
+                        yearsOfExperience: vendor.yearsOfExperience || '',
+                        teamSize: vendor.teamSize || '',
+                        servicesOffered: safeParse(vendor.servicesOffered, []),
+                        photographyStyle: safeParse(vendor.photographyStyle, []),
+                        equipment: safeParse(vendor.equipment, []),
+                        coverageOptions: safeParse(vendor.coverageOptions, []),
+                        secondPhotographer: vendor.secondPhotographer || 'Not available',
+                        deliverables: safeParse(vendor.deliverables, []),
+                        turnaroundTime: vendor.turnaroundTime || '',
+                        pricingPackages: safeParse(vendor.pricingPackages, {
+                                startingPrice: '',
+                                packages: []
+                        }),
+                        // Wedding Cards specific fields
+                        cardTypesOffered: safeParse(vendor.cardTypesOffered, []),
+                        printedCardsDetails: safeParse(vendor.printedCardsDetails, {
+                                minOrderQuantity: '',
+                                pricePer100: '',
+                                paperOptions: [],
+                                sizeOptions: []
+                        }),
+                        digitalInvitesDetails: safeParse(vendor.digitalInvitesDetails, {
+                                startingPrice: '',
+                                customDesignAvailable: false,
+                                formatsOffered: []
+                        }),
+                        additionalServices: safeParse(vendor.additionalServices, []),
+                        responseTime: vendor.responseTime || ''
                 });
+
                 setExistingGallery(vendor.portfolioImages || []);
                 setSelectedFiles([]);
                 setImagePreviews([]);
@@ -504,6 +589,31 @@ const AdminDashboard = () => {
                 formData.append('samagriArrangement', editFormData.samagriArrangement || 'Family needs to arrange');
                 formData.append('feeStructure', JSON.stringify(editFormData.feeStructure || {}));
                 formData.append('certifications', editFormData.certifications || '');
+
+                // Decoration specific fields
+                formData.append('decorationTypes', JSON.stringify(editFormData.decorationTypes || []));
+                formData.append('eventsCovered', JSON.stringify(editFormData.eventsCovered || []));
+                formData.append('experienceYears', editFormData.experienceYears || 0);
+
+                // Photography specific fields
+                formData.append('yearsOfExperience', editFormData.yearsOfExperience || '');
+                formData.append('teamSize', editFormData.teamSize || '');
+                formData.append('servicesOffered', JSON.stringify(editFormData.servicesOffered || []));
+                formData.append('photographyStyle', JSON.stringify(editFormData.photographyStyle || []));
+                formData.append('equipment', JSON.stringify(editFormData.equipment || []));
+                formData.append('coverageOptions', JSON.stringify(editFormData.coverageOptions || []));
+                formData.append('secondPhotographer', editFormData.secondPhotographer || 'Not available');
+                formData.append('deliverables', JSON.stringify(editFormData.deliverables || []));
+                formData.append('turnaroundTime', editFormData.turnaroundTime || '');
+                formData.append('pricingPackages', JSON.stringify(editFormData.pricingPackages || { startingPrice: '', packages: [] }));
+
+                // Wedding Cards specific fields
+                formData.append('cardTypesOffered', JSON.stringify(editFormData.cardTypesOffered || []));
+                formData.append('printedCardsDetails', JSON.stringify(editFormData.printedCardsDetails || {}));
+                formData.append('digitalInvitesDetails', JSON.stringify(editFormData.digitalInvitesDetails || {}));
+                formData.append('additionalServices', JSON.stringify(editFormData.additionalServices || []));
+                formData.append('responseTime', editFormData.responseTime || '');
+
 
                 // Add existing gallery images as JSON string
                 formData.append('existingGallery', JSON.stringify(existingGallery));
@@ -2222,6 +2332,539 @@ const AdminDashboard = () => {
                                                                                         </div>
                                                                                 </div>
                                                                         )}
+
+                                                                        {editFormData.serviceCategory === 'Decoration' && (
+                                                                                <div className="p-4 bg-pink-50 rounded-xl border border-pink-100 space-y-6 animate-in fade-in slide-in-from-top-1 mb-6">
+                                                                                        <h4 className="text-xs font-black text-pink-700 uppercase tracking-widest flex items-center gap-2">
+                                                                                                <div className="w-1.5 h-1.5 rounded-full bg-pink-500"></div>
+                                                                                                Decoration Details
+                                                                                        </h4>
+
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Years of Experience</label>
+                                                                                                        <input
+                                                                                                                type="number"
+                                                                                                                value={editFormData.experienceYears}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, experienceYears: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. 5"
+                                                                                                        />
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Decoration Types</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {DECORATION_TYPES.map(type => (
+                                                                                                                <label key={type} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-pink-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.decorationTypes?.includes(type)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.decorationTypes || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, type]
+                                                                                                                                                : prev.filter(t => t !== type);
+                                                                                                                                        setEditFormData({ ...editFormData, decorationTypes: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-pink-600 focus:ring-pink-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{type}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Events Covered</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {DECORATION_EVENTS.map(event => (
+                                                                                                                <label key={event} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-pink-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.eventsCovered?.includes(event)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.eventsCovered || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, event]
+                                                                                                                                                : prev.filter(ev => ev !== event);
+                                                                                                                                        setEditFormData({ ...editFormData, eventsCovered: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-pink-600 focus:ring-pink-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{event}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+                                                                                </div>
+                                                                        )}
+
+                                                                        {editFormData.serviceCategory === 'Photography & Video' && (
+                                                                                <div className="p-4 bg-purple-50 rounded-xl border border-purple-100 space-y-6 animate-in fade-in slide-in-from-top-1 mb-6">
+                                                                                        <h4 className="text-xs font-black text-purple-700 uppercase tracking-widest flex items-center gap-2">
+                                                                                                <div className="w-1.5 h-1.5 rounded-full bg-purple-500"></div>
+                                                                                                Photography & Video Details
+                                                                                        </h4>
+
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Years of Experience</label>
+                                                                                                        <input
+                                                                                                                type="number"
+                                                                                                                value={editFormData.yearsOfExperience}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, yearsOfExperience: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. 8"
+                                                                                                        />
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Team Size</label>
+                                                                                                        <input
+                                                                                                                type="text"
+                                                                                                                value={editFormData.teamSize}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, teamSize: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. 5 members"
+                                                                                                        />
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Starting Price (₹)</label>
+                                                                                                        <input
+                                                                                                                type="number"
+                                                                                                                value={editFormData.pricingPackages?.startingPrice}
+                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                        ...editFormData,
+                                                                                                                        pricingPackages: { ...editFormData.pricingPackages, startingPrice: e.target.value },
+                                                                                                                        pricingStartingAt: e.target.value
+                                                                                                                })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold"
+                                                                                                                placeholder="e.g. 25000"
+                                                                                                        />
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Services Offered</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {SERVICES_PHOTO.map(service => (
+                                                                                                                <label key={service} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-purple-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.servicesOffered?.includes(service)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.servicesOffered || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, service]
+                                                                                                                                                : prev.filter(s => s !== service);
+                                                                                                                                        setEditFormData({ ...editFormData, servicesOffered: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{service}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Photography Style</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {STYLES_PHOTO.map(style => (
+                                                                                                                <label key={style} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-purple-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.photographyStyle?.includes(style)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.photographyStyle || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, style]
+                                                                                                                                                : prev.filter(s => s !== style);
+                                                                                                                                        setEditFormData({ ...editFormData, photographyStyle: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{style}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Equipment Used</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {EQUIPMENT_PHOTO.map(item => (
+                                                                                                                <label key={item} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-purple-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.equipment?.includes(item)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.equipment || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, item]
+                                                                                                                                                : prev.filter(i => i !== item);
+                                                                                                                                        setEditFormData({ ...editFormData, equipment: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{item}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Second Photographer</label>
+                                                                                                        <select
+                                                                                                                value={editFormData.secondPhotographer}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, secondPhotographer: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+                                                                                                        >
+                                                                                                                {SECOND_PHOTOGRAPHER_OPTS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                                                                                                        </select>
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Turnaround Time</label>
+                                                                                                        <input
+                                                                                                                type="text"
+                                                                                                                value={editFormData.turnaroundTime}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, turnaroundTime: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. 4-6 weeks"
+                                                                                                        />
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                         <div className="mt-8 mb-6">
+                                                                                                 <div className="flex items-center gap-2 mb-6 px-1">
+                                                                                                         <div className="w-1.5 h-6 bg-purple-600 rounded-full"></div>
+                                                                                                         <label className="text-xs font-black text-slate-800 uppercase tracking-widest">Photography Package Pricing</label>
+                                                                                                 </div>
+                                                                                                 
+                                                                                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                                                                                         {['Silver', 'Gold', 'Platinum'].map((pkgName) => {
+                                                                                                                 const pkgIndex = editFormData.pricingPackages?.packages?.findIndex(p => p.name === pkgName);
+                                                                                                                 const pkg = (pkgIndex !== undefined && pkgIndex !== -1) ? editFormData.pricingPackages.packages[pkgIndex] : { name: pkgName, price: '' };
+
+                                                                                                                 const themeColors = {
+                                                                                                                         'Silver': 'from-slate-600 to-slate-700',
+                                                                                                                         'Gold': 'from-amber-400 to-amber-600',
+                                                                                                                         'Platinum': 'from-purple-600 to-purple-800'
+                                                                                                                 };
+
+                                                                                                                 return (
+                                                                                                                         <div key={pkgName} className="bg-white rounded-3xl border-2 border-slate-100 shadow-sm overflow-hidden flex flex-col group hover:border-purple-400/30 hover:shadow-xl hover:shadow-purple-500/5 transition-all duration-500">
+                                                                                                                                 <div className={`h-1.5 w-full bg-gradient-to-r ${themeColors[pkgName]}`}></div>
+                                                                                                                                 <div className="p-6 flex flex-col items-center">
+                                                                                                                                         <div className="flex items-center gap-2 mb-6">
+                                                                                                                                                 <span className={`text-[10px] font-black tracking-[0.2em] uppercase ${pkgName === 'Silver' ? 'text-slate-500' : pkgName === 'Gold' ? 'text-amber-500' : 'text-purple-600'}`}>{pkgName} Plan</span>
+                                                                                                                                         </div>
+                                                                                                                                         
+                                                                                                                                         <div className="relative w-full flex items-center justify-center">
+                                                                                                                                                 <span className="text-slate-300 font-black text-2xl mr-2 pointer-events-none group-focus-within:text-purple-500 transition-colors">₹</span>
+                                                                                                                                                 <input
+                                                                                                                                                         type="number"
+                                                                                                                                                         placeholder="0"
+                                                                                                                                                         value={pkg.price || ''}
+                                                                                                                                                         onChange={(e) => {
+                                                                                                                                                                 const newPackages = [...(editFormData.pricingPackages?.packages || [])];
+                                                                                                                                                                 const currentPkgIndex = newPackages.findIndex(p => p.name === pkgName);
+                                                                                                                                                                 if (currentPkgIndex !== -1) {
+                                                                                                                                                                         newPackages[currentPkgIndex] = { ...newPackages[currentPkgIndex], price: e.target.value };
+                                                                                                                                                                 } else {
+                                                                                                                                                                         newPackages.push({
+                                                                                                                                                                                 name: pkgName,
+                                                                                                                                                                                 price: e.target.value,
+                                                                                                                                                                                 description: pkgName === 'Silver' ? 'Essential wedding coverage' : pkgName === 'Gold' ? 'Premium coverage with albums' : 'Full cinematic experience',
+                                                                                                                                                                                 features: []
+                                                                                                                                                                         });
+                                                                                                                                                                 }
+                                                                                                                                                                 setEditFormData({
+                                                                                                                                                                         ...editFormData,
+                                                                                                                                                                         pricingPackages: { ...editFormData.pricingPackages, packages: newPackages }
+                                                                                                                                                                 });
+                                                                                                                                                         }}
+                                                                                                                                                         className="w-[120px] text-4xl font-black text-slate-800 text-center bg-transparent border-b-2 border-transparent focus:border-purple-500 outline-none transition-all duration-300 placeholder:text-slate-100 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                                                                                                                 />
+                                                                                                                                         </div>
+                                                                                                                                         
+                                                                                                                                         <div className="mt-6 flex items-center gap-2 px-3 py-1 bg-slate-50 rounded-full border border-slate-100 group-focus-within:bg-purple-50 group-focus-within:border-purple-100 transition-all">
+                                                                                                                                                 <span className="text-[10px] font-bold text-slate-400 group-focus-within:text-purple-400 uppercase tracking-tighter">Enter Price</span>
+                                                                                                                                         </div>
+                                                                                                                                 </div>
+                                                                                                                         </div>
+                                                                                                                 );
+                                                                                                         })}
+                                                                                                 </div>
+                                                                                         </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Coverage Options</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {COVERAGE_PHOTO.map(opt => (
+                                                                                                                <label key={opt} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-purple-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.coverageOptions?.includes(opt)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.coverageOptions || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, opt]
+                                                                                                                                                : prev.filter(o => o !== opt);
+                                                                                                                                        setEditFormData({ ...editFormData, coverageOptions: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{opt}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Deliverables</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {DELIVERABLES_PHOTO.map(item => (
+                                                                                                                <label key={item} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-purple-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.deliverables?.includes(item)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.deliverables || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, item]
+                                                                                                                                                : prev.filter(i => i !== item);
+                                                                                                                                        setEditFormData({ ...editFormData, deliverables: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{item}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+                                                                                </div>
+                                                                        )}
+
+                                                                        {editFormData.serviceCategory === 'Wedding Cards & Printing' && (
+                                                                                <div className="p-4 bg-indigo-50 rounded-xl border border-indigo-100 space-y-6 animate-in fade-in slide-in-from-top-1 mb-6">
+                                                                                        <h4 className="text-xs font-black text-indigo-700 uppercase tracking-widest flex items-center gap-2">
+                                                                                                <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
+                                                                                                Wedding Cards Details
+                                                                                        </h4>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Card Types Offered</label>
+                                                                                                <div className="flex flex-wrap gap-4">
+                                                                                                        {['printed', 'digital', 'both'].map(type => (
+                                                                                                                <label key={type} className="flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-full border border-slate-200 hover:border-indigo-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.cardTypesOffered?.includes(type)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.cardTypesOffered || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, type]
+                                                                                                                                                : prev.filter(t => t !== type);
+                                                                                                                                        setEditFormData({ ...editFormData, cardTypesOffered: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700 capitalize">{type} Cards</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        {(editFormData.cardTypesOffered?.includes('printed') || editFormData.cardTypesOffered?.includes('both')) && (
+                                                                                                <div className="space-y-4 pt-4 border-t border-indigo-100">
+                                                                                                        <h5 className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">Printed Cards Details</h5>
+                                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                                <div>
+                                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Min Order Quantity</label>
+                                                                                                                        <input
+                                                                                                                                type="number"
+                                                                                                                                value={editFormData.printedCardsDetails?.minOrderQuantity}
+                                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                                        ...editFormData,
+                                                                                                                                        printedCardsDetails: { ...editFormData.printedCardsDetails, minOrderQuantity: e.target.value }
+                                                                                                                                })}
+                                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                                placeholder="e.g. 100"
+                                                                                                                        />
+                                                                                                                </div>
+                                                                                                                <div>
+                                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Price per 100 Cards (₹)</label>
+                                                                                                                        <input
+                                                                                                                                type="number"
+                                                                                                                                value={editFormData.printedCardsDetails?.pricePer100}
+                                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                                        ...editFormData,
+                                                                                                                                        printedCardsDetails: { ...editFormData.printedCardsDetails, pricePer100: e.target.value }
+                                                                                                                                })}
+                                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                                placeholder="e.g. 1500"
+                                                                                                                        />
+                                                                                                                </div>
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Paper Options</label>
+                                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                                        {PAPER_OPTIONS.map(opt => (
+                                                                                                                                <label key={opt} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-indigo-300 transition-colors">
+                                                                                                                                        <input
+                                                                                                                                                type="checkbox"
+                                                                                                                                                checked={editFormData.printedCardsDetails?.paperOptions?.includes(opt)}
+                                                                                                                                                onChange={(e) => {
+                                                                                                                                                        const prev = editFormData.printedCardsDetails?.paperOptions || [];
+                                                                                                                                                        const next = e.target.checked ? [...prev, opt] : prev.filter(o => o !== opt);
+                                                                                                                                                        setEditFormData({
+                                                                                                                                                                ...editFormData,
+                                                                                                                                                                printedCardsDetails: { ...editFormData.printedCardsDetails, paperOptions: next }
+                                                                                                                                                        });
+                                                                                                                                                }}
+                                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                                                                                                        />
+                                                                                                                                        <span className="text-xs font-medium text-slate-700">{opt}</span>
+                                                                                                                                </label>
+                                                                                                                        ))}
+                                                                                                                </div>
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Size Options</label>
+                                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                                        {SIZE_OPTIONS.map(opt => (
+                                                                                                                                <label key={opt} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-indigo-300 transition-colors">
+                                                                                                                                        <input
+                                                                                                                                                type="checkbox"
+                                                                                                                                                checked={editFormData.printedCardsDetails?.sizeOptions?.includes(opt)}
+                                                                                                                                                onChange={(e) => {
+                                                                                                                                                        const prev = editFormData.printedCardsDetails?.sizeOptions || [];
+                                                                                                                                                        const next = e.target.checked ? [...prev, opt] : prev.filter(o => o !== opt);
+                                                                                                                                                        setEditFormData({
+                                                                                                                                                                ...editFormData,
+                                                                                                                                                                printedCardsDetails: { ...editFormData.printedCardsDetails, sizeOptions: next }
+                                                                                                                                                        });
+                                                                                                                                                }}
+                                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                                                                                                        />
+                                                                                                                                        <span className="text-xs font-medium text-slate-700">{opt}</span>
+                                                                                                                                </label>
+                                                                                                                        ))}
+                                                                                                                </div>
+                                                                                                        </div>
+                                                                                                </div>
+                                                                                        )}
+
+                                                                                        {(editFormData.cardTypesOffered?.includes('digital') || editFormData.cardTypesOffered?.includes('both')) && (
+                                                                                                <div className="space-y-4 pt-4 border-t border-indigo-100">
+                                                                                                        <h5 className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">Digital Invitations Details</h5>
+                                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                                                                <div>
+                                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Starting Price (₹)</label>
+                                                                                                                        <input
+                                                                                                                                type="number"
+                                                                                                                                value={editFormData.digitalInvitesDetails?.startingPrice}
+                                                                                                                                onChange={(e) => setEditFormData({
+                                                                                                                                        ...editFormData,
+                                                                                                                                        digitalInvitesDetails: { ...editFormData.digitalInvitesDetails, startingPrice: e.target.value }
+                                                                                                                                })}
+                                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                                placeholder="e.g. 500"
+                                                                                                                        />
+                                                                                                                </div>
+                                                                                                                <div className="flex items-center pt-6">
+                                                                                                                        <label className="flex items-center gap-2 cursor-pointer">
+                                                                                                                                <input
+                                                                                                                                        type="checkbox"
+                                                                                                                                        checked={editFormData.digitalInvitesDetails?.customDesignAvailable}
+                                                                                                                                        onChange={(e) => setEditFormData({
+                                                                                                                                                ...editFormData,
+                                                                                                                                                digitalInvitesDetails: { ...editFormData.digitalInvitesDetails, customDesignAvailable: e.target.checked }
+                                                                                                                                        })}
+                                                                                                                                        className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                                                                                                />
+                                                                                                                                <span className="text-xs font-bold text-slate-700">Custom Design Available</span>
+                                                                                                                        </label>
+                                                                                                                </div>
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Formats Offered</label>
+                                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                                        {FORMATS_OFFERED.map(opt => (
+                                                                                                                                <label key={opt} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-indigo-300 transition-colors">
+                                                                                                                                        <input
+                                                                                                                                                type="checkbox"
+                                                                                                                                                checked={editFormData.digitalInvitesDetails?.formatsOffered?.includes(opt)}
+                                                                                                                                                onChange={(e) => {
+                                                                                                                                                        const prev = editFormData.digitalInvitesDetails?.formatsOffered || [];
+                                                                                                                                                        const next = e.target.checked ? [...prev, opt] : prev.filter(o => o !== opt);
+                                                                                                                                                        setEditFormData({
+                                                                                                                                                                ...editFormData,
+                                                                                                                                                                digitalInvitesDetails: { ...editFormData.digitalInvitesDetails, formatsOffered: next }
+                                                                                                                                                        });
+                                                                                                                                                }}
+                                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                                                                                                        />
+                                                                                                                                        <span className="text-xs font-medium text-slate-700">{opt}</span>
+                                                                                                                                </label>
+                                                                                                                        ))}
+                                                                                                                </div>
+                                                                                                        </div>
+                                                                                                </div>
+                                                                                        )}
+
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-indigo-100">
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Turnaround Time</label>
+                                                                                                        <input
+                                                                                                                type="text"
+                                                                                                                value={editFormData.turnaroundTime}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, turnaroundTime: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. 5-7 working days"
+                                                                                                        />
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Response Time</label>
+                                                                                                        <input
+                                                                                                                type="text"
+                                                                                                                value={editFormData.responseTime}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, responseTime: e.target.value })}
+                                                                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                                                                                placeholder="e.g. 2-4 hours"
+                                                                                                        />
+                                                                                                </div>
+                                                                                        </div>
+
+                                                                                        <div>
+                                                                                                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Additional Services</label>
+                                                                                                <div className="flex flex-wrap gap-2">
+                                                                                                        {ADDITIONAL_SERVICES.map(service => (
+                                                                                                                <label key={service} className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 cursor-pointer hover:border-indigo-300 transition-colors">
+                                                                                                                        <input
+                                                                                                                                type="checkbox"
+                                                                                                                                checked={editFormData.additionalServices?.includes(service)}
+                                                                                                                                onChange={(e) => {
+                                                                                                                                        const prev = editFormData.additionalServices || [];
+                                                                                                                                        const next = e.target.checked
+                                                                                                                                                ? [...prev, service]
+                                                                                                                                                : prev.filter(s => s !== service);
+                                                                                                                                        setEditFormData({ ...editFormData, additionalServices: next });
+                                                                                                                                }}
+                                                                                                                                className="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                                                                                        />
+                                                                                                                        <span className="text-xs font-medium text-slate-700">{service}</span>
+                                                                                                                </label>
+                                                                                                        ))}
+                                                                                                </div>
+                                                                                        </div>
+                                                                                </div>
+                                                                        )}
+
+
 
                                                                         {/* Rich Text Description */}
                                                                         <div>

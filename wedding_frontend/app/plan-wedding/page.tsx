@@ -67,7 +67,7 @@ export default function PlanWeddingPage() {
                                     eventDate: '',
                            });
 
-                  } catch (err: unknown) {
+                  } catch (err: any) {
                            console.error('Lead submission error:', err);
                            setStatus('error');
                            setErrorMsg(err.message || 'Failed to submit. Please try again.');

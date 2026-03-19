@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, CheckCircle2, QrCode, Mail, Phone, Share2, Award, HeartHandshake, Languages, BookOpen, Clock, Zap, MessageSquare } from 'lucide-react';
 import LightboxGallery from '../../LightboxGallery';
 import { Vendor } from '../../VendorCard';
+import SharePopup from '../../vendor-profile/SharePopup';
 import PanditLeadModal from './PanditLeadModal';
 
 interface PanditProfileViewProps {
@@ -29,6 +30,7 @@ interface PanditProfileViewProps {
 export default function PanditProfile({ vendor }: PanditProfileViewProps) {
          const [isModalOpen, setIsModalOpen] = useState(false);
          const [isPhoneRevealed, setIsPhoneRevealed] = useState(false);
+         const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
          useEffect(() => {
                   const revealed = sessionStorage.getItem(`phone_revealed_${vendor._id}`);
@@ -315,14 +317,27 @@ export default function PanditProfile({ vendor }: PanditProfileViewProps) {
                                                                         </div>
                                                                         <h4 className="font-bold text-slate-900 mb-2">Share Profile</h4>
                                                                         <p className="text-slate-500 text-sm mb-6 leading-relaxed">Share this profile with family members to decide.</p>
-                                                                        <button className="w-full bg-white text-slate-900 font-bold py-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 shadow-sm">
-                                                                                 <Share2 size={18} /> Copy Link
+                                                                        <button
+                                                                                 onClick={() => setIsShareModalOpen(true)}
+                                                                                 className="w-full bg-white text-slate-900 font-bold py-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 shadow-sm"
+                                                                        >
+                                                                                 <Share2 size={18} /> Share Profile
                                                                         </button>
                                                                </div>
                                                       </div>
                                              </div>
                                     </div>
                            </main>
+
+                           <SharePopup
+                                    isOpen={isShareModalOpen}
+                                    onClose={() => setIsShareModalOpen(false)}
+                                    vendorName={vendor.businessName}
+                                    vendorDistrict={vendor.location?.district}
+                                    vendorPrice={vendor.pricingStartingAt}
+                                    slug={vendor.slug}
+                                    vendorId={vendor._id}
+                           />
 
                            <PanditLeadModal
                                     isOpen={isModalOpen}

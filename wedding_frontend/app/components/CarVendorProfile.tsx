@@ -395,7 +395,7 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                                  onClick={() => setIsSharePopupOpen(true)}
                                                                                  className="flex items-center gap-2 text-slate-500 hover:text-slate-800 text-sm font-medium underline"
                                                                         >
-                                                                                 <Share2 size={16} /> Share this fleet
+                                                                                 <Share2 size={16} /> Share Profile
                                                                         </button>
                                                                </div>
 
