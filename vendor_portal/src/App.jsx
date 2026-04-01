@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import { Analytics } from '@vercel/analytics/react';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import VendorDashboard from './pages/vendor/VendorDashboard';
 
@@ -65,6 +66,7 @@ function App() {
           <Route path="/" element={<Navigate to="/login" replace />} />
         </Routes>
         <Toaster position="top-center" />
+        <Analytics />
       </AuthProvider>
     </Router>
   );
