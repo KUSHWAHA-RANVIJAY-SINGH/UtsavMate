@@ -8,3 +8,5 @@ dist/
 build/
 .next/
 out/
+*.log
+newrelic_agent.log

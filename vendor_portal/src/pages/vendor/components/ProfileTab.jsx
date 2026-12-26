@@ -31,7 +31,15 @@ const ProfileTab = ({
                                              <div className="w-28 h-28 bg-white rounded-2xl shadow-xl p-1.5 transform group-hover:-translate-y-2 transition-transform duration-300">
                                                       <div className="w-full h-full bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 border border-slate-100 overflow-hidden relative">
                                                                {formData.portfolioImages?.length > 0 ? (
-                                                                        <img src={formData.portfolioImages[0]} alt="Cover" className="w-full h-full object-cover" />
+                                                                        <img
+                                                                                 src={formData.portfolioImages[0]}
+                                                                                 alt="Cover"
+                                                                                 className="w-full h-full object-cover"
+                                                                                 onError={(e) => {
+                                                                                          e.currentTarget.onerror = null;
+                                                                                          e.currentTarget.src = '/vendor-placeholder.svg';
+                                                                                 }}
+                                                                        />
                                                                ) : (
                                                                         <ImageIcon size={32} />
                                                                )}
@@ -744,7 +752,15 @@ const ProfileTab = ({
                                                                                                    {idx === 0 && (
                                                                                                             <div className="absolute top-2 left-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-1 rounded-md z-10 shadow-sm uppercase tracking-wider">Cover</div>
                                                                                                    )}
-                                                                                                   <img src={imgUrl} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" />
+                                                                                                   <img
+                                                                                                            src={imgUrl}
+                                                                                                            alt={`Gallery ${idx + 1}`}
+                                                                                                            className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                                                                                                            onError={(e) => {
+                                                                                                                     e.currentTarget.onerror = null;
+                                                                                                                     e.currentTarget.src = '/vendor-placeholder.svg';
+                                                                                                            }}
+                                                                                                   />
                                                                                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                                                                                             <button
                                                                                                                      onClick={() => handleRemoveImage(idx)}

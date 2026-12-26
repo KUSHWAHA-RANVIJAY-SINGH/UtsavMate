@@ -18,9 +18,14 @@ const createLead = async (req, res) => {
 const getLeadsByVendor = async (req, res) => {
          try {
                   const { vendorId, status } = req.query;
-                  if (!vendorId) return res.status(400).json({ message: 'vendorId query param is required' });
+                  const targetVendorId = req.user && req.user.role !== 'admin' ? String(req.user._id) : vendorId;
+                  if (!targetVendorId) return res.status(400).json({ message: 'vendorId query param is required' });
 
-                  const filter = { vendorId };
+                  if (req.user && req.user.role !== 'admin' && vendorId && String(vendorId) !== String(req.user._id)) {
+                           return res.status(403).json({ message: 'Forbidden: Cannot access another vendor leads' });
+                  }
+
+                  const filter = { vendorId: targetVendorId };
                   if (status) filter.status = status;
 
                   const leads = await Lead.find(filter)
@@ -46,9 +51,13 @@ const updateLeadStatus = async (req, res) => {
                            return res.status(400).json({ message: `Status must be one of: ${allowed.join(', ')}` });
                   }
 
-                  // Fetch existing lead to check current status
+                  // Fetch existing lead to check current status and ownership
                   const existingLead = await Lead.findById(req.params.id);
                   if (!existingLead) return res.status(404).json({ message: 'Lead not found' });
+
+                  if (req.user && req.user.role !== 'admin' && String(existingLead.vendorId) !== String(req.user._id)) {
+                           return res.status(403).json({ message: 'Forbidden: Cannot update lead belonging to another vendor' });
+                  }
 
                   // Logic Rule: If existing status is NOT 'Pending', block any attempt to change back to 'Pending'
                   if (existingLead.status !== 'Pending' && finalStatus === 'Pending') {

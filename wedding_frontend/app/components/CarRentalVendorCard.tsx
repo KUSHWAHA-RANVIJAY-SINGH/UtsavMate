@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { MapPin, Users, Wind, UserCheck, ArrowRight, BadgeCheck } from 'lucide-react';
 import { Vendor } from './VendorCard';
 import WishlistButton from './WishlistButton';
+import SafeImage from './SafeImage';
 
 interface CarRentalVendorCardProps {
          vendor: Vendor;
@@ -23,10 +24,12 @@ export default function CarRentalVendorCard({ vendor }: CarRentalVendorCardProps
                            {/* Image Section */}
                            <div className="relative h-64 overflow-hidden bg-emerald-50">
                                     {vendor.portfolioImages?.[0] ? (
-                                             <img
+                                             <SafeImage
                                                       src={vendor.portfolioImages[0]}
                                                       alt={vendor.businessName}
-                                                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                      fill
+                                                      sizes="(max-width: 768px) 100vw, 33vw"
+                                                      className="object-cover transition-transform duration-700 group-hover:scale-110"
                                              />
                                     ) : (
                                              <div className="w-full h-full flex items-center justify-center text-6xl opacity-20 filter grayscale group-hover:grayscale-0 transition-all duration-500">

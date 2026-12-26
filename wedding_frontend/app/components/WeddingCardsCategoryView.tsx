@@ -3,10 +3,20 @@
 import React from 'react';
 import Link from 'next/link';
 import { Vendor } from './VendorCard';
+import SafeImage from './SafeImage';
 import { MapPin, LayoutGrid, Palette, Box, ArrowRight } from 'lucide-react';
 
+type WeddingCardVendorItem = Vendor & {
+         pricePer100Cards?: number;
+         cardTypesOffered?: string[];
+         printedCardsDetails?: {
+                  minimumOrderQuantity?: number;
+                  printingTimeDays?: number;
+         };
+};
+
 interface WeddingCardsCategoryViewProps {
-         vendors: Vendor[];
+         vendors: WeddingCardVendorItem[];
 }
 
 export default function WeddingCardsCategoryView({ vendors }: WeddingCardsCategoryViewProps) {
@@ -62,7 +72,7 @@ export default function WeddingCardsCategoryView({ vendors }: WeddingCardsCatego
                                              <div className="text-center py-20 bg-white rounded-3xl shadow-sm border border-slate-100">
                                                       <div className="text-6xl mb-4">💌</div>
                                                       <h3 className="text-2xl font-bold text-slate-800 mb-2">Finding the best card designers...</h3>
-                                                      <p className="text-slate-500 mb-8 max-w-md mx-auto">We are currently verifying new vendors in this category. Check back soon for Ara's top stationery artists!</p>
+                                                      <p className="text-slate-500 mb-8 max-w-md mx-auto">We are currently verifying new vendors in this category. Check back soon for Ara&apos;s top stationery artists!</p>
                                                       <Link href="/vendors" className="btn-gold px-8">Explores All Vendors</Link>
                                              </div>
                                     )}
@@ -73,7 +83,7 @@ export default function WeddingCardsCategoryView({ vendors }: WeddingCardsCatego
                                     <button
                                              onClick={() => {
                                                       const modal = document.getElementById('lead-form-modal');
-                                                      if (modal) (modal as any).showModal();
+                                                      if (modal instanceof HTMLDialogElement) modal.showModal();
                                              }}
                                              className="w-full bg-slate-900 text-amber-400 font-bold py-4 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-center gap-3 active:scale-95 transition-transform"
                                     >
@@ -103,7 +113,7 @@ export default function WeddingCardsCategoryView({ vendors }: WeddingCardsCatego
          );
 }
 
-function WeddingCardVendor({ vendor, index }: { vendor: any, index: number }) {
+function WeddingCardVendor({ vendor, index }: { vendor: WeddingCardVendorItem; index: number }) {
          // Use pricePer100Cards from schema if available, else fallback
          const price = vendor.pricePer100Cards || vendor.pricingStartingAt || 0;
 
@@ -114,10 +124,12 @@ function WeddingCardVendor({ vendor, index }: { vendor: any, index: number }) {
                   >
                            <div className="relative h-72 overflow-hidden">
                                     {vendor.portfolioImages?.[0] ? (
-                                             <img
+                                             <SafeImage
                                                       src={vendor.portfolioImages[0]}
                                                       alt={vendor.businessName}
-                                                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                      fill
+                                                      sizes="(max-width: 768px) 100vw, 33vw"
+                                                      className="object-cover transition-transform duration-700 group-hover:scale-110"
                                              />
                                     ) : (
                                              <div className="w-full h-full bg-slate-100 flex items-center justify-center text-6xl opacity-50">

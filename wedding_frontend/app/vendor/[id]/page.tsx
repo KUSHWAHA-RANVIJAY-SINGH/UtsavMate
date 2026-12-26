@@ -22,39 +22,15 @@ import PanditProfile from '../../components/vendor/profile/PanditProfile';
 import PhotographyProfile from '../../components/vendor/profile/PhotographyProfile';
 import DecorationProfile from '../../components/vendor/profile/DecorationProfile';
 import CarVendorProfile from '../../components/CarVendorProfile';
+import { getCategoryEmoji, getCategoryGradient, siteConfig } from '@/lib/constants';
+import { sanitizeHtml } from '@/lib/sanitize';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
-
-const CATEGORY_EMOJI: Record<string, string> = {
-         'Marriage Hall': '🏛️',
-         'Marriage Hall / Lawn': '🏛️',
-         'Catering': '🍽️',
-         'Car & Vehicle Rent': '🚗',
-         'Gol-Gappa/Chaat': '🥘',
-         'Ice-Cream Stalls': '🍦',
-         'Decoration': '🌸',
-         'Band/DJ/Orchestra': '🎺',
-         'Makeup Artist': '💄',
-         'Photography & Video': '📸',
-};
-
-const PLACEHOLDER_COLORS: Record<string, string> = {
-         'Marriage Hall': 'from-blue-100 to-blue-200',
-         'Marriage Hall / Lawn': 'from-blue-100 to-blue-200',
-         'Catering': 'from-orange-100 to-orange-200',
-         'Car & Vehicle Rent': 'from-emerald-100 to-emerald-200',
-         'Gol-Gappa/Chaat': 'from-yellow-100 to-yellow-200',
-         'Ice-Cream Stalls': 'from-pink-100 to-pink-200',
-         'Decoration': 'from-rose-100 to-rose-200',
-         'Band/DJ/Orchestra': 'from-purple-100 to-purple-200',
-         'Makeup Artist': 'from-fuchsia-100 to-fuchsia-200',
-         'Photography & Video': 'from-sky-100 to-sky-200',
-};
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? siteConfig.API_BASE;
 
 async function getVendor(id: string): Promise<Vendor | null> {
          try {
                   const res = await fetch(`${API_BASE}/api/vendors/${id}`, {
-                           cache: 'no-store' // Fresh data every request
+                           next: { revalidate: 60 },
                   });
                   if (!res.ok) {
                            if (res.status === 404) return null;
@@ -99,9 +75,6 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                   notFound();
          }
 
-         const title = `${vendor.businessName} - Best ${vendor.serviceCategory} in ${vendor.location.district} | UtsavMate`;
-         const description = `Contact ${vendor.businessName} for premium ${vendor.serviceCategory} services in ${vendor.location.district}, Bhojpur. Verified vendor on UtsavMate. Book now for your wedding and special events.`;
-
          // Specialized View for Wedding Cards
          if (vendor.serviceCategory === 'Wedding Cards & Printing') {
                   return (
@@ -133,8 +106,9 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                   );
          }
 
-         const emoji = CATEGORY_EMOJI[vendor.serviceCategory] ?? '🎊';
-         const gradient = PLACEHOLDER_COLORS[vendor.serviceCategory] ?? 'from-gray-100 to-gray-200';
+         const emoji = getCategoryEmoji(vendor.serviceCategory);
+         const gradient = getCategoryGradient(vendor.serviceCategory);
+         const safeDescription = sanitizeHtml(vendor.description);
          const isHighTicket = vendor.serviceCategory === 'Car & Vehicle Rent' || vendor.serviceCategory === 'Marriage Hall' || vendor.serviceCategory === 'Marriage Hall / Lawn';
 
          return (
@@ -168,10 +142,10 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                         About {vendor.businessName}
                                                                </h2>
                                                                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 text-slate-600 leading-relaxed text-[15px] md:text-base break-words overflow-hidden w-full">
-                                                                        {vendor.description ? (
+                                                                        {safeDescription ? (
                                                                                  <div
                                                                                           className="text-slate-600 space-y-4 [&>p]:leading-relaxed [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 [&>strong]:text-slate-800 [&>strong]:font-bold break-words whitespace-normal"
-                                                                                          dangerouslySetInnerHTML={{ __html: vendor.description }}
+                                                                                          dangerouslySetInnerHTML={{ __html: safeDescription }}
                                                                                  />
                                                                         ) : (
                                                                                  <span className="italic text-slate-400">

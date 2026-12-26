@@ -3,17 +3,20 @@
 import React from 'react';
 import Link from 'next/link';
 import { Vendor } from './VendorCard';
+import SafeImage from './SafeImage';
 import { MapPin, ArrowRight, Camera, Award, Zap, Video, Users } from 'lucide-react';
 
+type PhotographyVendor = Vendor & {
+         yearsOfExperience?: number;
+         servicesOffered?: string[];
+         photographyStyle?: string[];
+         pricingPackages?: {
+                  startingPrice?: number;
+         };
+};
+
 interface PhotographyCategoryViewProps {
-         vendors: (Vendor & {
-                  yearsOfExperience?: number;
-                  servicesOffered?: string[];
-                  photographyStyle?: string[];
-                  pricingPackages?: {
-                           startingPrice?: number;
-                  };
-         })[];
+         vendors: PhotographyVendor[];
 }
 
 export default function PhotographyCategoryView({ vendors }: PhotographyCategoryViewProps) {
@@ -24,7 +27,7 @@ export default function PhotographyCategoryView({ vendors }: PhotographyCategory
                                     <div className="absolute inset-0 z-0 overflow-hidden">
                                              <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/40 to-slate-50 z-10"></div>
                                              {/* Simulated blurred photography background */}
-                                             <div className="w-full h-full bg-[url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=2070')] bg-cover bg-center animate-slow-zoom scale-110 blur-[2px]"></div>
+                                             <div className="w-full h-full bg-[url('/images/indian-wedding-hero.jpg')] bg-cover bg-center animate-slow-zoom scale-110 blur-[2px]"></div>
                                     </div>
 
                                     <div className="relative z-20 text-center px-4 max-w-5xl mx-auto">
@@ -98,7 +101,7 @@ export default function PhotographyCategoryView({ vendors }: PhotographyCategory
          );
 }
 
-function PhotographyVendorCard({ vendor, index }: { vendor: any, index: number }) {
+function PhotographyVendorCard({ vendor, index }: { vendor: PhotographyVendor; index: number }) {
          const startingPrice = vendor.pricingPackages?.startingPrice || vendor.pricingStartingAt || 15000;
 
          return (
@@ -108,10 +111,12 @@ function PhotographyVendorCard({ vendor, index }: { vendor: any, index: number }
                   >
                            <div className="relative h-72 overflow-hidden bg-slate-100">
                                     {vendor.portfolioImages?.[0] ? (
-                                             <img
+                                             <SafeImage
                                                       src={vendor.portfolioImages[0]}
                                                       alt={vendor.businessName}
-                                                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                                                      fill
+                                                      sizes="(max-width: 768px) 100vw, 33vw"
+                                                      className="object-cover transition-transform duration-1000 group-hover:scale-110"
                                              />
                                     ) : (
                                              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-200 to-slate-100">

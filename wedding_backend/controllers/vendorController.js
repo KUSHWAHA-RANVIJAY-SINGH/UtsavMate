@@ -3,81 +3,59 @@ const Vendor = require('../models/Vendor');
 const Lead = require('../models/Lead');
 const Review = require('../models/Review');
 const bcrypt = require('bcryptjs');
-const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
-const sharp = require('sharp');
-const path = require('path');
+const {
+         uploadImageBuffer,
+         deleteImageFromCloudinary,
+         extractPublicIdFromUrl,
+} = require('../utils/cloudinary');
 
 // Simple In-Memory Cache for Public Routes
 let cachedFilters = null;
 let filtersCacheTime = 0;
 let cachedCategoryCounts = null;
 let categoryCountsCacheTime = 0;
+let cachedCategoryCountsQuality = null;
+let categoryCountsQualityCacheTime = 0;
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
 
-// Configure AWS S3
-const s3 = new S3Client({
-         region: process.env.AWS_REGION,
-         credentials: {
-                  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-                  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
-         }
-});
-
-// Helper to upload to S3 (reusing logic from uploadRoutes.js)
-const uploadToS3 = async (file) => {
-         const isImage = file.mimetype.startsWith('image/');
-         let fileBuffer = file.buffer;
-         let mimetype = file.mimetype;
-         let ext = path.extname(file.originalname) || '';
-
-         if (isImage && mimetype !== 'image/gif') {
-                  fileBuffer = await sharp(file.buffer)
-                           .resize({ width: 1920, height: 1080, fit: 'inside', withoutEnlargement: true })
-                           .webp({ quality: 80 })
-                           .toBuffer();
-                  mimetype = 'image/webp';
-                  ext = '.webp';
-         }
-
-         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-         const baseName = path.basename(file.originalname, path.extname(file.originalname));
-         const fileKey = 'vendor-uploads/' + uniqueSuffix + '-' + baseName + ext;
-
-         const uploadParams = {
-                  Bucket: process.env.AWS_BUCKET_NAME,
-                  Key: fileKey,
-                  Body: fileBuffer,
-                  ContentType: mimetype,
-         };
-
-         await s3.send(new PutObjectCommand(uploadParams));
-         return `https://${process.env.AWS_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${fileKey}`;
+const invalidateVendorCaches = () => {
+         cachedFilters = null;
+         filtersCacheTime = 0;
+         cachedCategoryCounts = null;
+         categoryCountsCacheTime = 0;
+         cachedCategoryCountsQuality = null;
+         categoryCountsQualityCacheTime = 0;
 };
 
-// Helper to delete from S3
-const deleteFromS3 = async (url) => {
-         try {
-                  if (!url) return;
-                  const urlParts = url.split('.com/');
-                  if (urlParts.length < 2) return;
-                  const key = urlParts[1];
+// Shared filter for storefront-ready vendors (min description + at least 2 portfolio images)
+const buildQualityConditions = () => ({
+         'portfolioImages.1': { $exists: true },
+         $expr: { $gt: [{ $strLenCP: { $ifNull: ['$description', ''] } }, 20] }
+});
 
-                  const deleteParams = {
-                           Bucket: process.env.AWS_BUCKET_NAME,
-                           Key: key,
-                  };
-
-                  await s3.send(new DeleteObjectCommand(deleteParams));
-         } catch (error) {
-                  console.error('S3 Delete Error:', error);
-         }
+// Helper to resolve stored publicId for a given image URL
+const findPublicIdForUrl = (vendor, url) => {
+         const asset = (vendor.portfolioImageAssets || []).find((a) => a.url === url);
+         return asset?.publicId || extractPublicIdFromUrl(url);
 };
 
 // @desc  Get all vendors (with optional filters)
 // @route GET /api/vendors
 const getAllVendors = async (req, res) => {
          try {
-                  const { serviceCategory, block, category, location, isPremium, search, isDeleted, page = 1, limit = 12 } = req.query;
+                  const {
+                           serviceCategory,
+                           block,
+                           category,
+                           location,
+                           isPremium,
+                           search,
+                           isDeleted,
+                           qualityOnly,
+                           sort = 'recommended',
+                           page = 1,
+                           limit = 12
+                  } = req.query;
 
                   const filter = {};
                   if (isDeleted === 'true') {
@@ -97,19 +75,35 @@ const getAllVendors = async (req, res) => {
                   if (isPremium !== undefined) filter.isPremium = isPremium === 'true';
                   if (search) filter.$text = { $search: search };
                   if (req.query.ids) {
-                           const idsArray = req.query.ids.split(',');
+                           const idsArray = req.query.ids.split(',').filter((id) => mongoose.Types.ObjectId.isValid(id));
                            filter._id = { $in: idsArray };
                   }
+                  if (qualityOnly === 'true') {
+                           Object.assign(filter, buildQualityConditions());
+                  }
 
-                  const skip = (Number(page) - 1) * Number(limit);
-                  const safeLimit = Math.min(Number(limit), 50); // Strict limit to prevent RAM issues
+                  const sortMap = {
+                           recommended: { isPremium: -1, rating: -1, createdAt: -1 },
+                           price_asc: { pricingStartingAt: 1, isPremium: -1 },
+                           price_desc: { pricingStartingAt: -1, isPremium: -1 },
+                           rating: { rating: -1, reviewCount: -1, isPremium: -1 },
+                  };
+                  const sortOrder = sortMap[sort] || sortMap.recommended;
+
+                  const parsedPage = Math.max(Number(page) || 1, 1);
+                  const safeLimit = Math.min(Math.max(Number(limit) || 12, 1), 100);
+                  const skip = (parsedPage - 1) * safeLimit;
 
                   const [vendors, total] = await Promise.all([
-                           Vendor.find(filter).sort({ isPremium: -1, createdAt: -1 }).skip(skip).limit(safeLimit),
+                           Vendor.find(filter)
+                                    .select('-password')
+                                    .sort(sortOrder)
+                                    .skip(skip)
+                                    .limit(safeLimit),
                            Vendor.countDocuments(filter),
                   ]);
 
-                  res.json({ vendors, total, page: Number(page), pages: Math.ceil(total / safeLimit) });
+                  res.json({ vendors, total, page: parsedPage, pages: Math.ceil(total / safeLimit) });
          } catch (error) {
                   res.status(500).json({ message: 'Failed to fetch vendors', error: error.message });
          }
@@ -149,13 +143,22 @@ const getFilters = async (req, res) => {
 // @route GET /api/vendors/category-counts
 const getCategoryCounts = async (req, res) => {
          try {
+                  const qualityOnly = req.query.qualityOnly === 'true';
                   const now = Date.now();
-                  if (cachedCategoryCounts && (now - categoryCountsCacheTime < CACHE_DURATION)) {
+                  if (!qualityOnly && cachedCategoryCounts && (now - categoryCountsCacheTime < CACHE_DURATION)) {
                            return res.json(cachedCategoryCounts);
+                  }
+                  if (qualityOnly && cachedCategoryCountsQuality && (now - categoryCountsQualityCacheTime < CACHE_DURATION)) {
+                           return res.json(cachedCategoryCountsQuality);
+                  }
+
+                  const matchStage = { isDeleted: { $ne: true } };
+                  if (qualityOnly) {
+                           Object.assign(matchStage, buildQualityConditions());
                   }
 
                   const counts = await Vendor.aggregate([
-                           { $match: { isDeleted: { $ne: true } } },
+                           { $match: matchStage },
                            { $group: { _id: "$serviceCategory", count: { $sum: 1 } } }
                   ]);
 
@@ -166,8 +169,13 @@ const getCategoryCounts = async (req, res) => {
                            }
                   });
 
-                  cachedCategoryCounts = result;
-                  categoryCountsCacheTime = now;
+                  if (qualityOnly) {
+                           cachedCategoryCountsQuality = result;
+                           categoryCountsQualityCacheTime = now;
+                  } else {
+                           cachedCategoryCounts = result;
+                           categoryCountsCacheTime = now;
+                  }
 
                   res.json(result);
          } catch (error) {
@@ -189,7 +197,7 @@ const getVendorById = async (req, res) => {
                            query.slug = id;
                   }
 
-                  const vendor = await Vendor.findOne(query);
+                  const vendor = await Vendor.findOne(query).select('-password');
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
                   res.json(vendor);
          } catch (error) {
@@ -202,7 +210,10 @@ const getVendorById = async (req, res) => {
 const createVendor = async (req, res) => {
          try {
                   const vendor = await Vendor.create(req.body);
-                  res.status(201).json(vendor);
+                  invalidateVendorCaches();
+                  const safeVendor = vendor.toObject();
+                  delete safeVendor.password;
+                  res.status(201).json(safeVendor);
          } catch (error) {
                   res.status(400).json({ message: 'Failed to create vendor', error: error.message });
          }
@@ -254,10 +265,14 @@ const createVendorAdmin = async (req, res) => {
                            experienceYears: Number(experienceYears) || 0
                   });
 
+                  invalidateVendorCaches();
+                  const safeVendor = vendor.toObject();
+                  delete safeVendor.password;
+
                   res.status(201).json({
                            success: true,
                            message: 'Vendor created and verified successfully',
-                           vendor,
+                           vendor: safeVendor,
                            generatedEmail: email,
                            rawPassword: rawPassword
                   });
@@ -271,11 +286,53 @@ const createVendorAdmin = async (req, res) => {
 // @route PUT /api/vendors/:id
 const updateVendor = async (req, res) => {
          try {
-                  const vendor = await Vendor.findByIdAndUpdate(req.params.id, req.body, {
+                  const updatePayload = { ...req.body };
+
+                  // Prevent privilege escalation or password overwrite via profile update
+                  delete updatePayload.password;
+                  delete updatePayload.role;
+                  if (!req.user || req.user.role !== 'admin') {
+                           delete updatePayload.isVerified;
+                           delete updatePayload.isPremium;
+                           delete updatePayload.isDeleted;
+                  }
+
+                  // Clean up removed Cloudinary images and keep portfolioImageAssets in sync
+                  if (Array.isArray(updatePayload.portfolioImages)) {
+                           const existingVendor = await Vendor.findById(req.params.id);
+                           if (existingVendor) {
+                                    const nextUrls = updatePayload.portfolioImages;
+                                    const removedUrls = (existingVendor.portfolioImages || []).filter(
+                                             (img) => !nextUrls.includes(img)
+                                    );
+                                    for (const url of removedUrls) {
+                                             const publicId = findPublicIdForUrl(existingVendor, url);
+                                             if (publicId) await deleteImageFromCloudinary(publicId);
+                                    }
+
+                                    const existingAssets = existingVendor.portfolioImageAssets || [];
+                                    const incomingAssets = Array.isArray(updatePayload.portfolioImageAssets)
+                                             ? updatePayload.portfolioImageAssets
+                                             : [];
+
+                                    updatePayload.portfolioImageAssets = nextUrls
+                                             .map((url) => {
+                                                      const match =
+                                                               incomingAssets.find((a) => a.url === url) ||
+                                                               existingAssets.find((a) => a.url === url);
+                                                      const publicId = match?.publicId || extractPublicIdFromUrl(url);
+                                                      return publicId ? { url, publicId } : null;
+                                             })
+                                             .filter(Boolean);
+                           }
+                  }
+
+                  const vendor = await Vendor.findByIdAndUpdate(req.params.id, updatePayload, {
                            new: true,
                            runValidators: true,
-                  });
+                  }).select('-password');
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
+                  invalidateVendorCaches();
                   res.json(vendor);
          } catch (error) {
                   res.status(400).json({ message: 'Failed to update vendor', error: error.message });
@@ -332,20 +389,38 @@ const updateVendorAdmin = async (req, res) => {
                   const vendor = await Vendor.findById(id);
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
 
-                  // Handle Image Deletion
+                  // Handle Image Deletion on Cloudinary
                   const keptImages = existingGallery ? JSON.parse(existingGallery) : [];
                   const imagesToDelete = vendor.portfolioImages.filter(img => !keptImages.includes(img));
 
                   for (const imgUrl of imagesToDelete) {
-                           await deleteFromS3(imgUrl);
+                           const publicId = findPublicIdForUrl(vendor, imgUrl);
+                           if (publicId) {
+                                    await deleteImageFromCloudinary(publicId);
+                           }
                   }
 
-                  // Handle New Image Uploads
-                  let newImageUrls = [];
+                  // Handle New Image Uploads to Cloudinary
+                  let newAssets = [];
                   if (req.files && req.files.length > 0) {
-                           const uploadPromises = req.files.map(file => uploadToS3(file));
-                           newImageUrls = await Promise.all(uploadPromises);
+                           const uploadPromises = req.files.map(file =>
+                                    uploadImageBuffer(file.buffer, { folder: 'utsavmate/vendors' })
+                           );
+                           newAssets = await Promise.all(uploadPromises);
                   }
+
+                  const keptAssets = keptImages
+                           .map((url) => {
+                                    const publicId = findPublicIdForUrl(vendor, url);
+                                    return publicId ? { url, publicId } : null;
+                           })
+                           .filter(Boolean);
+
+                  const newImageUrls = newAssets.map((a) => a.secure_url);
+                  const newImageAssetEntries = newAssets.map((a) => ({
+                           url: a.secure_url,
+                           publicId: a.public_id,
+                  }));
 
                   // Update Fields
                   const updatedData = {
@@ -358,6 +433,7 @@ const updateVendorAdmin = async (req, res) => {
                            pricingType: pricingType || "Fixed",
                            isPremium: isPremium === 'true',
                            portfolioImages: [...keptImages, ...newImageUrls],
+                           portfolioImageAssets: [...keptAssets, ...newImageAssetEntries],
                            primaryVehicleName: primaryVehicleName || "",
                            vehicleType: vehicleType || "Others",
                            vehicleDetails: typeof vehicleDetails === 'string' ? JSON.parse(vehicleDetails) : vehicleDetails,
@@ -395,8 +471,9 @@ const updateVendorAdmin = async (req, res) => {
                   const updatedVendor = await Vendor.findByIdAndUpdate(id, updatedData, {
                            new: true,
                            runValidators: true,
-                  });
+                  }).select('-password');
 
+                  invalidateVendorCaches();
                   res.json({
                            success: true,
                            message: 'Vendor profile updated successfully',
@@ -415,9 +492,18 @@ const deleteVendor = async (req, res) => {
                   const vendor = await Vendor.findByIdAndDelete(req.params.id);
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
 
+                  // Clean up vendor images from Cloudinary
+                  for (const imgUrl of vendor.portfolioImages || []) {
+                           const publicId = findPublicIdForUrl(vendor, imgUrl);
+                           if (publicId) {
+                                    await deleteImageFromCloudinary(publicId);
+                           }
+                  }
+
                   // Cascade delete associated leads and reviews
                   await Lead.deleteMany({ vendorId: req.params.id });
                   await Review.deleteMany({ vendorId: req.params.id });
+                  invalidateVendorCaches();
 
                   res.json({ message: 'Vendor deleted successfully' });
          } catch (error) {
@@ -435,6 +521,7 @@ const softDeleteVendor = async (req, res) => {
                            { new: true }
                   );
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
+                  invalidateVendorCaches();
                   res.json({ message: 'Vendor archived successfully' });
          } catch (error) {
                   res.status(500).json({ message: 'Failed to archive vendor', error: error.message });
@@ -451,6 +538,7 @@ const restoreVendor = async (req, res) => {
                            { new: true }
                   );
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
+                  invalidateVendorCaches();
                   res.json({ message: 'Vendor restored successfully' });
          } catch (error) {
                   res.status(500).json({ message: 'Failed to restore vendor', error: error.message });

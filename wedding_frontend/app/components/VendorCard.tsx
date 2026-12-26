@@ -2,6 +2,8 @@
 import Link from 'next/link';
 import { MapPin, Star, ArrowRight, BadgeCheck } from 'lucide-react';
 import WishlistButton from './WishlistButton';
+import SafeImage from './SafeImage';
+import { getCategoryEmoji, getCategoryGradient } from '@/lib/constants';
 
 export interface Vendor {
          _id: string;
@@ -61,49 +63,25 @@ export interface Vendor {
          primaryVehicleName?: string;
 }
 
-const CATEGORY_EMOJI: Record<string, string> = {
-         'Marriage Hall': '🏛️',
-         'Marriage Hall / Lawn': '🏛️',
-         'Catering': '🍽️',
-         'Car & Vehicle Rent': '🚗',
-         'Gol-Gappa/Chaat': '🥘',
-         'Ice-Cream Stalls': '🍦',
-         'Decoration': '🌸',
-         'Band/DJ/Orchestra': '🎺',
-         'Makeup Artist': '💄',
-         'Photography & Video': '📸',
-};
-
-const PLACEHOLDER_COLORS: Record<string, string> = {
-         'Marriage Hall': 'from-blue-100 to-blue-200',
-         'Marriage Hall / Lawn': 'from-blue-100 to-blue-200',
-         'Catering': 'from-orange-100 to-orange-200',
-         'Car & Vehicle Rent': 'from-emerald-100 to-emerald-200',
-         'Gol-Gappa/Chaat': 'from-yellow-100 to-yellow-200',
-         'Ice-Cream Stalls': 'from-pink-100 to-pink-200',
-         'Decoration': 'from-rose-100 to-rose-200',
-         'Band/DJ/Orchestra': 'from-purple-100 to-purple-200',
-         'Makeup Artist': 'from-fuchsia-100 to-fuchsia-200',
-         'Photography & Video': 'from-sky-100 to-sky-200',
-};
-
 export default function VendorCard({ vendor }: { vendor: Vendor }) {
-         const emoji = CATEGORY_EMOJI[vendor.serviceCategory] ?? '🎊';
-         const gradient = PLACEHOLDER_COLORS[vendor.serviceCategory] ?? 'from-gray-100 to-gray-200';
+         const emoji = getCategoryEmoji(vendor.serviceCategory);
+         const gradient = getCategoryGradient(vendor.serviceCategory);
          const locationStr = [vendor.location.village, vendor.location.block, vendor.location.district]
                   .filter(Boolean)
                   .join(', ');
+         const profileHref = `/vendor/${vendor.slug || vendor._id}`;
 
          return (
-                  <Link href={`/vendor/${vendor._id}`} className="card block group h-full flex flex-col hover:border-amber-200/50">
+                  <Link href={profileHref} className="card block group h-full flex flex-col hover:border-amber-200/50">
                            {/* Image / Placeholder */}
                            <div className={`relative h-56 bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}>
-                                    {vendor.portfolioImages[0] ? (
-                                             <img
+                                    {vendor.portfolioImages?.[0] ? (
+                                             <SafeImage
                                                       src={vendor.portfolioImages[0]}
                                                       alt={vendor.businessName}
-                                                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                                      loading="lazy"
+                                                      fill
+                                                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                                                      className="object-cover group-hover:scale-110 transition-transform duration-700"
                                              />
                                     ) : (
                                              <span className="text-7xl filter drop-shadow-sm transform group-hover:scale-110 transition-transform duration-500">{emoji}</span>

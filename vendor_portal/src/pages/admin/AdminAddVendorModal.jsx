@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Copy, CheckCircle, Store, User, Phone, MapPin, Tag } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { authFetch } from '../../utils/api';
 
 const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
          const [formData, setFormData] = useState({
@@ -53,9 +54,8 @@ const AdminAddVendorModal = ({ isOpen, onClose, onVendorAdded, API_BASE }) => {
                   e.preventDefault();
                   setIsSubmitting(true);
                   try {
-                           const res = await fetch(`${API_BASE}/api/vendors/admin-create`, {
+                           const res = await authFetch(`${API_BASE}/api/vendors/admin-create`, {
                                     method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify(formData)
                            });
                            const data = await res.json();

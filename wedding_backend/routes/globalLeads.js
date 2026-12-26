@@ -1,10 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const GlobalLead = require('../models/GlobalLead');
+const { protect, requireAdmin } = require('../middleware/authMiddleware');
+const { createRateLimiter } = require('../middleware/rateLimit');
+
+const globalLeadLimiter = createRateLimiter({
+         windowMs: 10 * 60 * 1000,
+         max: 15,
+         message: 'Too many requests, please wait a few minutes.'
+});
 
 // @desc    Capture global lead from homepage
 // @route   POST /api/global-leads
-router.post('/', async (req, res) => {
+router.post('/', globalLeadLimiter, async (req, res) => {
          try {
                   const { name, phone, city, service, eventDate, website } = req.body;
 
@@ -44,7 +52,7 @@ router.post('/', async (req, res) => {
 
 // @desc    Get all global leads for admin
 // @route   GET /api/global-leads/admin-all
-router.get('/admin-all', async (req, res) => {
+router.get('/admin-all', protect, requireAdmin, async (req, res) => {
          try {
                   const leads = await GlobalLead.find().sort({ createdAt: -1 });
                   res.status(200).json({
@@ -63,7 +71,7 @@ router.get('/admin-all', async (req, res) => {
 
 // @desc    Delete a global lead
 // @route   DELETE /api/global-leads/:id
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', protect, requireAdmin, async (req, res) => {
          try {
                   const lead = await GlobalLead.findById(req.params.id);
                   if (!lead) {
@@ -79,7 +87,7 @@ router.delete('/:id', async (req, res) => {
 
 // @desc    Update global lead status
 // @route   PATCH /api/global-leads/:id/status
-router.patch('/:id/status', async (req, res) => {
+router.patch('/:id/status', protect, requireAdmin, async (req, res) => {
          try {
                   const { status } = req.body;
                   const allowedStatuses = ['Pending', 'Sent to Vendors', 'Vendor Accepted', 'Closed'];

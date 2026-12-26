@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { MapPin, Mail, Phone, Instagram, Facebook } from 'lucide-react';
 import { siteConfig } from '@/lib/constants';
 
@@ -9,7 +10,18 @@ export default function Footer() {
                                     <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                                              {/* Column 1: Brand Info */}
                                              <div className="space-y-4">
-                                                      <h2 className="text-3xl font-bold text-orange-500">UtsavMate</h2>
+                                                      <Link href="/" className="inline-flex items-center gap-2.5 focus:outline-none">
+                                                               <span className="h-11 w-14 rounded-xl bg-[#1E2228] flex items-center justify-center shadow-sm border border-amber-500/25 overflow-hidden shrink-0">
+                                                                        <Image
+                                                                                 src="/logo.png"
+                                                                                 alt="UtsavMate Logo"
+                                                                                 width={56}
+                                                                                 height={44}
+                                                                                 className="h-full w-full object-cover scale-110"
+                                                                        />
+                                                               </span>
+                                                               <h2 className="text-3xl font-bold text-amber-400">UtsavMate</h2>
+                                                      </Link>
                                                       <p className="text-lg font-medium text-gray-200">
                                                                Har Utsav Ka Perfect Saathi ✨
                                                       </p>
@@ -23,16 +35,22 @@ export default function Footer() {
                                                       <h3 className="text-lg font-semibold text-white mb-4">Quick Links</h3>
                                                       <ul className="space-y-3">
                                                                <li>
-                                                                        <Link href="/" className="hover:text-orange-400 transition-colors">Home</Link>
+                                                                        <Link href="/" className="hover:text-amber-400 transition-colors">Home</Link>
                                                                </li>
                                                                <li>
-                                                                        <Link href="/categories" className="hover:text-orange-400 transition-colors">Categories</Link>
+                                                                        <Link href="/vendors" className="hover:text-amber-400 transition-colors">Browse Vendors</Link>
                                                                </li>
                                                                <li>
-                                                                        <Link href="/saved" className="hover:text-orange-400 transition-colors">Saved</Link>
+                                                                        <Link href="/categories" className="hover:text-amber-400 transition-colors">Categories</Link>
                                                                </li>
                                                                <li>
-                                                                        <a href={`${siteConfig.vendorPortalUrl}/login`} className="hover:text-orange-400 transition-colors">Vendor Login</a>
+                                                                        <Link href="/plan-wedding" className="hover:text-amber-400 transition-colors">Plan Wedding</Link>
+                                                               </li>
+                                                               <li>
+                                                                        <Link href="/saved" className="hover:text-amber-400 transition-colors">Saved</Link>
+                                                               </li>
+                                                               <li>
+                                                                        <a href={`${siteConfig.vendorPortalUrl}/login`} className="hover:text-amber-400 transition-colors">Vendor Login</a>
                                                                </li>
                                                       </ul>
                                              </div>

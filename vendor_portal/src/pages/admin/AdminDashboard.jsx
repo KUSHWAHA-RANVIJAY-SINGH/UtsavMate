@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { authFetch } from '../../utils/api';
 import {
         LayoutDashboard,
         Users,
@@ -264,7 +265,7 @@ const AdminDashboard = () => {
                         if (!lastLeadUpdate) return;
 
                         try {
-                                const res = await fetch(`${API_BASE}/api/leads/all?lastUpdatedAt=${lastLeadUpdate}`);
+                                const res = await authFetch(`${API_BASE}/api/leads/all?lastUpdatedAt=${lastLeadUpdate}`);
                                 const data = await res.json();
 
                                 if (data.hasUpdates) {
@@ -285,12 +286,12 @@ const AdminDashboard = () => {
                 setIsLoading(true);
                 try {
                         const [vendorsRes, archivedRes, leadsRes, reviewsRes, messagesRes, globalLeadsRes] = await Promise.all([
-                                fetch(`${API_BASE}/api/vendors?limit=1000&isDeleted=false`),
-                                fetch(`${API_BASE}/api/vendors?limit=1000&isDeleted=true`),
-                                fetch(`${API_BASE}/api/leads/all`),
-                                fetch(`${API_BASE}/api/reviews/all`),
-                                fetch(`${API_BASE}/api/contact/all`),
-                                fetch(`${API_BASE}/api/global-leads/admin-all`)
+                                authFetch(`${API_BASE}/api/vendors?limit=1000&isDeleted=false`),
+                                authFetch(`${API_BASE}/api/vendors?limit=1000&isDeleted=true`),
+                                authFetch(`${API_BASE}/api/leads/all`),
+                                authFetch(`${API_BASE}/api/reviews/all`),
+                                authFetch(`${API_BASE}/api/contact/all`),
+                                authFetch(`${API_BASE}/api/global-leads/admin-all`)
                         ]);
 
                         const vendorsData = await vendorsRes.json();
@@ -325,9 +326,8 @@ const AdminDashboard = () => {
 
         const handleVendorVerification = async (vendorId, status) => {
                 try {
-                        const res = await fetch(`${API_BASE}/api/vendors/${vendorId}`, {
+                        const res = await authFetch(`${API_BASE}/api/vendors/${vendorId}`, {
                                 method: 'PUT',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ isVerified: status })
                         });
 
@@ -341,9 +341,8 @@ const AdminDashboard = () => {
 
         const handleReviewApproval = async (reviewId, status) => {
                 try {
-                        const res = await fetch(`${API_BASE}/api/reviews/${reviewId}/status`, {
+                        const res = await authFetch(`${API_BASE}/api/reviews/${reviewId}/status`, {
                                 method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ isApproved: status })
                         });
                         if (res.ok) {
@@ -357,7 +356,7 @@ const AdminDashboard = () => {
         const handleDeleteReview = async (reviewId) => {
                 if (!window.confirm('Are you sure you want to permanently delete this review?')) return;
                 try {
-                        const res = await fetch(`${API_BASE}/api/reviews/${reviewId}`, { method: 'DELETE' });
+                        const res = await authFetch(`${API_BASE}/api/reviews/${reviewId}`, { method: 'DELETE' });
                         if (res.ok) {
                                 setReviews(reviews.filter(r => r._id !== reviewId));
                         }
@@ -383,7 +382,7 @@ const AdminDashboard = () => {
                                                 onClick={async () => {
                                                         toast.dismiss(t.id);
                                                         try {
-                                                                const res = await fetch(`${API_BASE}/api/vendors/${vendorId}/archive`, { method: 'PATCH' });
+                                                                const res = await authFetch(`${API_BASE}/api/vendors/${vendorId}/archive`, { method: 'PATCH' });
                                                                 if (res.ok) {
                                                                         const archivedVendor = vendors.find(v => v._id === vendorId);
                                                                         setVendors(vendors.filter(v => v._id !== vendorId));
@@ -421,7 +420,7 @@ const AdminDashboard = () => {
                                                 onClick={async () => {
                                                         toast.dismiss(t.id);
                                                         try {
-                                                                const res = await fetch(`${API_BASE}/api/vendors/${vendorId}`, { method: 'DELETE' });
+                                                                const res = await authFetch(`${API_BASE}/api/vendors/${vendorId}`, { method: 'DELETE' });
                                                                 if (res.ok) {
                                                                         setVendors(vendors.filter(v => v._id !== vendorId));
                                                                         setArchivedVendors(archivedVendors.filter(v => v._id !== vendorId));
@@ -623,7 +622,7 @@ const AdminDashboard = () => {
                         formData.append('portfolioImages', file);
                 });
 
-                fetch(`${API_BASE}/api/vendors/${editingVendor._id}/admin-update`, {
+                authFetch(`${API_BASE}/api/vendors/${editingVendor._id}/admin-update`, {
                         method: 'PUT',
                         body: formData
                         // No content-type header for FormData - browser sets it with boundary
@@ -657,9 +656,8 @@ const AdminDashboard = () => {
 
                 setIsResettingPassword(true);
                 try {
-                        const res = await fetch(`${API_BASE}/api/auth/admin/reset-password`, {
+                        const res = await authFetch(`${API_BASE}/api/auth/admin/reset-password`, {
                                 method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({
                                         vendorId: editingVendor._id,
                                         newPassword: adminNewPassword
@@ -689,11 +687,8 @@ const AdminDashboard = () => {
 
                 setIsGeneratingBio(true);
                 try {
-                        const response = await fetch(`${API_BASE}/api/ai/generate-bio`, {
+                        const response = await authFetch(`${API_BASE}/api/ai/generate-bio`, {
                                 method: 'POST',
-                                headers: {
-                                        'Content-Type': 'application/json'
-                                },
                                 body: JSON.stringify({
                                         displayName: editFormData.businessName,
                                         serviceCategory: editFormData.serviceCategory,
@@ -721,7 +716,7 @@ const AdminDashboard = () => {
 
         const handleRestoreVendor = async (vendorId) => {
                 try {
-                        const res = await fetch(`${API_BASE}/api/vendors/${vendorId}/restore`, { method: 'PATCH' });
+                        const res = await authFetch(`${API_BASE}/api/vendors/${vendorId}/restore`, { method: 'PATCH' });
                         if (res.ok) {
                                 const restoredVendor = archivedVendors.find(v => v._id === vendorId);
                                 setArchivedVendors(archivedVendors.filter(v => v._id !== vendorId));
@@ -737,7 +732,7 @@ const AdminDashboard = () => {
         const handleDeleteLead = async (leadId) => {
                 if (!window.confirm('Are you sure you want to delete this lead?')) return;
                 try {
-                        const res = await fetch(`${API_BASE}/api/leads/${leadId}`, { method: 'DELETE' });
+                        const res = await authFetch(`${API_BASE}/api/leads/${leadId}`, { method: 'DELETE' });
                         if (res.ok) {
                                 setLeads(leads.filter(l => l._id !== leadId));
                         }
@@ -748,12 +743,18 @@ const AdminDashboard = () => {
 
         const handleGlobalLeadStatusUpdate = async (leadId, newStatus) => {
                 try {
-                        const response = await axios.patch(`${import.meta.env.VITE_API_URL}/api/global-leads/${leadId}/status`, { status: newStatus });
-                        if (response.data.success) {
+                        const res = await authFetch(`${API_BASE}/api/global-leads/${leadId}/status`, {
+                                method: 'PATCH',
+                                body: JSON.stringify({ status: newStatus })
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
                                 setGlobalLeads(globalLeads.map(lead =>
                                         lead._id === leadId ? { ...lead, status: newStatus } : lead
                                 ));
                                 toast.success(`Status updated to ${newStatus}`);
+                        } else {
+                                toast.error(data.message || 'Failed to update status');
                         }
                 } catch (error) {
                         console.error('Error updating global lead status:', error);
@@ -764,7 +765,7 @@ const AdminDashboard = () => {
         const handleDeleteGlobalLead = async (id) => {
                 if (!window.confirm('Are you sure you want to permanently delete this global lead?')) return;
                 try {
-                        const res = await fetch(`${API_BASE}/api/global-leads/${id}`, { method: 'DELETE' });
+                        const res = await authFetch(`${API_BASE}/api/global-leads/${id}`, { method: 'DELETE' });
                         if (res.ok) {
                                 setGlobalLeads(globalLeads.filter(l => l._id !== id));
                                 toast.success('Global lead deleted successfully');
@@ -822,9 +823,8 @@ const AdminDashboard = () => {
                 }
 
                 try {
-                        const res = await fetch(`${API_BASE}/api/leads/${leadId}`, {
+                        const res = await authFetch(`${API_BASE}/api/leads/${leadId}`, {
                                 method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ status: newStatus })
                         });
 
@@ -854,9 +854,8 @@ const AdminDashboard = () => {
                                 paymentUtrNumber: ledgerFormData.paymentUtrNumber
                         };
 
-                        const res = await fetch(`${API_BASE}/api/leads/${ledgerTargetLeadId}`, {
+                        const res = await authFetch(`${API_BASE}/api/leads/${ledgerTargetLeadId}`, {
                                 method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify(payload)
                         });
 
@@ -886,9 +885,8 @@ const AdminDashboard = () => {
 
         const handleMessageStatusUpdate = async (messageId, newStatus) => {
                 try {
-                        const res = await fetch(`${API_BASE}/api/contact/${messageId}/status`, {
+                        const res = await authFetch(`${API_BASE}/api/contact/${messageId}/status`, {
                                 method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ status: newStatus })
                         });
                         if (res.ok) {
@@ -902,7 +900,7 @@ const AdminDashboard = () => {
         const handleDeleteMessage = async (messageId) => {
                 if (!window.confirm('Are you sure you want to permanently delete this message?')) return;
                 try {
-                        const res = await fetch(`${API_BASE}/api/contact/${messageId}`, { method: 'DELETE' });
+                        const res = await authFetch(`${API_BASE}/api/contact/${messageId}`, { method: 'DELETE' });
                         if (res.ok) {
                                 setMessages(messages.filter(m => m._id !== messageId));
                         }
@@ -2929,7 +2927,15 @@ const AdminDashboard = () => {
                                                                                         {/* Existing Images */}
                                                                                         {existingGallery.map((url, idx) => (
                                                                                                 <div key={`exist-${idx}`} className="relative aspect-square rounded-lg overflow-hidden group border border-slate-100">
-                                                                                                        <img src={url} alt="Vendor" className="w-full h-full object-cover" />
+                                                                                                        <img
+                                                                                                                src={url}
+                                                                                                                alt="Vendor"
+                                                                                                                className="w-full h-full object-cover"
+                                                                                                                onError={(e) => {
+                                                                                                                        e.currentTarget.onerror = null;
+                                                                                                                        e.currentTarget.src = '/vendor-placeholder.svg';
+                                                                                                                }}
+                                                                                                        />
                                                                                                         <button
                                                                                                                 type="button"
                                                                                                                 onClick={(e) => { e.stopPropagation(); removeExistingImage(url); }}

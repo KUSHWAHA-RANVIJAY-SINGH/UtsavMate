@@ -1,11 +1,12 @@
-"use client";
+'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Heart, Search, Loader2 } from 'lucide-react';
+import { Heart, Search, Loader2, Share2 } from 'lucide-react';
 import VendorCard, { Vendor } from '../components/VendorCard';
+import { siteConfig } from '@/lib/constants';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? siteConfig.API_BASE;
 
 export default function SavedPage() {
          const [savedVendors, setSavedVendors] = useState<Vendor[]>([]);
@@ -15,7 +16,7 @@ export default function SavedPage() {
                   const fetchVendors = async () => {
                            try {
                                     const wishlistStr = localStorage.getItem('UtsavMate_wishlist');
-                                    let wishlist: string[] = wishlistStr ? JSON.parse(wishlistStr) : [];
+                                    const wishlist: string[] = wishlistStr ? JSON.parse(wishlistStr) : [];
 
                                     if (wishlist.length === 0) {
                                              setSavedVendors([]);
@@ -27,7 +28,6 @@ export default function SavedPage() {
                                     const res = await fetch(`${API_BASE}/api/vendors?ids=${idsQuery}&limit=100`);
                                     if (res.ok) {
                                              const data = await res.json();
-                                             // Sort them to keep the recently added ones might be hard, but let's just show them
                                              setSavedVendors(data.vendors || []);
                                     }
                            } catch (error) {
@@ -39,7 +39,6 @@ export default function SavedPage() {
 
                   fetchVendors();
 
-                  // Optional: listen for storage events to update UI if user removes item in another tab
                   const handleStorageChange = (e: StorageEvent) => {
                            if (e.key === 'UtsavMate_wishlist') {
                                     fetchVendors();
@@ -49,17 +48,40 @@ export default function SavedPage() {
                   return () => window.removeEventListener('storage', handleStorageChange);
          }, []);
 
+         const handleShareShortlist = () => {
+                  if (savedVendors.length === 0) return;
+                  const lines = savedVendors.map(
+                           (v, idx) =>
+                                    `${idx + 1}. *${v.businessName}* (${v.serviceCategory}) - https://utsavmate.in/vendor/${v.slug || v._id}`
+                  );
+                  const message = `💍 *My Shortlisted Wedding Vendors on UtsavMate:*\n\n${lines.join('\n')}`;
+                  window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+         };
+
          return (
                   <div className="min-h-[calc(100vh-64px)] bg-slate-50">
                            <main className="max-w-7xl mx-auto px-4 py-12 md:py-20">
-                                    <div className="mb-8 flex items-center justify-between">
+                                    <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                              <div>
                                                       <h1 className="text-3xl md:text-4xl font-bold text-slate-900 flex items-center gap-3">
                                                                <Heart className="text-rose-500 fill-rose-50" size={32} />
                                                                Saved Vendors
                                                       </h1>
-                                                      <p className="text-slate-500 mt-2">Vendors you've shortlisted for your event.</p>
+                                                      <p className="text-slate-500 mt-2">
+                                                               Vendors you&apos;ve shortlisted for your event.
+                                                      </p>
                                              </div>
+
+                                             {savedVendors.length > 0 && (
+                                                      <button
+                                                               type="button"
+                                                               onClick={handleShareShortlist}
+                                                               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors self-start sm:self-auto"
+                                                      >
+                                                               <Share2 size={16} />
+                                                               Share Shortlist on WhatsApp
+                                                      </button>
+                                             )}
                                     </div>
 
                                     {isLoading ? (
@@ -81,11 +103,11 @@ export default function SavedPage() {
                                                                Your wishlist is empty
                                                       </h2>
                                                       <p className="text-slate-500 max-w-md mx-auto mb-8 text-lg">
-                                                               You haven't saved any vendors yet. Start exploring and hit the heart icon to save your favorites here for easy access later.
+                                                               You haven&apos;t saved any vendors yet. Start exploring and hit the heart icon to save your favorites here for easy access later.
                                                       </p>
                                                       <Link
                                                                href="/vendors"
-                                                               className="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-amber-500/30 transition-all hover:scale-105"
+                                                               className="btn-gold py-3 px-8 shadow-lg shadow-amber-500/30 hover:scale-105"
                                                       >
                                                                <Search className="mr-2" size={20} />
                                                                Explore Vendors

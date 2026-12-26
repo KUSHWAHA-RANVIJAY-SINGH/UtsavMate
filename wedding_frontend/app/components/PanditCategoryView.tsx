@@ -3,14 +3,20 @@
 import React from 'react';
 import Link from 'next/link';
 import { Vendor } from './VendorCard';
+import SafeImage from './SafeImage';
 import { MapPin, ArrowRight, HeartHandshake, Award, BookOpen } from 'lucide-react';
 
+type PanditVendor = Vendor & {
+         experience?: number;
+         rituals?: string[];
+         languages?: string[];
+         feeStructure?: {
+                  startingPrice?: number;
+         };
+};
+
 interface PanditCategoryViewProps {
-         vendors: Vendor[] & {
-                  experience?: number;
-                  rituals?: string[];
-                  languages?: string[];
-         }[];
+         vendors: PanditVendor[];
 }
 
 export default function PanditCategoryView({ vendors }: PanditCategoryViewProps) {
@@ -50,7 +56,7 @@ export default function PanditCategoryView({ vendors }: PanditCategoryViewProps)
                            {/* Vendor Grid Section */}
                            <section className="max-w-7xl mx-auto px-4 py-20 -mt-20 relative z-30">
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                                             {vendors.map((vendor: any, index: number) => (
+                                             {vendors.map((vendor: PanditVendor, index: number) => (
                                                       <PanditVendorCard key={vendor._id} vendor={vendor} index={index} />
                                              ))}
                                     </div>
@@ -72,7 +78,7 @@ export default function PanditCategoryView({ vendors }: PanditCategoryViewProps)
                                     <button
                                              onClick={() => {
                                                       const modal = document.getElementById('lead-form-modal');
-                                                      if (modal) (modal as any).showModal();
+                                                      if (modal instanceof HTMLDialogElement) modal.showModal();
                                              }}
                                              className="w-full bg-slate-900 text-orange-400 font-bold py-4 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-center gap-3 active:scale-95 transition-transform"
                                     >
@@ -102,7 +108,7 @@ export default function PanditCategoryView({ vendors }: PanditCategoryViewProps)
          );
 }
 
-function PanditVendorCard({ vendor, index }: { vendor: any, index: number }) {
+function PanditVendorCard({ vendor, index }: { vendor: PanditVendor; index: number }) {
          const dakshina = vendor.feeStructure?.startingPrice || vendor.pricingStartingAt || 501;
 
          return (
@@ -112,10 +118,12 @@ function PanditVendorCard({ vendor, index }: { vendor: any, index: number }) {
                   >
                            <div className="relative h-60 overflow-hidden bg-orange-50/50">
                                     {vendor.portfolioImages?.[0] ? (
-                                             <img
+                                             <SafeImage
                                                       src={vendor.portfolioImages[0]}
                                                       alt={vendor.businessName}
-                                                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                      fill
+                                                      sizes="(max-width: 768px) 100vw, 33vw"
+                                                      className="object-cover transition-transform duration-700 group-hover:scale-110"
                                              />
                                     ) : (
                                              <div className="w-full h-full flex flex-col items-center justify-center relative">

@@ -1,4 +1,5 @@
 import { MapPin, Star, BadgeCheck, Shield } from 'lucide-react';
+import SafeImage from '../SafeImage';
 import { Vendor } from '../VendorCard';
 import WishlistButton from '../WishlistButton';
 import ShareProfileButton from './ShareProfileButton';
@@ -19,11 +20,13 @@ export default function HeroSection({ vendor, emoji, gradient }: HeroSectionProp
                            {/* Background Image/Gradient */}
                            <div className={`absolute inset-0 bg-gradient-to-br ${gradient}`}>
                                     {vendor.portfolioImages && vendor.portfolioImages.length > 0 ? (
-                                             // eslint-disable-next-line @next/next/no-img-element
-                                             <img
+                                             <SafeImage
                                                       src={vendor.portfolioImages[0]}
                                                       alt={vendor.businessName}
-                                                      className="w-full h-full object-cover object-center opacity-60 mix-blend-overlay"
+                                                      fill
+                                                      priority
+                                                      sizes="(max-width: 768px) 100vw, 1152px"
+                                                      className="object-cover object-center opacity-60 mix-blend-overlay"
                                              />
                                     ) : (
                                              <div className="w-full h-full flex flex-col items-center justify-center bg-[#EAC96A]/10 relative overflow-hidden">

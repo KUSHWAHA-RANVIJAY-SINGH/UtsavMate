@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Loader2, KeyRound } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
+import { authFetch } from '../../../utils/api';
 
 const SecurityTab = () => {
     const { user, API_BASE } = useAuth();
@@ -40,11 +41,8 @@ const SecurityTab = () => {
 
         setIsSaving(true);
         try {
-            const response = await fetch(`${API_BASE}/api/auth/change-password`, {
+            const response = await authFetch(`${API_BASE}/api/auth/change-password`, {
                 method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
                 body: JSON.stringify({
                     vendorId: user._id,
                     currentPassword: passwords.currentPassword,

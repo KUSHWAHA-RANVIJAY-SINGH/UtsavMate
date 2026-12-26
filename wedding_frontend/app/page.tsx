@@ -43,11 +43,12 @@ export default async function CustomerHomePage() {
                                     {/* Background Image Optimized for LCP */}
                                     <div className="absolute inset-0 z-0 bg-slate-900">
                                              <Image
-                                                      src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop"
+                                                      src="/images/indian-wedding-hero.jpg"
                                                       alt="Indian Wedding Decoration in Ara Bhojpur"
                                                       fill
                                                       priority
-                                                      className="object-cover object-[center_30%] opacity-40 mix-blend-overlay"
+                                                      sizes="100vw"
+                                                      className="object-cover object-center opacity-45 mix-blend-overlay"
                                              />
                                              <div className="absolute inset-0 bg-gradient-to-b from-slate-900/80 via-transparent to-slate-900/90" />
                                     </div>
@@ -93,7 +94,7 @@ export default async function CustomerHomePage() {
 
                                              {/* Mobile First CTAs */}
                                              <div className="flex flex-col sm:flex-row items-center gap-4 mb-10 md:mb-12 w-full sm:w-auto">
-                                                      <a href="/plan-wedding" className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95 text-lg flex items-center justify-center">Plan Your Wedding &rarr;</a>
+                                                      <Link href="/plan-wedding" className="btn-gold w-full sm:w-auto py-3 px-8 text-lg">Plan Your Wedding &rarr;</Link>
                                                       <a href={`tel:${siteConfig.supportPhone}`} className="btn-outline text-white w-full sm:w-auto min-h-[48px] px-8 py-3 text-lg bg-white/5 border-white/20 !rounded-full hover:bg-white/10 flex items-center justify-center gap-2">
                                                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
                                                                Call Now
@@ -153,7 +154,7 @@ export default async function CustomerHomePage() {
                            <section className="py-16 md:py-24 bg-white relative">
                                     <div className="max-w-7xl mx-auto px-4">
                                              {/* Real Weddings / Trust Display */}
-                                             <div className="glass-dark border border-slate-200 bg-amber-50 rounded-3xl p-6 md:p-10 mb-16 md:mb-20 shadow-sm">
+                                             <div className="border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-rose-50/50 rounded-3xl p-6 md:p-10 mb-16 md:mb-20 shadow-sm">
                                                       <div className="flex flex-col md:flex-row items-center justify-between gap-8">
                                                                <div className="flex-1">
                                                                         <div className="flex items-center gap-2 mb-4">
@@ -181,10 +182,10 @@ export default async function CustomerHomePage() {
                                                                                  <p className="text-white font-medium text-sm drop-shadow-md">Real Weddings in Bhojpur</p>
                                                                         </div>
                                                                         <div className="relative aspect-square rounded-2xl overflow-hidden shadow-md">
-                                                                                 <Image src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=800&auto=format&fit=crop" alt="Real Wedding" fill className="object-cover" loading="lazy" />
+                                                                                 <Image src="/images/indian-wedding-hero.jpg" alt="Real Indian Wedding Celebration in Bhojpur" fill sizes="(max-width: 768px) 50vw, 300px" className="object-cover" loading="lazy" />
                                                                         </div>
                                                                         <div className="relative aspect-square rounded-2xl overflow-hidden shadow-md mt-6">
-                                                                                 <Image src="https://images.unsplash.com/photo-1543165365-07232ed12fad?q=80&w=800&auto=format&fit=crop" alt="Real Wedding Event" fill className="object-cover" loading="lazy" />
+                                                                                 <Image src="/images/indian-wedding-2.jpg" alt="Grand Indian Wedding Mandap Stage" fill sizes="(max-width: 768px) 50vw, 300px" className="object-cover" loading="lazy" />
                                                                         </div>
                                                                </div>
                                                       </div>

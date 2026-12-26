@@ -99,12 +99,15 @@ export const AuthProvider = ({ children }) => {
                            const result = await signInWithPopup(auth, googleProvider);
                            const firebaseUser = result.user;
 
+                           const idToken = await firebaseUser.getIdToken();
+
                            const response = await fetch(`${API_BASE}/api/auth/google`, {
                                     method: 'POST',
                                     headers: {
                                              'Content-Type': 'application/json',
                                     },
                                     body: JSON.stringify({
+                                             idToken,
                                              email: firebaseUser.email,
                                              ownerName: firebaseUser.displayName || 'Vendor'
                                     }),

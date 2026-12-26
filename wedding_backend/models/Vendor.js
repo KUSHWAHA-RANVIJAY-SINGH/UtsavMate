@@ -64,6 +64,12 @@ const vendorSchema = new mongoose.Schema(
                            trim: true,
                   },
                   portfolioImages: [String],
+                  portfolioImageAssets: [
+                           {
+                                    url: { type: String, required: true },
+                                    publicId: { type: String, required: true },
+                           },
+                  ],
                   isVerified: {
                            type: Boolean,
                            default: false,

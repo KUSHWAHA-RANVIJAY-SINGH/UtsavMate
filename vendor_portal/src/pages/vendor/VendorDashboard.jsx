@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { authFetch } from '../../utils/api';
 import { useNavigate } from 'react-router-dom';
 import {
         LayoutDashboard, User, CreditCard, LogOut, Menu, Bell, PieChart, Lock
@@ -27,6 +28,7 @@ const VendorDashboard = () => {
                 vegPlatePrice: user?.vegPlatePrice || 0,
                 nonVegPlatePrice: user?.nonVegPlatePrice || 0,
                 portfolioImages: user?.portfolioImages || [],
+                portfolioImageAssets: user?.portfolioImageAssets || [],
                 servicesProvided: user?.servicesProvided || [],
                 serviceCategory: user?.serviceCategory || '',
                 block: user?.block || user?.location?.block || '',
@@ -64,6 +66,7 @@ const VendorDashboard = () => {
                                 vegPlatePrice: user.vegPlatePrice || 0,
                                 nonVegPlatePrice: user.nonVegPlatePrice || 0,
                                 portfolioImages: user.portfolioImages || [],
+                                portfolioImageAssets: user.portfolioImageAssets || [],
                                 servicesProvided: user.servicesProvided || [],
                                 serviceCategory: user.serviceCategory || '',
                                 block: user.block || user.location?.block || '',
@@ -93,11 +96,11 @@ const VendorDashboard = () => {
                 const fetchFreshProfile = async () => {
                         if (!user || user._id === 'admin') return;
                         try {
-                                const res = await fetch(`${API_BASE}/api/vendors/${user._id}`);
+                                const res = await authFetch(`${API_BASE}/api/vendors/${user._id}`);
                                 if (res.ok) {
                                         const freshUser = await res.json();
-                                        // Ensure role is preserved as 'vendor' if missing from backend response
-                                        const updatedUser = { ...freshUser, role: freshUser.role || 'vendor' };
+                                        // Preserve token and role when refreshing vendor profile
+                                        const updatedUser = { ...freshUser, token: user.token, role: freshUser.role || user.role || 'vendor' };
                                         setUser(updatedUser);
                                         localStorage.setItem('user', JSON.stringify(updatedUser));
                                 }
@@ -123,7 +126,7 @@ const VendorDashboard = () => {
                 uploadData.append('file', file);
 
                 try {
-                        const response = await fetch(`${API_BASE}/api/upload`, {
+                        const response = await authFetch(`${API_BASE}/api/upload`, {
                                 method: 'POST',
                                 body: uploadData,
                         });
@@ -131,10 +134,15 @@ const VendorDashboard = () => {
                         if (!response.ok) throw new Error('Upload failed');
 
                         const data = await response.json();
-                        if (data.location) {
+                        const imageUrl = data.secure_url || data.location;
+                        if (imageUrl) {
                                 setFormData(prev => ({
                                         ...prev,
-                                        portfolioImages: [...prev.portfolioImages, data.location]
+                                        portfolioImages: [...prev.portfolioImages, imageUrl],
+                                        portfolioImageAssets: [
+                                                ...(prev.portfolioImageAssets || []),
+                                                ...(data.public_id ? [{ url: imageUrl, publicId: data.public_id }] : []),
+                                        ],
                                 }));
                         }
                 } catch (error) {
@@ -146,24 +154,28 @@ const VendorDashboard = () => {
         };
 
         const handleRemoveImage = (indexToRemove) => {
-                setFormData(prev => ({
-                        ...prev,
-                        portfolioImages: prev.portfolioImages.filter((_, idx) => idx !== indexToRemove)
-                }));
+                setFormData(prev => {
+                        const removedUrl = prev.portfolioImages[indexToRemove];
+                        return {
+                                ...prev,
+                                portfolioImages: prev.portfolioImages.filter((_, idx) => idx !== indexToRemove),
+                                portfolioImageAssets: (prev.portfolioImageAssets || []).filter(asset => asset.url !== removedUrl),
+                        };
+                });
         };
 
         const handleSaveChanges = async () => {
                 setIsSaving(true);
                 try {
-                        const response = await fetch(`${API_BASE}/api/vendors/${user._id}`, {
+                        const response = await authFetch(`${API_BASE}/api/vendors/${user._id}`, {
                                 method: 'PUT',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify(formData)
                         });
 
                         if (!response.ok) throw new Error('Failed to save profile');
 
-                        const updatedUser = await response.json();
+                        const updatedProfile = await response.json();
+                        const updatedUser = { ...updatedProfile, token: user.token, role: updatedProfile.role || user.role || 'vendor' };
                         setUser(updatedUser);
                         localStorage.setItem('user', JSON.stringify(updatedUser));
                         alert('Profile saved successfully!');
@@ -188,9 +200,8 @@ const VendorDashboard = () => {
 
                 setIsGeneratingBio(true);
                 try {
-                        const response = await fetch(`${API_BASE}/api/ai/generate-bio`, {
+                        const response = await authFetch(`${API_BASE}/api/ai/generate-bio`, {
                                 method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ displayName: nameToUse, serviceCategory: catToUse, location: locToUse })
                         });
 
@@ -237,7 +248,7 @@ const VendorDashboard = () => {
         const fetchLeads = async () => {
                 setIsLoadingLeads(true);
                 try {
-                        const response = await fetch(`${API_BASE}/api/leads?vendorId=${user._id}`);
+                        const response = await authFetch(`${API_BASE}/api/leads?vendorId=${user._id}`);
                         if (!response.ok) throw new Error('Failed to fetch leads');
                         const data = await response.json();
                         setLeads(data);
@@ -250,9 +261,8 @@ const VendorDashboard = () => {
 
         const updateLeadStatus = async (id, status) => {
                 try {
-                        const response = await fetch(`${API_BASE}/api/leads/${id}/status`, {
+                        const response = await authFetch(`${API_BASE}/api/leads/${id}/status`, {
                                 method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ status })
                         });
                         if (!response.ok) throw new Error(`Failed to mark lead as ${status}`);

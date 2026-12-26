@@ -1,17 +1,25 @@
 import type { NextConfig } from "next";
+import path from "path";
 
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'res.cloudinary.com',
+      },
+      {
+        protocol: 'https',
         hostname: 'images.unsplash.com',
       },
       {
         protocol: 'https',
-        hostname: 'res.cloudinary.com', // Good to have just in case for other photos
-      }
+        hostname: 'firebasestorage.googleapis.com',
+      },
     ],
+  },
+  turbopack: {
+    root: path.resolve(__dirname),
   },
 };
 

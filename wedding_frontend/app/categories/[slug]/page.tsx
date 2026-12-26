@@ -1,16 +1,20 @@
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import WeddingCardsCategoryView from '../../components/WeddingCardsCategoryView';
 import CarRentalCategoryView from '../../components/CarRentalCategoryView';
 import PanditCategoryView from '../../components/PanditCategoryView';
-import { Vendor } from '../../components/VendorCard';
+import PhotographyCategoryView from '../../components/PhotographyCategoryView';
+import VendorCard, { Vendor } from '../../components/VendorCard';
+import { SLUG_TO_CATEGORY, siteConfig } from '@/lib/constants';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? siteConfig.API_BASE;
 
 async function getVendorsByCategory(categoryName: string): Promise<Vendor[]> {
          try {
-                  const res = await fetch(`${API_BASE}/api/vendors?category=${encodeURIComponent(categoryName)}&limit=50`, {
-                           cache: 'no-store'
-                  });
+                  const res = await fetch(
+                           `${API_BASE}/api/vendors?category=${encodeURIComponent(categoryName)}&qualityOnly=true&limit=50`,
+                           { next: { revalidate: 60 } }
+                  );
                   if (!res.ok) return [];
                   const data = await res.json();
                   return data.vendors || [];
@@ -20,25 +24,22 @@ async function getVendorsByCategory(categoryName: string): Promise<Vendor[]> {
          }
 }
 
-// Map slugs to display names for generic view or matching
-const SLUG_TO_CATEGORY: Record<string, string> = {
-         'wedding-cards-printing': 'Wedding Cards & Printing',
-         'marriage-hall-lawn': 'Marriage Hall / Lawn',
-         'catering': 'Catering',
-         'decoration': 'Decoration',
-         'photography-video': 'Photography & Video',
-         'makeup-artist': 'Makeup Artist',
-         'car-vehicle-rent': 'Car & Vehicle Rent',
-         'pandit-ritual-services': 'Pandit & Ritual Services',
-};
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<import('next').Metadata> {
          const { slug } = await params;
-         const categoryName = SLUG_TO_CATEGORY[slug] || 'Wedding Services';
-         
+         const categoryName = SLUG_TO_CATEGORY[slug];
+
+         if (!categoryName) {
+                  return {
+                           title: 'Category Not Found',
+                  };
+         }
+
          return {
-                  title: `${categoryName} in Ara & Bhojpur | UtsavMate`,
+                  title: `${categoryName} in Ara & Bhojpur`,
                   description: `Find the best ${categoryName} in Ara, Bihar. Compare verified vendors, check portfolios, and book the perfect ${categoryName} for your wedding.`,
+                  alternates: {
+                           canonical: `/categories/${slug}`,
+                  },
          };
 }
 
@@ -60,48 +61,67 @@ export default async function CategoryDynamicPage({ params }: { params: Promise<
                   return <PanditCategoryView vendors={vendors} />;
          }
 
-         // Generic View or redirection for other categories
+         if (slug === 'photography-video') {
+                  const vendors = await getVendorsByCategory('Photography & Video');
+                  return <PhotographyCategoryView vendors={vendors} />;
+         }
+
          const categoryName = SLUG_TO_CATEGORY[slug];
          if (!categoryName) {
-                  // If we don't recognize the slug, try to find a match or 404
                   notFound();
          }
 
-         // For now, redirect others to the main /vendors page with filter or show a generic view
-         // Given Task 1 says "Else -> Render <GenericCategoryView />"
-         // Let's implement a simple GenericCategoryView inline or as a small component
-         const vendorsMap = await getVendorsByCategory(categoryName);
+         const vendors = await getVendorsByCategory(categoryName);
 
-         return (
-                  <GenericCategoryView
-                           categoryName={categoryName}
-                           vendors={vendorsMap}
-                  />
-         );
+         return <GenericCategoryView categoryName={categoryName} vendors={vendors} />;
 }
 
-function GenericCategoryView({ categoryName, vendors }: { categoryName: string, vendors: Vendor[] }) {
+function GenericCategoryView({ categoryName, vendors }: { categoryName: string; vendors: Vendor[] }) {
          return (
-                  <div className="min-h-screen bg-slate-50 pt-24 pb-12">
+                  <div className="min-h-screen bg-slate-50 pt-14 pb-16">
                            <div className="max-w-7xl mx-auto px-4">
-                                    <div className="mb-12 text-center">
-                                             <h1 className="text-4xl font-bold text-slate-900 mb-4">{categoryName}</h1>
-                                             <div className="w-20 h-1 bg-amber-500 mx-auto rounded-full"></div>
+                                    <div className="mb-10 text-center">
+                                             <span className="text-amber-600 font-semibold uppercase tracking-wider text-xs">
+                                                      Ara &amp; Bhojpur Verified Vendors
+                                             </span>
+                                             <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mt-2 mb-4">
+                                                      {categoryName}
+                                             </h1>
+                                             <p className="text-slate-500 max-w-2xl mx-auto">
+                                                      Compare verified {categoryName} providers across Ara and Bhojpur, check transparent starting prices, and request free quotes.
+                                             </p>
+                                             <div className="w-20 h-1 bg-amber-500 mx-auto mt-5 rounded-full"></div>
+                                             <div className="mt-6 flex flex-wrap justify-center gap-3">
+                                                      <Link
+                                                               href={`/vendors?category=${encodeURIComponent(categoryName)}`}
+                                                               className="btn-outline text-sm"
+                                                      >
+                                                               Filter by Block / Price →
+                                                      </Link>
+                                                      <Link href="/plan-wedding" className="btn-gold text-sm">
+                                                               Get Free Quotes
+                                                      </Link>
+                                             </div>
                                     </div>
 
                                     {vendors.length > 0 ? (
                                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                                                       {vendors.map((vendor) => (
-                                                               <div key={vendor._id} className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-                                                                        <h3 className="font-bold">{vendor.businessName}</h3>
-                                                                        <p className="text-sm text-slate-500">{vendor.location.district}</p>
-                                                                        <a href={`/vendor/${vendor._id}`} className="text-amber-600 font-medium text-sm mt-2 block">View Profile →</a>
-                                                               </div>
+                                                               <VendorCard key={vendor._id} vendor={vendor} />
                                                       ))}
                                              </div>
                                     ) : (
-                                             <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200">
-                                                      <p className="text-slate-400 italic">No vendors found in this category yet.</p>
+                                             <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200 max-w-xl mx-auto px-6">
+                                                      <div className="text-5xl mb-4">🎊</div>
+                                                      <h2 className="text-xl font-bold text-slate-800 mb-2">
+                                                               Vendors onboarding for {categoryName}
+                                                      </h2>
+                                                      <p className="text-slate-500 mb-6 text-sm">
+                                                               Tell us your event date and budget — our local team in Ara will connect you with trusted providers directly.
+                                                      </p>
+                                                      <Link href="/plan-wedding" className="btn-gold">
+                                                               Request Free Quotes
+                                                      </Link>
                                              </div>
                                     )}
                            </div>

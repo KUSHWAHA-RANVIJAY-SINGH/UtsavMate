@@ -1,8 +1,28 @@
-// app/layout.tsx – Root layout with SEO metadata
+// app/layout.tsx – Root layout with SEO metadata & optimized fonts
 import type { Metadata } from 'next';
+import { Inter, Playfair_Display } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import { AuthProvider } from './context/AuthContext';
+import FloatingAssistant from './components/FloatingAssistant';
+import { siteConfig } from '@/lib/constants';
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-playfair',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://utsavmate.in'),
@@ -22,9 +42,13 @@ export const metadata: Metadata = {
     'UtsavMate',
   ],
   authors: [{ name: 'UtsavMate' }],
-  verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || 'YOUR_GOOGLE_VERIFICATION_CODE',
-  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
   openGraph: {
     type: 'website',
     locale: 'hi_IN',
@@ -35,19 +59,12 @@ export const metadata: Metadata = {
   },
 };
 
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import { AuthProvider } from './context/AuthContext';
-import GlobalWhatsApp from './components/GlobalWhatsApp';
-import { siteConfig } from '@/lib/constants';
-import SEOProvider from './components/SEOProvider';
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'UtsavMate',
-    image: 'https://utsavmate.in/logo.png', // Main optimized logo URL
+    image: 'https://utsavmate.in/logo.png',
     '@id': 'https://utsavmate.in',
     url: 'https://utsavmate.in',
     telephone: `+91${siteConfig.supportPhone}`,
@@ -57,48 +74,39 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       addressLocality: 'Ara',
       addressRegion: 'Bihar',
       postalCode: '802301',
-      addressCountry: 'IN'
+      addressCountry: 'IN',
     },
     geo: {
       '@type': 'GeoCoordinates',
       latitude: 25.5604,
-      longitude: 84.6603
+      longitude: 84.6603,
     },
     areaServed: [
-      {
-        '@type': 'City',
-        name: 'Ara'
-      },
-      {
-        '@type': 'City',
-        name: 'Bhojpur'
-      }
+      { '@type': 'City', name: 'Ara' },
+      { '@type': 'City', name: 'Bhojpur' },
     ],
     sameAs: [
       'https://www.instagram.com/utsavmate',
-      'https://www.facebook.com/share/1C5n36bdMR/'
+      'https://www.facebook.com/share/1C5n36bdMR/',
     ],
-    description: 'Find and book the best wedding vendors in Ara & Bhojpur, Bihar. Marriage Halls, Catering, Decoration, Photography, and more.'
+    description:
+      'Find and book the best wedding vendors in Ara & Bhojpur, Bihar. Marriage Halls, Catering, Decoration, Photography, and more.',
   };
 
   return (
-    <html lang="hi" suppressHydrationWarning>
+    <html lang="hi" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
       <body>
         <AuthProvider>
-          <SEOProvider>
-            {/* SEO Structured Data */}
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            <Navbar />
-            {children}
-            <Footer />
-            <Toaster position="top-center" />
-
-            {/* Sticky WhatsApp CTA for Mobile */}
-            <GlobalWhatsApp />
-          </SEOProvider>
+          {/* SEO Structured Data */}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+          <Navbar />
+          {children}
+          <Footer />
+          <Toaster position="top-center" />
+          <FloatingAssistant />
         </AuthProvider>
         <Analytics />
       </body>

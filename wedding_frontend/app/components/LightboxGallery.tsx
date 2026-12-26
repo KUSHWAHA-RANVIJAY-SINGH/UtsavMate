@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
+import { VENDOR_FALLBACK_IMAGE } from './SafeImage';
 
 interface LightboxGalleryProps {
          images: string[];
@@ -53,6 +54,10 @@ export default function LightboxGallery({ images }: LightboxGalleryProps) {
                                                                         alt={`Portfolio ${idx + 1}`}
                                                                         className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                                                                         loading="lazy"
+                                                                        onError={(e) => {
+                                                                                 e.currentTarget.onerror = null;
+                                                                                 e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                                        }}
                                                                />
                                                                <div className={`absolute inset-0 transition-colors duration-300 ${isLast ? 'bg-black/50 group-hover:bg-black/60' : 'bg-black/0 group-hover:bg-black/10'}`}></div>
 
@@ -93,6 +98,10 @@ export default function LightboxGallery({ images }: LightboxGalleryProps) {
                                                                alt={`Expanded ${currentIndex}`}
                                                                className="max-w-full max-h-full object-contain shadow-2xl rounded-sm"
                                                                onClick={(e) => e.stopPropagation()}
+                                                               onError={(e) => {
+                                                                        e.currentTarget.onerror = null;
+                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                               }}
                                                       />
                                              </div>
 

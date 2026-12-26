@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { sanitizeHtml } from '@/lib/sanitize';
+import { VENDOR_FALLBACK_IMAGE } from './SafeImage';
 import {
          MapPin,
          CheckCircle2,
@@ -171,6 +173,10 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                src={images[0]}
                                                                alt="Main view"
                                                                className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+                                                               onError={(e) => {
+                                                                        e.currentTarget.onerror = null;
+                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                               }}
                                                       />
                                                       <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
                                              </div>
@@ -184,6 +190,10 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                src={images[1] || images[0]}
                                                                alt="Gallery 1"
                                                                className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+                                                               onError={(e) => {
+                                                                        e.currentTarget.onerror = null;
+                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                               }}
                                                       />
                                                       <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
                                              </div>
@@ -197,6 +207,10 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                src={images[2] || images[0]}
                                                                alt="Gallery 2"
                                                                className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+                                                               onError={(e) => {
+                                                                        e.currentTarget.onerror = null;
+                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                               }}
                                                       />
                                                       <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
                                              </div>
@@ -210,6 +224,10 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                src={images[3] || images[0]}
                                                                alt="Gallery 3"
                                                                className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+                                                               onError={(e) => {
+                                                                        e.currentTarget.onerror = null;
+                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                               }}
                                                       />
                                                       <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
                                              </div>
@@ -223,6 +241,10 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                src={images[4] || images[0]}
                                                                alt="Gallery 4"
                                                                className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+                                                               onError={(e) => {
+                                                                        e.currentTarget.onerror = null;
+                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                               }}
                                                       />
                                                       <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
                                              </div>
@@ -240,7 +262,15 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                     <div className="md:hidden -mx-4 relative h-64 sm:h-80 flex overflow-x-auto snap-x snap-mandatory scrollbar-hide">
                                              {images.map((img, i) => (
                                                       <div key={i} className="min-w-full h-full snap-center relative">
-                                                               <img src={img} alt={`Slide ${i}`} className="w-full h-full object-cover" />
+                                                               <img
+                                                                        src={img}
+                                                                        alt={`Slide ${i}`}
+                                                                        className="w-full h-full object-cover"
+                                                                        onError={(e) => {
+                                                                                 e.currentTarget.onerror = null;
+                                                                                 e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                                        }}
+                                                               />
                                                                <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">
                                                                         {i + 1} / {images.length}
                                                                </div>
@@ -313,7 +343,7 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                <h2 className="text-xl font-bold text-slate-900 mb-4">About this fleet</h2>
                                                                <div className="text-slate-700 leading-relaxed font-light text-lg break-words whitespace-normal overflow-hidden w-full">
                                                                         {vendor.description ? (
-                                                                                 <div dangerouslySetInnerHTML={{ __html: vendor.description }} className="prose prose-slate max-w-none break-words whitespace-normal" />
+                                                                                 <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(vendor.description) }} className="prose prose-slate max-w-none break-words whitespace-normal" />
                                                                         ) : (
                                                                                  <p>Experience a premium and comfortable ride for your special occasions. Perfectly maintained and ready to add elegance to your journey.</p>
                                                                         )}
@@ -386,7 +416,7 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                <div className="flex gap-2 p-3 bg-slate-50 rounded-lg text-xs text-slate-500">
                                                                         <Info size={14} className="shrink-0 mt-0.5" />
                                                                         <p>
-                                                                                 <strong>⚠️ Extra Charges:</strong> Fuel, Toll, Parking & Driver Allowance are extra unless specified. You won't be charged yet.
+                                                                                 <strong>⚠️ Extra Charges:</strong> Fuel, Toll, Parking &amp; Driver Allowance are extra unless specified. You won&apos;t be charged yet.
                                                                         </p>
                                                                </div>
 
@@ -433,6 +463,10 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                src={images[activeImageIndex]}
                                                                alt={`Gallery ${activeImageIndex}`}
                                                                className="max-h-full max-w-full object-contain"
+                                                               onError={(e) => {
+                                                                        e.currentTarget.onerror = null;
+                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
+                                                               }}
                                                       />
 
                                                       <button

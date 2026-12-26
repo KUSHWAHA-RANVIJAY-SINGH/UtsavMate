@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { sanitizeHtml } from '@/lib/sanitize';
 import {
          MapPin,
          CheckCircle2,
@@ -144,7 +145,7 @@ export default function CarRentalProfileView({ vendor }: CarRentalProfileViewPro
                                                                         <h3 className="text-xl font-bold text-slate-900 mb-4">About this Fleet</h3>
                                                                         <div className="text-slate-600 leading-relaxed space-y-4">
                                                                                  {vendor.description ? (
-                                                                                          <div dangerouslySetInnerHTML={{ __html: vendor.description }} />
+                                                                                          <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(vendor.description) }} />
                                                                                  ) : (
                                                                                           <p className="italic text-slate-400">No description provided for this vehicle.</p>
                                                                                  )}
