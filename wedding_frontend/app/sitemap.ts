@@ -1,21 +1,49 @@
 import { MetadataRoute } from 'next';
-import { CATEGORIES } from '@/lib/constants';
+import { CATEGORIES, siteConfig } from '@/lib/constants';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://functionwale.onrender.com';
+function resolveApiBase(): string {
+         let base = process.env.NEXT_PUBLIC_API_URL || siteConfig.API_BASE;
+         if (base.includes('localhost')) {
+                  base = base.replace('localhost', '127.0.0.1');
+         }
+         return base;
+}
+
+interface SitemapVendor {
+         _id: string;
+         slug?: string;
+         updatedAt?: string;
+}
 
 async function getVendorPaths(): Promise<{ id: string; updatedAt?: string }[]> {
+         const apiBase = resolveApiBase();
+         const results: { id: string; updatedAt?: string }[] = [];
+
          try {
-                  const res = await fetch(`${API_BASE}/api/vendors?limit=100`, {
-                           next: { revalidate: 3600 },
-                  });
-                  if (!res.ok) return [];
-                  const data = await res.json();
-                  return (data.vendors || []).map((v: { _id: string; slug?: string; updatedAt?: string }) => ({
-                           id: v.slug || v._id,
-                           updatedAt: v.updatedAt,
-                  }));
+                  let page = 1;
+                  let totalPages = 1;
+
+                  while (page <= totalPages && page <= 10) {
+                           const res = await fetch(`${apiBase}/api/vendors?page=${page}&limit=100`, {
+                                    next: { revalidate: 3600 },
+                           });
+                           if (!res.ok) break;
+                           const data = await res.json();
+                           const vendors: SitemapVendor[] = data.vendors || [];
+                           totalPages = Number(data.pages) || 1;
+
+                           for (const v of vendors) {
+                                    results.push({
+                                             id: v.slug || v._id,
+                                             updatedAt: v.updatedAt,
+                                    });
+                           }
+                           page++;
+                  }
+
+                  return results;
          } catch {
-                  return [];
+                  return results;
          }
 }
 
@@ -45,7 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                            url: `${baseUrl}/plan-wedding`,
                            lastModified: new Date(),
                            changeFrequency: 'monthly',
-                           priority: 0.8,
+                           priority: 0.85,
                   },
                   {
                            url: `${baseUrl}/about`,

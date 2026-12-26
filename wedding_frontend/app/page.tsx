@@ -10,13 +10,35 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-         title: 'Best Wedding Planners in Ara | UtsavMate - Bhojpur Wedding Services',
-         description: 'Find top Marriage Halls in Ara Bihar, best Wedding Photographers in Bhojpur, and Bridal Makeup Artists. Book complete wedding packages at best prices on UtsavMate.',
-         alternates: {
-                  canonical: '/',
-         },
-};
+export async function generateMetadata(): Promise<Metadata> {
+         const title = 'Best Wedding Planners, Marriage Halls & Vendors in Ara, Bhojpur | UtsavMate';
+         const description =
+                  'Find & book verified Marriage Halls, Decorators, Caterers, Photographers & Wedding Planners in Ara and Bhojpur, Bihar. Compare prices and get free WhatsApp quotes on UtsavMate.';
+
+         return {
+                  title: { absolute: title },
+                  description,
+                  alternates: {
+                           canonical: 'https://utsavmate.in/',
+                  },
+                  openGraph: {
+                           type: 'website',
+                           locale: 'en_IN',
+                           siteName: 'UtsavMate',
+                           url: 'https://utsavmate.in',
+                           title,
+                           description,
+                           images: [
+                                    {
+                                             url: '/images/indian-wedding-hero.jpg',
+                                             width: 1200,
+                                             height: 630,
+                                             alt: 'UtsavMate - Best Wedding Planners & Vendors in Ara, Bhojpur',
+                                    },
+                           ],
+                  },
+         };
+}
 
 const API_BASE = siteConfig.API_BASE;
 
@@ -63,7 +85,7 @@ export default async function CustomerHomePage() {
          return (
                   <>
                            {/* ── Hero Section ──────────────────────────────────── */}
-                           <section className="relative overflow-hidden min-h-[92vh] flex items-center">
+                           <section className="relative overflow-hidden min-h-[calc(100vh-76px)] md:min-h-[600px] flex items-center">
                                     {/* Background Image Optimized for LCP */}
                                     <div className="absolute inset-0 z-0 bg-slate-900">
                                              <Image
@@ -83,64 +105,64 @@ export default async function CustomerHomePage() {
                                              <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] rounded-full bg-rose-500/10 blur-[100px]" />
                                     </div>
 
-                                    <div className="relative z-10 max-w-7xl mx-auto px-4 py-12 md:py-20 w-full flex flex-col items-center">
+                                    <div className="relative z-10 max-w-7xl mx-auto px-4 pt-6 pb-7 md:pt-8 md:pb-8 w-full flex flex-col items-center">
                                              {/* Trust Badge Cluster */}
-                                             <div className="glass-dark px-4 py-2 sm:py-2 rounded-xl sm:rounded-full flex flex-col sm:flex-row items-center gap-2 sm:gap-4 mb-8 text-center border border-white/10">
+                                             <div className="glass-dark px-3.5 py-1.5 rounded-xl sm:rounded-full flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3.5 mb-4 md:mb-5 text-center border border-white/10">
                                                       <div className="flex items-center gap-2">
-                                                               <span className="relative flex h-3 w-3">
+                                                               <span className="relative flex h-2.5 w-2.5">
                                                                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                                                        <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                                                                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
                                                                </span>
-                                                               <span className="text-amber-100/90 text-sm font-medium tracking-wide">
+                                                               <span className="text-amber-100/90 text-xs sm:text-sm font-medium tracking-wide">
                                                                         Serving Ara & Bhojpur, Bihar
                                                                </span>
                                                       </div>
                                                       <div className="hidden sm:block w-1 h-1 rounded-full bg-slate-500"></div>
-                                                      <div className="flex items-center gap-1.5 text-emerald-400 text-sm font-semibold tracking-wide">
+                                                      <div className="flex items-center gap-1.5 text-emerald-400 text-xs sm:text-sm font-semibold tracking-wide">
                                                                <svg fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                                                                100% Verified Local Vendors
                                                       </div>
                                              </div>
 
                                              {/* Headline */}
-                                             <h1 className="text-center font-bold text-white leading-[1.1] mb-4 md:mb-6 drop-shadow-2xl px-2">
-                                                      <span className="block text-2xl sm:text-3xl md:text-5xl lg:text-6xl mb-1 md:mb-2 font-display">
+                                             <h1 className="text-center font-bold text-white leading-tight mb-1.5 md:mb-2 drop-shadow-2xl px-2">
+                                                      <span className="block text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display leading-snug">
                                                                Best Wedding Planners in Ara &amp;
                                                       </span>
-                                                      <span className="block text-3xl sm:text-4xl md:text-6xl lg:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200">
+                                                      <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-display leading-[1.28] pb-1.5 text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200">
                                                                Bhojpur Wedding Services
                                                       </span>
                                              </h1>
 
-                                             <p className="text-base md:text-xl text-slate-200/90 max-w-2xl mx-auto text-center mb-8 font-light leading-relaxed">
+                                             <p className="text-sm sm:text-base md:text-lg text-slate-200/90 max-w-2xl mx-auto text-center mb-4 md:mb-5 font-light leading-relaxed">
                                                       Book verified Marriage Halls, Caterers, Makeup Artists &amp; Bhojpur wedding services at the best prices. Shaadi ki taiyari, ab hui aasaan!
                                              </p>
 
                                              {/* Mobile First CTAs */}
-                                             <div className="flex flex-col sm:flex-row items-center gap-4 mb-10 md:mb-12 w-full sm:w-auto">
-                                                      <Link href="/plan-wedding" className="btn-gold w-full sm:w-auto py-3 px-8 text-lg">Plan Your Wedding &rarr;</Link>
-                                                      <a href={`tel:${siteConfig.supportPhone}`} className="btn-outline text-white w-full sm:w-auto min-h-[48px] px-8 py-3 text-lg bg-white/5 border-white/20 !rounded-full hover:bg-white/10 flex items-center justify-center gap-2">
-                                                               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                             <div className="flex flex-col sm:flex-row items-center gap-3 mb-5 md:mb-6 w-full sm:w-auto">
+                                                      <Link href="/plan-wedding" className="btn-gold w-full sm:w-auto py-2.5 px-7 text-base min-h-[44px]">Plan Your Wedding &rarr;</Link>
+                                                      <a href={`tel:${siteConfig.supportPhone}`} className="btn-outline !text-white w-full sm:w-auto min-h-[44px] px-7 py-2.5 text-base bg-white/5 !border-amber-400/70 !rounded-full hover:bg-amber-400/20 flex items-center justify-center gap-2">
+                                                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
                                                                Call Now
                                                       </a>
                                              </div>
 
                                              {/* Search Bar Container */}
-                                             <div className="w-full max-w-4xl mx-auto mb-12 md:mb-16 relative z-20">
+                                             <div className="w-full max-w-4xl mx-auto mb-5 md:mb-6 relative z-20">
                                                       <HeroSearch />
                                              </div>
 
                                              {/* Quick Stats Grid */}
-                                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 w-full max-w-4xl mx-auto">
+                                             <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-5 w-full max-w-4xl mx-auto">
                                                       {[
                                                                { label: 'Local Vendors', value: `${activeVendorCount}+` },
                                                                { label: 'Serving', value: 'Ara & Bhojpur' },
                                                                { label: 'Free Quotes', value: '100%' },
                                                                { label: 'Direct Booking', value: 'WhatsApp' },
                                                       ].map((stat) => (
-                                                               <div key={stat.label} className="glass-dark border border-white/10 rounded-2xl p-3.5 md:p-4 text-center hover:bg-slate-800/60 transition-colors">
-                                                                        <div className="text-lg sm:text-xl md:text-2xl font-bold text-amber-400 mb-1 leading-tight">{stat.value}</div>
-                                                                        <div className="text-[10px] md:text-xs text-slate-300 uppercase tracking-wider font-medium">{stat.label}</div>
+                                                               <div key={stat.label} className="glass-dark border border-white/10 rounded-xl md:rounded-2xl py-2.5 px-3 sm:px-4 text-center hover:bg-slate-800/60 transition-colors">
+                                                                        <div className="text-base sm:text-lg md:text-xl font-bold text-amber-400 mb-0.5 leading-tight">{stat.value}</div>
+                                                                        <div className="text-[10px] md:text-[11px] text-slate-300 uppercase tracking-wider font-medium leading-tight">{stat.label}</div>
                                                                </div>
                                                       ))}
                                              </div>

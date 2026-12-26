@@ -22,47 +22,75 @@ import PanditProfile from '../../components/vendor/profile/PanditProfile';
 import PhotographyProfile from '../../components/vendor/profile/PhotographyProfile';
 import DecorationProfile from '../../components/vendor/profile/DecorationProfile';
 import CarVendorProfile from '../../components/CarVendorProfile';
-import { getCategoryEmoji, getCategoryGradient, siteConfig } from '@/lib/constants';
+import { getCategoryEmoji, getCategoryGradient, siteConfig, formatLocation, hasRealVendorPhoto } from '@/lib/constants';
 import { sanitizeHtml } from '@/lib/sanitize';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? siteConfig.API_BASE;
 
 async function getVendor(id: string): Promise<Vendor | null> {
          try {
-                  const res = await fetch(`${API_BASE}/api/vendors/${id}`, {
+                  let fetchUrl = API_BASE;
+                  if (typeof window === 'undefined' && fetchUrl.includes('localhost')) {
+                           fetchUrl = fetchUrl.replace('localhost', '127.0.0.1');
+                  }
+                  const res = await fetch(`${fetchUrl}/api/vendors/${id}`, {
                            next: { revalidate: 60 },
                   });
                   if (!res.ok) {
                            if (res.status === 404) return null;
                            throw new Error('Failed to fetch vendor details');
                   }
-                   return await res.json();
-          } catch (error) {
-                   console.error('Error fetching vendor:', error);
-                   return null;
-          }
+                  return await res.json();
+         } catch (error) {
+                  console.error('Error fetching vendor:', error);
+                  return null;
+         }
+}
+
+function getVendorSeoDetails(vendor: Vendor) {
+         const rawArea = vendor.location?.block || vendor.location?.village || '';
+         const cleanArea = rawArea.split(',')[0].trim();
+         const locationPhrase = cleanArea && !/^ara(h)?$/i.test(cleanArea)
+                  ? `${cleanArea}, Ara`
+                  : 'Ara, Bhojpur';
+         const coverImage = hasRealVendorPhoto(vendor.portfolioImages, vendor.needsPhotos)
+                  ? vendor.portfolioImages[0]
+                  : 'https://utsavmate.in/images/indian-wedding-hero.jpg';
+         const title = `${vendor.businessName} - ${vendor.serviceCategory} in ${locationPhrase} | UtsavMate`;
+         const hasRating = (vendor.rating || 0) > 0 && (vendor.reviewCount || 0) > 0;
+         const description = hasRating
+                  ? `Rated ${vendor.rating.toFixed(1)}★ (${vendor.reviewCount} reviews). Book ${vendor.businessName} for ${vendor.serviceCategory} in ${locationPhrase}, Bihar. Get free quotes on UtsavMate.`
+                  : `Book ${vendor.businessName} for ${vendor.serviceCategory} in ${locationPhrase}, Bihar. Verified wedding services & direct booking on UtsavMate.`;
+
+         return { cleanArea, locationPhrase, coverImage, title, description, hasRating };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
          const resolvedParams = await params;
          const vendor = await getVendor(resolvedParams.id);
-         
+
          if (!vendor) {
                   return {
-                           title: 'Vendor Not Found | UtsavMate',
+                           title: { absolute: 'Vendor Not Found | UtsavMate' },
                   };
          }
 
-         const title = `${vendor.businessName} - Best ${vendor.serviceCategory} in ${vendor.location.district} | UtsavMate`;
-         const description = `Contact ${vendor.businessName} for premium ${vendor.serviceCategory} services in ${vendor.location.district}, Bhojpur. Verified vendor on UtsavMate. Book now for your wedding and special events.`;
+         const { title, description, coverImage } = getVendorSeoDetails(vendor);
+         const canonicalPath = `/vendor/${vendor.slug || vendor._id}`;
 
          return {
-                  title,
+                  title: { absolute: title },
                   description,
+                  alternates: {
+                           canonical: canonicalPath,
+                  },
                   openGraph: {
+                           type: 'website',
                            title,
                            description,
-                           images: vendor.portfolioImages?.[0] ? [{ url: vendor.portfolioImages[0] }] : [],
+                           url: `https://utsavmate.in${canonicalPath}`,
+                           siteName: 'UtsavMate',
+                           images: [{ url: coverImage, alt: vendor.businessName }],
                   },
          };
 }
@@ -75,34 +103,103 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                   notFound();
          }
 
+         const { cleanArea, coverImage, description, hasRating } = getVendorSeoDetails(vendor);
+         const vendorUrl = `https://utsavmate.in/vendor/${vendor.slug || vendor._id}`;
+         const normalizedPhone = vendor.phone
+                  ? vendor.phone.startsWith('+')
+                           ? vendor.phone
+                           : `+91${vendor.phone.replace(/\D/g, '').slice(-10)}`
+                  : undefined;
+
+         const jsonLd: Record<string, unknown> = {
+                  '@context': 'https://schema.org',
+                  '@type': 'LocalBusiness',
+                  '@id': vendorUrl,
+                  name: vendor.businessName,
+                  description,
+                  url: vendorUrl,
+                  image: coverImage,
+                  ...(normalizedPhone ? { telephone: normalizedPhone } : {}),
+                  address: {
+                           '@type': 'PostalAddress',
+                           streetAddress: formatLocation(
+                                    vendor.location?.village,
+                                    vendor.location?.block,
+                                    vendor.location?.district
+                           ),
+                           addressLocality: cleanArea || 'Ara',
+                           addressRegion: 'Bihar',
+                           addressCountry: 'IN',
+                  },
+                  areaServed: [
+                           { '@type': 'City', name: 'Ara' },
+                           { '@type': 'AdministrativeArea', name: 'Bhojpur, Bihar' },
+                  ],
+                  ...(vendor.pricingStartingAt && vendor.pricingStartingAt > 0
+                           ? { priceRange: `₹${vendor.pricingStartingAt.toLocaleString('en-IN')}+` }
+                           : {}),
+         };
+
+         if (hasRating) {
+                  jsonLd.aggregateRating = {
+                           '@type': 'AggregateRating',
+                           ratingValue: Number(vendor.rating.toFixed(1)),
+                           reviewCount: vendor.reviewCount,
+                           bestRating: 5,
+                           worstRating: 1,
+                  };
+         }
+
+         const jsonLdScript = (
+                  <script
+                           type="application/ld+json"
+                           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                  />
+         );
+
          // Specialized View for Wedding Cards
          if (vendor.serviceCategory === 'Wedding Cards & Printing') {
                   return (
-                           <WeddingCardsProfile vendor={vendor} />
+                           <>
+                                    {jsonLdScript}
+                                    <WeddingCardsProfile vendor={vendor} />
+                           </>
                   );
          }
 
          if (vendor.serviceCategory === 'Pandit & Ritual Services') {
                   return (
-                           <PanditProfile vendor={vendor} />
+                           <>
+                                    {jsonLdScript}
+                                    <PanditProfile vendor={vendor} />
+                           </>
                   );
          }
 
          if (vendor.serviceCategory === 'Car & Vehicle Rent') {
                   return (
-                           <CarVendorProfile vendor={vendor} />
+                           <>
+                                    {jsonLdScript}
+                                    <CarVendorProfile vendor={vendor} />
+                           </>
                   );
          }
 
          if (vendor.serviceCategory === 'Decoration') {
                   return (
-                           <DecorationProfile vendor={vendor} />
+                           <>
+                                    {jsonLdScript}
+                                    <DecorationProfile vendor={vendor} />
+                           </>
                   );
          }
 
          if (vendor.serviceCategory === 'Photography & Video') {
                   return (
-                           <PhotographyProfile vendor={vendor} />
+                           <>
+                                    {jsonLdScript}
+                                    <PhotographyProfile vendor={vendor} />
+                           </>
                   );
          }
 
@@ -113,6 +210,7 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
 
          return (
                   <div className="min-h-screen bg-slate-50 relative pb-20 md:pb-12">
+                           {jsonLdScript}
                            <div className="pt-20"></div>
 
                            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

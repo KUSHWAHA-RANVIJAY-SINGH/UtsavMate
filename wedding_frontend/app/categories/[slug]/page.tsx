@@ -34,11 +34,27 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                   };
          }
 
+         const title = `Best ${categoryName} in Ara & Bhojpur | UtsavMate`;
+         const description = `Compare top verified ${categoryName} providers in Ara and Bhojpur, Bihar. Check portfolios, ratings, and request free wedding quotes on UtsavMate.`;
+
          return {
-                  title: `${categoryName} in Ara & Bhojpur`,
-                  description: `Find the best ${categoryName} in Ara, Bihar. Compare verified vendors, check portfolios, and book the perfect ${categoryName} for your wedding.`,
+                  title: { absolute: title },
+                  description,
                   alternates: {
                            canonical: `/categories/${slug}`,
+                  },
+                  openGraph: {
+                           type: 'website',
+                           title,
+                           description,
+                           url: `https://utsavmate.in/categories/${slug}`,
+                           siteName: 'UtsavMate',
+                           images: [
+                                    {
+                                             url: '/images/indian-wedding-hero.jpg',
+                                             alt: title,
+                                    },
+                           ],
                   },
          };
 }
