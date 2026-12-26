@@ -16,7 +16,7 @@ let cachedCategoryCounts = null;
 let categoryCountsCacheTime = 0;
 let cachedCategoryCountsQuality = null;
 let categoryCountsQualityCacheTime = 0;
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
+const CACHE_DURATION = 60 * 1000; // 1 minute in milliseconds
 
 const invalidateVendorCaches = () => {
          cachedFilters = null;
@@ -27,9 +27,10 @@ const invalidateVendorCaches = () => {
          categoryCountsQualityCacheTime = 0;
 };
 
-// Shared filter for storefront-ready vendors (min description + at least 2 portfolio images)
+// Shared filter for storefront-ready vendors (active + description + at least 1 portfolio/placeholder image)
 const buildQualityConditions = () => ({
-         'portfolioImages.1': { $exists: true },
+         isActive: { $ne: false },
+         'portfolioImages.0': { $exists: true },
          $expr: { $gt: [{ $strLenCP: { $ifNull: ['$description', ''] } }, 20] }
 });
 
@@ -112,6 +113,9 @@ const getAllVendors = async (req, res) => {
                            filter.isDeleted = true;
                   } else {
                            filter.isDeleted = { $ne: true };
+                           if (req.query.includeInactive !== 'true') {
+                                    filter.isActive = { $ne: false };
+                           }
                   }
 
                   // Support both old and new query parameters for category
@@ -133,10 +137,10 @@ const getAllVendors = async (req, res) => {
                   }
 
                   const sortMap = {
-                           recommended: { isPremium: -1, rating: -1, createdAt: -1 },
-                           price_asc: { pricingStartingAt: 1, isPremium: -1 },
-                           price_desc: { pricingStartingAt: -1, isPremium: -1 },
-                           rating: { rating: -1, reviewCount: -1, isPremium: -1 },
+                           recommended: { isPremium: -1, isVerified: -1, rating: -1, reviewCount: -1, createdAt: -1 },
+                           price_asc: { pricingStartingAt: 1, isPremium: -1, isVerified: -1 },
+                           price_desc: { pricingStartingAt: -1, isPremium: -1, isVerified: -1 },
+                           rating: { rating: -1, reviewCount: -1, isPremium: -1, isVerified: -1 },
                   };
                   const sortOrder = sortMap[sort] || sortMap.recommended;
 
@@ -169,8 +173,8 @@ const getFilters = async (req, res) => {
                   }
 
                   const [categories, locations] = await Promise.all([
-                           Vendor.distinct('serviceCategory', { isVerified: true, isDeleted: { $ne: true } }),
-                           Vendor.distinct('location.block', { isVerified: true, isDeleted: { $ne: true } })
+                           Vendor.distinct('serviceCategory', { isDeleted: { $ne: true }, isActive: { $ne: false } }),
+                           Vendor.distinct('location.block', { isDeleted: { $ne: true }, isActive: { $ne: false } })
                   ]);
 
                   // Filter out any null or empty strings
@@ -202,7 +206,7 @@ const getCategoryCounts = async (req, res) => {
                            return res.json(cachedCategoryCountsQuality);
                   }
 
-                  const matchStage = { isDeleted: { $ne: true } };
+                  const matchStage = { isDeleted: { $ne: true }, isActive: { $ne: false } };
                   if (qualityOnly) {
                            Object.assign(matchStage, buildQualityConditions());
                   }

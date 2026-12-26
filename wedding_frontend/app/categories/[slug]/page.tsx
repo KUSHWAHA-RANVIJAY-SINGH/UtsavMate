@@ -12,7 +12,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? siteConfig.API_BASE;
 async function getVendorsByCategory(categoryName: string): Promise<Vendor[]> {
          try {
                   const res = await fetch(
-                           `${API_BASE}/api/vendors?category=${encodeURIComponent(categoryName)}&qualityOnly=true&limit=50`,
+                           `${API_BASE}/api/vendors?category=${encodeURIComponent(categoryName)}&limit=50`,
                            { next: { revalidate: 60 } }
                   );
                   if (!res.ok) return [];
@@ -82,7 +82,7 @@ function GenericCategoryView({ categoryName, vendors }: { categoryName: string; 
                            <div className="max-w-7xl mx-auto px-4">
                                     <div className="mb-10 text-center">
                                              <span className="text-amber-600 font-semibold uppercase tracking-wider text-xs">
-                                                      Ara &amp; Bhojpur Verified Vendors
+                                                      Ara &amp; Bhojpur Wedding Directory
                                              </span>
                                              <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mt-2 mb-4">
                                                       {categoryName}

@@ -11,7 +11,7 @@ async function getCategoryCounts(): Promise<Record<string, number>> {
                            fetchUrl = fetchUrl.replace('localhost', '127.0.0.1');
                   }
 
-                  const res = await fetch(`${fetchUrl}/api/vendors/category-counts?qualityOnly=true`, {
+                  const res = await fetch(`${fetchUrl}/api/vendors/category-counts`, {
                            next: { revalidate: 60 },
                   });
                   if (!res.ok) return {};

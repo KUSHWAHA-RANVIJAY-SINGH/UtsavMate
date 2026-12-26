@@ -13,8 +13,10 @@ cloudinary.config({
  * Resolve a safe Cloudinary folder name (defaults to 'utsavmate/vendors').
  */
 const resolveFolder = (folder) => {
-         if (folder && ALLOWED_FOLDERS.has(folder)) {
-                  return folder;
+         if (!folder || typeof folder !== 'string') return 'utsavmate/vendors';
+         const normalized = folder.trim().replace(/^\/+|\/+$/g, '');
+         if (ALLOWED_FOLDERS.has(normalized) || /^utsavmate\/vendors\/[a-z0-9-]+$/i.test(normalized)) {
+                  return normalized;
          }
          return 'utsavmate/vendors';
 };

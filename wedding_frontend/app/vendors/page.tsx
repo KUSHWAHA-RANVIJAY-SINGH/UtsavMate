@@ -39,7 +39,6 @@ async function getVendors(
                   if (params.search) query.set('search', params.search);
                   if (params.sort) query.set('sort', params.sort);
                   if (params.page) query.set('page', params.page);
-                  query.set('qualityOnly', 'true');
                   query.set('limit', '12');
 
                   const res = await fetch(`${API_BASE}/api/vendors?${query.toString()}`, {
@@ -124,7 +123,7 @@ export default async function VendorsPage({
                                              <h1 className="text-3xl md:text-4xl font-display font-bold text-white mb-6">
                                                       {activeCategory
                                                                ? `Best ${activeCategory} in ${activeLocation || 'Ara & Bhojpur'}`
-                                                               : 'Verified Wedding Vendors in Ara & Bhojpur'}
+                                                               : 'Wedding Vendors in Ara & Bhojpur'}
                                              </h1>
                                              <HeroSearch
                                                       key={`${activeSearch}|${activeCategory}|${activeLocation}`}
@@ -141,7 +140,7 @@ export default async function VendorsPage({
                                              <div className="flex flex-wrap items-center gap-3">
                                                       <p className="text-slate-600 text-sm md:text-base">
                                                                Showing <span className="font-bold text-slate-900">{vendors.length}</span> of{' '}
-                                                               <span className="font-bold text-slate-900">{total}</span> verified vendors
+                                                               <span className="font-bold text-slate-900">{total}</span> vendors
                                                       </p>
                                                       {(activeCategory || activeLocation || activeSearch) && (
                                                                <Link

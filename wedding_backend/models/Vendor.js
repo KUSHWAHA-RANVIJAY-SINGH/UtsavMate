@@ -74,6 +74,10 @@ const vendorSchema = new mongoose.Schema(
                            type: Boolean,
                            default: false,
                   },
+                  isActive: {
+                           type: Boolean,
+                           default: true,
+                  },
                   isPremium: {
                            type: Boolean,
                            default: false,
@@ -329,6 +333,29 @@ const vendorSchema = new mongoose.Schema(
                             type: Map,
                             of: Boolean,
                             default: {}
+                   },
+
+                   // Bulk discovery / onboarding tracking fields
+                   needsPhotos: {
+                            type: Boolean,
+                            default: false
+                   },
+                   source: {
+                            type: String,
+                            enum: ['signup', 'admin', 'bulk_import'],
+                            default: 'signup'
+                   },
+                   isClaimed: {
+                            type: Boolean,
+                            default: true
+                   },
+                   googleMapsUrl: {
+                            type: String,
+                            trim: true
+                   },
+                   address: {
+                            type: String,
+                            trim: true
                    }
           },
           { timestamps: true }

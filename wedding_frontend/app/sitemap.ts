@@ -5,7 +5,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://functionwale.onrend
 
 async function getVendorPaths(): Promise<{ id: string; updatedAt?: string }[]> {
          try {
-                  const res = await fetch(`${API_BASE}/api/vendors?qualityOnly=true&limit=100`, {
+                  const res = await fetch(`${API_BASE}/api/vendors?limit=100`, {
                            next: { revalidate: 3600 },
                   });
                   if (!res.ok) return [];
