@@ -5,7 +5,7 @@
 import CategoryGrid from './components/CategoryGrid';
 import VendorCard, { Vendor } from './components/VendorCard';
 import HeroSearch from './components/HeroSearch';
-import { siteConfig } from '@/lib/constants';
+import { siteConfig, hasRealVendorPhoto } from '@/lib/constants';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
@@ -20,21 +20,45 @@ export const metadata: Metadata = {
 
 const API_BASE = siteConfig.API_BASE;
 
-async function getFeaturedVendors(): Promise<Vendor[]> {
+async function getHomepageVendorsData(): Promise<{ featured: Vendor[]; activeVendorCount: number }> {
          try {
-                  const res = await fetch(`${API_BASE}/api/vendors?isPremium=true&limit=6`, {
+                  let fetchUrl = API_BASE;
+                  if (typeof window === 'undefined' && fetchUrl.includes('localhost')) {
+                           fetchUrl = fetchUrl.replace('localhost', '127.0.0.1');
+                  }
+
+                  const res = await fetch(`${fetchUrl}/api/vendors?sort=recommended&limit=12`, {
                            next: { revalidate: 60 },
                   });
-                  if (!res.ok) return [];
+                  if (!res.ok) return { featured: [], activeVendorCount: 40 };
                   const data = await res.json();
-                  return data.vendors ?? [];
+                  const allVendors: Vendor[] = data.vendors ?? [];
+                  const activeVendorCount: number = typeof data.total === 'number' && data.total > 0 ? data.total : 40;
+
+                  // Prioritize vendors with real external/Cloudinary photos and high ratings
+                  const withRealPhotos = allVendors
+                           .filter((v) => hasRealVendorPhoto(v.portfolioImages, v.needsPhotos))
+                           .sort((a, b) => {
+                                    if (Number(b.isVerified) !== Number(a.isVerified)) return Number(b.isVerified) - Number(a.isVerified);
+                                    if (Number(b.isPremium) !== Number(a.isPremium)) return Number(b.isPremium) - Number(a.isPremium);
+                                    if ((b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
+                                    return (b.reviewCount || 0) - (a.reviewCount || 0);
+                           });
+
+                  const pool = withRealPhotos.length >= 3 ? withRealPhotos : allVendors;
+                  const targetCount = pool.length >= 6 ? 6 : pool.length >= 3 ? 3 : 0;
+
+                  return {
+                           featured: targetCount > 0 ? pool.slice(0, targetCount) : [],
+                           activeVendorCount,
+                  };
          } catch {
-                  return [];
+                  return { featured: [], activeVendorCount: 40 };
          }
 }
 
 export default async function CustomerHomePage() {
-         const featured = await getFeaturedVendors();
+         const { featured, activeVendorCount } = await getHomepageVendorsData();
 
          return (
                   <>
@@ -107,15 +131,15 @@ export default async function CustomerHomePage() {
                                              </div>
 
                                              {/* Quick Stats Grid */}
-                                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-8 w-full max-w-4xl mx-auto">
+                                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 w-full max-w-4xl mx-auto">
                                                       {[
-                                                               { label: 'Verified Vendors', value: '200+' },
-                                                               { label: 'Happy Families', value: '500+' },
-                                                               { label: 'Services', value: '9+' },
-                                                               { label: 'Local Support', value: '24/7' },
+                                                               { label: 'Local Vendors', value: `${activeVendorCount}+` },
+                                                               { label: 'Serving', value: 'Ara & Bhojpur' },
+                                                               { label: 'Free Quotes', value: '100%' },
+                                                               { label: 'Direct Booking', value: 'WhatsApp' },
                                                       ].map((stat) => (
-                                                               <div key={stat.label} className="glass-dark border border-white/5 rounded-2xl p-3 md:p-4 text-center hover:bg-slate-800/60 transition-colors">
-                                                                        <div className="text-xl md:text-3xl font-bold text-amber-400 mb-1">{stat.value}</div>
+                                                               <div key={stat.label} className="glass-dark border border-white/10 rounded-2xl p-3.5 md:p-4 text-center hover:bg-slate-800/60 transition-colors">
+                                                                        <div className="text-lg sm:text-xl md:text-2xl font-bold text-amber-400 mb-1 leading-tight">{stat.value}</div>
                                                                         <div className="text-[10px] md:text-xs text-slate-300 uppercase tracking-wider font-medium">{stat.label}</div>
                                                                </div>
                                                       ))}
@@ -177,15 +201,30 @@ export default async function CustomerHomePage() {
                                                                                  </span>
                                                                         </div>
                                                                </div>
-                                                               <div className="flex-1 w-full grid grid-cols-2 gap-3 relative">
-                                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10 rounded-2xl flex items-end p-4">
-                                                                                 <p className="text-white font-medium text-sm drop-shadow-md">Real Weddings in Bhojpur</p>
+                                                               <div className="flex-1 w-full grid grid-cols-2 gap-3 sm:gap-4">
+                                                                        <div className="relative h-48 sm:h-60 md:h-64 rounded-2xl overflow-hidden shadow-md border border-amber-200/70 bg-slate-900">
+                                                                                 <Image
+                                                                                          src="/images/indian-wedding-hero.jpg"
+                                                                                          alt="Real Indian Wedding Celebration in Bhojpur"
+                                                                                          fill
+                                                                                          sizes="(max-width: 768px) 45vw, 280px"
+                                                                                          className="object-cover"
+                                                                                 />
+                                                                                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4">
+                                                                                          <p className="text-white font-semibold text-xs sm:text-sm drop-shadow">Real Weddings in Bhojpur</p>
+                                                                                 </div>
                                                                         </div>
-                                                                        <div className="relative aspect-square rounded-2xl overflow-hidden shadow-md">
-                                                                                 <Image src="/images/indian-wedding-hero.jpg" alt="Real Indian Wedding Celebration in Bhojpur" fill sizes="(max-width: 768px) 50vw, 300px" className="object-cover" loading="lazy" />
-                                                                        </div>
-                                                                        <div className="relative aspect-square rounded-2xl overflow-hidden shadow-md mt-6">
-                                                                                 <Image src="/images/indian-wedding-2.jpg" alt="Grand Indian Wedding Mandap Stage" fill sizes="(max-width: 768px) 50vw, 300px" className="object-cover" loading="lazy" />
+                                                                        <div className="relative h-48 sm:h-60 md:h-64 rounded-2xl overflow-hidden shadow-md border border-amber-200/70 bg-slate-900 sm:translate-y-4">
+                                                                                 <Image
+                                                                                          src="/images/indian-wedding-2.jpg"
+                                                                                          alt="Grand Indian Wedding Mandap Stage"
+                                                                                          fill
+                                                                                          sizes="(max-width: 768px) 45vw, 280px"
+                                                                                          className="object-cover"
+                                                                                 />
+                                                                                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4">
+                                                                                          <p className="text-amber-100 font-semibold text-xs sm:text-sm drop-shadow">Curated Venue Partners</p>
+                                                                                 </div>
                                                                         </div>
                                                                </div>
                                                       </div>
@@ -238,12 +277,20 @@ export default async function CustomerHomePage() {
                                     <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
 
                                     <div className="max-w-7xl mx-auto px-4 relative z-10">
-                                             <div className="text-center mb-16">
-                                                      <h2 className="section-title text-white">Why Choose UtsavMate?</h2>
+                                             <div className="text-center mb-14">
+                                                      <span className="inline-block px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-widest mb-4">
+                                                               The UtsavMate Promise
+                                                      </span>
+                                                      <h2 className="font-display text-3xl md:text-5xl font-bold !text-white tracking-tight">
+                                                               Why Choose <span className="text-amber-400">UtsavMate?</span>
+                                                      </h2>
+                                                      <p className="text-slate-300 max-w-2xl mx-auto mt-3 text-sm md:text-base">
+                                                               Built specifically for families across Ara &amp; Bhojpur to compare and book trustworthy local teams.
+                                                      </p>
                                                       <div className="w-20 h-1 bg-amber-500 mx-auto mt-6 rounded-full"></div>
                                              </div>
 
-                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 text-center">
                                                       {[
                                                                {
                                                                         icon: '🤝',
@@ -261,10 +308,10 @@ export default async function CustomerHomePage() {
                                                                         desc: 'Find, compare, and connect with your dream team in minutes. Your perfect wedding is just a click away.'
                                                                },
                                                       ].map((item) => (
-                                                               <div key={item.title} className="glass-dark p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border border-slate-700/50">
+                                                               <div key={item.title} className="glass-dark p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border border-slate-700/60">
                                                                         <div className="text-5xl mb-6 filter drop-shadow-lg">{item.icon}</div>
-                                                                        <h3 className="text-xl font-bold text-amber-100 mb-4 font-display">{item.title}</h3>
-                                                                        <p className="text-slate-400 leading-relaxed font-light">{item.desc}</p>
+                                                                        <h3 className="text-xl font-bold text-amber-200 mb-4 font-display">{item.title}</h3>
+                                                                        <p className="text-slate-300 leading-relaxed font-light">{item.desc}</p>
                                                                </div>
                                                       ))}
                                              </div>

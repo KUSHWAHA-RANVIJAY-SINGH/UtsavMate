@@ -137,7 +137,7 @@ const getAllVendors = async (req, res) => {
                   }
 
                   const sortMap = {
-                           recommended: { isPremium: -1, isVerified: -1, rating: -1, reviewCount: -1, createdAt: -1 },
+                           recommended: { hasRealPhoto: -1, isVerified: -1, isPremium: -1, rating: -1, reviewCount: -1, createdAt: -1 },
                            price_asc: { pricingStartingAt: 1, isPremium: -1, isVerified: -1 },
                            price_desc: { pricingStartingAt: -1, isPremium: -1, isVerified: -1 },
                            rating: { rating: -1, reviewCount: -1, isPremium: -1, isVerified: -1 },
@@ -148,12 +148,52 @@ const getAllVendors = async (req, res) => {
                   const safeLimit = Math.min(Math.max(Number(limit) || 12, 1), 100);
                   const skip = (parsedPage - 1) * safeLimit;
 
+                  const isRecommendedSort = !sort || sort === 'recommended' || !sortMap[sort];
+
                   const [vendors, total] = await Promise.all([
-                           Vendor.find(filter)
-                                    .select('-password')
-                                    .sort(sortOrder)
-                                    .skip(skip)
-                                    .limit(safeLimit),
+                           isRecommendedSort
+                                    ? Vendor.aggregate([
+                                             { $match: filter },
+                                             {
+                                                      $addFields: {
+                                                               hasRealPhoto: {
+                                                                        $cond: [
+                                                                                 {
+                                                                                          $gt: [
+                                                                                                   {
+                                                                                                            $size: {
+                                                                                                                     $filter: {
+                                                                                                                              input: { $ifNull: ['$portfolioImages', []] },
+                                                                                                                              as: 'img',
+                                                                                                                              cond: {
+                                                                                                                                       $and: [
+                                                                                                                                                { $eq: [{ $type: '$$img' }, 'string'] },
+                                                                                                                                                { $regexMatch: { input: '$$img', regex: /^https?:\/\//i } },
+                                                                                                                                                { $not: [{ $regexMatch: { input: '$$img', regex: /amazonaws\.com/i } }] }
+                                                                                                                                       ]
+                                                                                                                              }
+                                                                                                                     }
+                                                                                                            }
+                                                                                                   },
+                                                                                                   0
+                                                                                          ]
+                                                                                 },
+                                                                                 1,
+                                                                                 0
+                                                                        ]
+                                                               }
+                                                      }
+                                             },
+                                             { $sort: sortMap.recommended },
+                                             { $skip: skip },
+                                             { $limit: safeLimit },
+                                             { $project: { password: 0, hasRealPhoto: 0 } }
+                                    ])
+                                    : Vendor.find(filter)
+                                             .select('-password')
+                                             .sort(sortOrder)
+                                             .skip(skip)
+                                             .limit(safeLimit),
                            Vendor.countDocuments(filter),
                   ]);
 

@@ -14,7 +14,7 @@ const globalLeadLimiter = createRateLimiter({
 // @route   POST /api/global-leads
 router.post('/', globalLeadLimiter, async (req, res) => {
          try {
-                  const { name, phone, city, service, eventDate, website } = req.body;
+                  const { name, phone, city, area, budget, service, services, eventDate, dateNotFixed, source, website } = req.body;
 
                   // Simple Honeypot Anti-Spam Check
                   if (website) {
@@ -27,13 +27,30 @@ router.post('/', globalLeadLimiter, async (req, res) => {
                            return res.status(400).json({ message: 'Invalid Indian phone number' });
                   }
 
+                  const normalizedServices = Array.isArray(services)
+                           ? services.map((s) => String(s).trim()).filter(Boolean)
+                           : [];
+                  const resolvedService = (service && String(service).trim()) || normalizedServices.join(', ');
+
+                  if (!resolvedService) {
+                           return res.status(400).json({ message: 'Please select at least one service' });
+                  }
+
+                  const trimmedArea = area ? String(area).trim() : '';
+                  const resolvedCity = (city && String(city).trim()) || (trimmedArea ? `${trimmedArea}, Ara/Bhojpur` : 'Ara/Bhojpur');
+                  const isFlexibleDate = Boolean(dateNotFixed) || !eventDate;
+
                   const newLead = await GlobalLead.create({
                            name,
                            phone,
-                           city,
-                           service,
-                           eventDate,
-                           source: 'homepage_quotes_modal'
+                           city: resolvedCity,
+                           area: trimmedArea || undefined,
+                           budget: budget ? String(budget).trim() : undefined,
+                           service: resolvedService,
+                           services: normalizedServices.length ? normalizedServices : [resolvedService],
+                           eventDate: isFlexibleDate ? null : eventDate,
+                           dateNotFixed: isFlexibleDate,
+                           source: source || 'homepage_quotes_modal'
                   });
 
                   res.status(201).json({

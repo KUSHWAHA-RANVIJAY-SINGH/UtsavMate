@@ -143,6 +143,60 @@ export function getCategoryGradient(category: string): string {
          return 'from-gray-100 to-gray-200';
 }
 
+/**
+ * Formats a vendor location cleanly while removing duplicate comma segments
+ * and consecutive duplicate words (case-insensitive), e.g.:
+ * formatLocation("Ara", "Ara", "Bhojpur") -> "Ara, Bhojpur"
+ */
+export function formatLocation(area?: string, city?: string, district?: string): string {
+         const rawSegments = [area, city, district]
+                  .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+                  .flatMap((part) => part.split(',').map((seg) => seg.trim()).filter(Boolean));
+
+         const dedupedSegments: string[] = [];
+         const seenSegments = new Set<string>();
+
+         for (const seg of rawSegments) {
+                  const words = seg.split(/\s+/);
+                  const cleanedWords: string[] = [];
+                  for (const word of words) {
+                           const prev = cleanedWords[cleanedWords.length - 1];
+                           if (!prev || prev.toLowerCase() !== word.toLowerCase()) {
+                                    cleanedWords.push(word);
+                           }
+                  }
+                  const cleanedSeg = cleanedWords.join(' ');
+                  const key = cleanedSeg.toLowerCase();
+
+                  if (cleanedSeg && !seenSegments.has(key)) {
+                           seenSegments.add(key);
+                           dedupedSegments.push(cleanedSeg);
+                  }
+         }
+
+         return dedupedSegments.join(', ') || 'Bhojpur';
+}
+
+/**
+ * Returns true if a vendor has at least one working real portfolio image URL
+ * (excludes empty arrays, local /images/ placeholders, and dead AWS S3 URLs).
+ */
+export function hasRealVendorPhoto(
+         portfolioImages?: string[] | null,
+         needsPhotos?: boolean
+): boolean {
+         if (needsPhotos) return false;
+         if (!Array.isArray(portfolioImages) || portfolioImages.length === 0) return false;
+
+         return portfolioImages.some((url) => {
+                  if (typeof url !== 'string') return false;
+                  const trimmed = url.trim();
+                  if (!/^https?:\/\//i.test(trimmed)) return false;
+                  if (/amazonaws\.com/i.test(trimmed)) return false;
+                  return true;
+         });
+}
+
 export const BHOJPUR_BLOCKS = [
          'Ara',
          'Sandesh',

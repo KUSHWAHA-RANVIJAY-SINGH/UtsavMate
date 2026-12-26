@@ -153,32 +153,34 @@ h3 {
 }
 
 /* ── Section headings ──────────────────────────────────── */
-.section-title {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(2rem, 5vw, 3rem);
-  font-weight: 700;
-  text-align: center;
-  color: var(--navy);
-  letter-spacing: -0.02em;
-}
+@layer components {
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    text-align: center;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+  }
 
-.section-subtitle {
-  text-align: center;
-  font-size: 1.1rem;
-  margin-top: 0.75rem;
-  color: var(--text-mid);
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
-}
+  .section-subtitle {
+    text-align: center;
+    font-size: 1.1rem;
+    margin-top: 0.75rem;
+    color: var(--text-mid);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 
-.gold-divider {
-  display: block;
-  margin: 1.5rem auto 3rem;
-  height: 4px;
-  width: 5rem;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  .gold-divider {
+    display: block;
+    margin: 1.5rem auto 3rem;
+    height: 4px;
+    width: 5rem;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
 }
 
 /* ── Form inputs ───────────────────────────────────────── */

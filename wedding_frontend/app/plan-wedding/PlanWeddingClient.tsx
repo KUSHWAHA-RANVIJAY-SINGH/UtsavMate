@@ -2,66 +2,140 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { Check, MessageCircle, PhoneCall, ShieldCheck, Sparkles, ArrowLeft } from 'lucide-react';
 import { siteConfig } from '@/lib/constants';
 
 const API_BASE = siteConfig.API_BASE;
 
+const SERVICE_CHIPS = [
+         { name: 'Marriage Hall / Lawn', icon: '🏛️' },
+         { name: 'Catering', icon: '🍽️' },
+         { name: 'Decoration', icon: '🎊' },
+         { name: 'Photography & Video', icon: '📸' },
+         { name: 'Makeup Artist', icon: '💄' },
+         { name: 'Band / DJ / Orchestra', icon: '🎺' },
+         { name: 'Car & Vehicle Rent', icon: '🚗' },
+         { name: 'Wedding Cards & Printing', icon: '💌' },
+         { name: 'Pandit & Ritual Services', icon: '🕉️' },
+];
+
+const AREA_OPTIONS = ['Ara', 'Koilwar', 'Jagdishpur', 'Bihta', 'Piro', 'Bihiya', 'Other'];
+const BUDGET_OPTIONS = ['Under ₹50k', '₹50k–₹2L', '₹2L–₹5L', '₹5L+'];
+
+const HOW_IT_WORKS_STEPS = [
+         {
+                  step: '01',
+                  title: 'Share Requirements',
+                  desc: 'Select the services you need, preferred Ara/Bhojpur area, and approximate budget.',
+         },
+         {
+                  step: '02',
+                  title: 'Get Matched',
+                  desc: 'Our local concierge matches you with available, high-rated vendors in your area.',
+         },
+         {
+                  step: '03',
+                  title: 'Book Directly',
+                  desc: 'Compare transparent quotes and book directly with zero hidden commission.',
+         },
+];
+
 export default function PlanWeddingClient() {
+         const [selectedServices, setSelectedServices] = useState<string[]>([]);
          const [formData, setFormData] = useState({
                   name: '',
                   phone: '',
-                  service: '',
+                  area: '',
+                  budget: '',
                   eventDate: '',
          });
+         const [dateNotFixed, setDateNotFixed] = useState(false);
 
          const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
          const [errorMsg, setErrorMsg] = useState('');
-
-         const popularServices = [
-                  { name: 'Marriage Hall / Lawn', icon: '🏛️' },
-                  { name: 'Catering', icon: '🍽️' },
-                  { name: 'Decoration', icon: '🎊' },
-                  { name: 'Photography & Video', icon: '📸' },
-                  { name: 'Makeup Artist', icon: '💄' },
-         ];
 
          const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
                   const { name, value } = e.target;
                   setFormData((prev) => ({ ...prev, [name]: value }));
          };
 
-         const setQuickService = (serviceName: string) => {
-                  setFormData((prev) => ({ ...prev, service: serviceName }));
+         const toggleService = (serviceName: string) => {
+                  setSelectedServices((prev) =>
+                           prev.includes(serviceName)
+                                    ? prev.filter((s) => s !== serviceName)
+                                    : [...prev, serviceName]
+                  );
+         };
+
+         const handleDateNotFixedToggle = (checked: boolean) => {
+                  setDateNotFixed(checked);
+                  if (checked) {
+                           setFormData((prev) => ({ ...prev, eventDate: '' }));
+                  }
          };
 
          const handleSubmit = async (e: React.FormEvent) => {
                   e.preventDefault();
-                  setStatus('loading');
                   setErrorMsg('');
 
+                  if (selectedServices.length === 0) {
+                           setStatus('error');
+                           setErrorMsg('Please select at least one wedding service.');
+                           return;
+                  }
+
+                  setStatus('loading');
+
+                  const resolvedCity = formData.area ? `${formData.area}, Ara/Bhojpur` : 'Ara/Bhojpur';
+                  const basePayload = {
+                           name: formData.name.trim(),
+                           phone: formData.phone.trim(),
+                           service: selectedServices.join(', '),
+                           services: selectedServices,
+                           area: formData.area || undefined,
+                           budget: formData.budget || undefined,
+                           city: resolvedCity,
+                           eventDate: dateNotFixed ? null : formData.eventDate,
+                           dateNotFixed,
+                           source: 'plan_wedding_page',
+                  };
+
                   try {
-                           const response = await fetch(`${API_BASE}/api/global-leads`, {
+                           let response = await fetch(`${API_BASE}/api/global-leads`, {
                                     method: 'POST',
-                                    headers: {
-                                             'Content-Type': 'application/json',
-                                    },
-                                    body: JSON.stringify({
-                                             ...formData,
-                                             city: 'Ara/Bhojpur',
-                                    }),
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(basePayload),
                            });
 
-                           const data = await response.json();
+                           let data = await response.json();
+
+                           // Graceful compatibility if backend still requires a non-null Date
+                           if (!response.ok && dateNotFixed && response.status === 400 && /event date/i.test(data.message || '')) {
+                                    const flexibleDate = new Date();
+                                    flexibleDate.setMonth(flexibleDate.getMonth() + 6);
+                                    response = await fetch(`${API_BASE}/api/global-leads`, {
+                                             method: 'POST',
+                                             headers: { 'Content-Type': 'application/json' },
+                                             body: JSON.stringify({
+                                                      ...basePayload,
+                                                      eventDate: flexibleDate.toISOString().split('T')[0],
+                                             }),
+                                    });
+                                    data = await response.json();
+                           }
 
                            if (!response.ok) {
                                     throw new Error(data.message || 'Something went wrong');
                            }
 
                            setStatus('success');
+                           setSelectedServices([]);
+                           setDateNotFixed(false);
                            setFormData({
                                     name: '',
                                     phone: '',
-                                    service: '',
+                                    area: '',
+                                    budget: '',
                                     eventDate: '',
                            });
                   } catch (err: unknown) {
@@ -71,196 +145,326 @@ export default function PlanWeddingClient() {
                   }
          };
 
-         return (
-                  <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
-                           <div className="w-full max-w-2xl mb-8">
-                                    <Link href="/" className="inline-flex items-center text-slate-500 hover:text-amber-600 transition-colors font-medium">
-                                             <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                                             </svg>
-                                             Back to Home
-                                    </Link>
-                           </div>
+         const whatsappHelpHref = `https://wa.me/91${siteConfig.supportPhone}?text=${encodeURIComponent(
+                  'Hi UtsavMate, I want free quotes and vendor suggestions for my wedding in Ara/Bhojpur.'
+         )}`;
 
-                           <div className="w-full max-w-2xl bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
-                                    <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-900 p-8 sm:p-12 text-center">
-                                             <span className="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-200 text-xs font-bold uppercase tracking-wider mb-3">
-                                                      Free Concierge Matching
-                                             </span>
-                                             <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-3">
-                                                      Plan Your Dream Wedding 💍
-                                             </h1>
-                                             <p className="text-slate-200 text-lg">
-                                                      Get free quotes from Ara &amp; Bhojpur&apos;s top verified vendors
-                                             </p>
+         return (
+                  <div className="min-h-screen bg-slate-50 pt-8 pb-28 lg:py-12 px-4 sm:px-6 lg:px-8">
+                           <div className="max-w-6xl mx-auto">
+                                    <div className="mb-6">
+                                             <Link
+                                                      href="/"
+                                                      className="inline-flex items-center gap-2 text-slate-600 hover:text-amber-600 transition-colors font-medium text-sm"
+                                             >
+                                                      <ArrowLeft size={16} />
+                                                      Back to Home
+                                             </Link>
                                     </div>
 
-                                    <div className="p-8 sm:p-12">
-                                             {status === 'success' ? (
-                                                      <div className="bg-green-50 border border-green-200 rounded-2xl p-8 text-center animate-in zoom-in duration-500">
-                                                               <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                                                                        <svg className="w-10 h-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                                                        </svg>
-                                                               </div>
-                                                               <h3 className="text-2xl font-bold text-green-800 mb-3">Request Sent Successfully! 🎉</h3>
-                                                               <p className="text-green-700 text-lg mb-8">Up to 5 verified vendors will contact you shortly with their best quotes.</p>
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                                             {/* Left Column (5 cols on desktop): How It Works + Trust + Direct WhatsApp */}
+                                             <aside className="lg:col-span-5 space-y-6">
+                                                      <div className="bg-gradient-to-br from-[#0F172A] via-[#162038] to-[#1E293B] text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-amber-500/20">
+                                                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-4">
+                                                                        <Sparkles size={12} /> Free Concierge Matching
+                                                               </span>
+                                                               <h1 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight mb-2">
+                                                                        Plan Your Wedding in Ara &amp; Bhojpur
+                                                               </h1>
+                                                               <p className="text-slate-300 text-sm leading-relaxed mb-6">
+                                                                        Tell us what you need once, and receive direct quotes from trusted local vendors—without calling 20 numbers.
+                                                               </p>
 
-                                                               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                                                                        <button
-                                                                                 onClick={() => setStatus('idle')}
-                                                                                 className="px-6 py-3 bg-white text-green-700 font-semibold rounded-xl border border-green-300 hover:bg-green-50 transition-colors"
-                                                                        >
-                                                                                 Plan Another Service
-                                                                        </button>
-                                                                        <Link
-                                                                                 href="/vendors"
-                                                                                 className="px-6 py-3 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition-colors shadow-md"
-                                                                        >
-                                                                                 Browse Vendors
-                                                                        </Link>
-                                                               </div>
-                                                      </div>
-                                             ) : (
-                                                      <>
-                                                               <div className="mb-8">
-                                                                        <label className="block text-sm font-semibold text-slate-700 mb-3">Quick Select Service:</label>
-                                                                        <div className="flex flex-wrap gap-2">
-                                                                                 {popularServices.map((service) => (
-                                                                                          <button
-                                                                                                   key={service.name}
-                                                                                                   type="button"
-                                                                                                   onClick={() => setQuickService(service.name)}
-                                                                                                   className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all ${formData.service === service.name
-                                                                                                            ? 'bg-amber-100 text-amber-800 border-2 border-amber-500 shadow-sm'
-                                                                                                            : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:border-slate-300'
-                                                                                                            }`}
-                                                                                          >
-                                                                                                   <span className="text-lg">{service.icon}</span>
-                                                                                                   {service.name}
-                                                                                          </button>
+                                                               <div className="pt-5 border-t border-white/10">
+                                                                        <h2 className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-4">
+                                                                                 How It Works
+                                                                        </h2>
+                                                                        <div className="space-y-4">
+                                                                                 {HOW_IT_WORKS_STEPS.map((item) => (
+                                                                                          <div key={item.step} className="flex items-start gap-3.5">
+                                                                                                   <div className="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">
+                                                                                                            {item.step}
+                                                                                                   </div>
+                                                                                                   <div>
+                                                                                                            <h3 className="font-semibold text-white text-sm font-sans">
+                                                                                                                     {item.title}
+                                                                                                            </h3>
+                                                                                                            <p className="text-slate-300 text-xs leading-relaxed mt-0.5">
+                                                                                                                     {item.desc}
+                                                                                                            </p>
+                                                                                                   </div>
+                                                                                          </div>
                                                                                  ))}
                                                                         </div>
                                                                </div>
+                                                      </div>
 
-                                                               <form onSubmit={handleSubmit} className="space-y-6">
-                                                                        <div>
-                                                                                 <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-2">Full Name <span className="text-red-500">*</span></label>
-                                                                                 <input
-                                                                                          type="text"
-                                                                                          id="name"
-                                                                                          name="name"
-                                                                                          placeholder="e.g. Rahul Kumar"
-                                                                                          required
-                                                                                          value={formData.name}
-                                                                                          onChange={handleInputChange}
-                                                                                          className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all"
-                                                                                 />
-                                                                        </div>
-
-                                                                        <div>
-                                                                                 <label htmlFor="phone" className="block text-sm font-semibold text-slate-700 mb-2">WhatsApp Number <span className="text-red-500">*</span></label>
-                                                                                 <input
-                                                                                          type="tel"
-                                                                                          id="phone"
-                                                                                          name="phone"
-                                                                                          placeholder="10-digit mobile number"
-                                                                                          required
-                                                                                          pattern="[6-9][0-9]{9}"
-                                                                                          title="Please enter a valid 10-digit Indian phone number"
-                                                                                          value={formData.phone}
-                                                                                          onChange={handleInputChange}
-                                                                                          className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all"
-                                                                                 />
-                                                                                 <p className="text-xs text-slate-500 mt-2 font-medium flex items-center gap-1.5">
-                                                                                          <svg className="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" /></svg>
-                                                                                          Your number is safe. We only share it with matched vendors.
-                                                                                 </p>
-                                                                        </div>
-
-                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                                      {/* Trust Badges */}
+                                                      <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+                                                               {[
+                                                                        { title: 'Verified Local Vendors', desc: 'Checked across Ara, Koilwar, Jagdishpur & nearby blocks' },
+                                                                        { title: '100% Free Quotes', desc: 'Zero booking fee or platform commission for families' },
+                                                                        { title: 'Privacy Protected', desc: 'Your number is shared only with relevant matched vendors' },
+                                                               ].map((trust) => (
+                                                                        <div key={trust.title} className="flex items-start gap-3">
+                                                                                 <ShieldCheck size={18} className="text-emerald-600 shrink-0 mt-0.5" />
                                                                                  <div>
-                                                                                          <label htmlFor="service" className="block text-sm font-semibold text-slate-700 mb-2">Service Needed <span className="text-red-500">*</span></label>
-                                                                                          <select
-                                                                                                   id="service"
-                                                                                                   name="service"
-                                                                                                   required
-                                                                                                   value={formData.service}
-                                                                                                   onChange={handleInputChange}
-                                                                                                   className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all"
+                                                                                          <p className="text-sm font-semibold text-slate-900">{trust.title}</p>
+                                                                                          <p className="text-xs text-slate-500">{trust.desc}</p>
+                                                                                 </div>
+                                                                        </div>
+                                                               ))}
+                                                      </div>
+
+                                                      {/* Direct WhatsApp Help Card */}
+                                                      <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+                                                               <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
+                                                                        Prefer Talking Directly?
+                                                               </p>
+                                                               <h2 className="font-display text-lg font-bold text-slate-900 mb-1">
+                                                                        WhatsApp Wedding Help Desk
+                                                               </h2>
+                                                               <p className="text-xs text-slate-600 mb-4">
+                                                                        Message or call our local coordinator at <span className="font-semibold text-slate-900">{siteConfig.supportPhoneDisplay}</span> for instant recommendations.
+                                                               </p>
+                                                               <div className="flex flex-col sm:flex-row gap-2.5">
+                                                                        <a
+                                                                                 href={whatsappHelpHref}
+                                                                                 target="_blank"
+                                                                                 rel="noopener noreferrer"
+                                                                                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-sm shadow-sm transition-colors"
+                                                                        >
+                                                                                 <MessageCircle size={16} />
+                                                                                 Chat on WhatsApp
+                                                                        </a>
+                                                                        <a
+                                                                                 href={`tel:${siteConfig.supportPhone}`}
+                                                                                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100/60 font-semibold text-sm transition-colors"
+                                                                        >
+                                                                                 <PhoneCall size={15} />
+                                                                                 Call
+                                                                        </a>
+                                                               </div>
+                                                      </div>
+                                             </aside>
+
+                                             {/* Right Column (7 cols on desktop): Lead Form Card */}
+                                             <div className="lg:col-span-7 bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+                                                      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 px-6 py-7 sm:px-10 sm:py-8">
+                                                               <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mb-1.5">
+                                                                        Get Free Wedding Quotes
+                                                               </h2>
+                                                               <p className="text-slate-200 text-sm sm:text-base">
+                                                                        Takes under 2 minutes. Select all the services you need.
+                                                               </p>
+                                                      </div>
+
+                                                      <div className="p-6 sm:p-10">
+                                                               {status === 'success' ? (
+                                                                        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center">
+                                                                                 <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                                                                                          <Check className="w-8 h-8 text-emerald-600" strokeWidth={3} />
+                                                                                 </div>
+                                                                                 <h3 className="text-2xl font-bold text-emerald-900 mb-2">
+                                                                                          Request Sent Successfully!
+                                                                                 </h3>
+                                                                                 <p className="text-emerald-800 text-base mb-6">
+                                                                                          Our matched Ara &amp; Bhojpur vendors will reach out shortly with their best quotes.
+                                                                                 </p>
+                                                                                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                                                                                          <button
+                                                                                                   type="button"
+                                                                                                   onClick={() => setStatus('idle')}
+                                                                                                   className="px-6 py-3 bg-white text-emerald-700 font-semibold rounded-xl border border-emerald-300 hover:bg-emerald-50 transition-colors"
                                                                                           >
-                                                                                                   <option value="" disabled>Select from all services</option>
-                                                                                                   {siteConfig.weddingServices.map((s) => (
-                                                                                                            <option key={s} value={s}>{s}</option>
-                                                                                                   ))}
-                                                                                          </select>
+                                                                                                   Submit Another Request
+                                                                                          </button>
+                                                                                          <Link
+                                                                                                   href="/vendors"
+                                                                                                   className="px-6 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors shadow-sm"
+                                                                                          >
+                                                                                                   Browse Vendors
+                                                                                          </Link>
+                                                                                 </div>
+                                                                        </div>
+                                                               ) : (
+                                                                        <form onSubmit={handleSubmit} className="space-y-6">
+                                                                                 {/* Multi-Select Service Chips */}
+                                                                                 <div>
+                                                                                          <div className="flex items-center justify-between gap-2 mb-3">
+                                                                                                   <label className="block text-sm font-semibold text-slate-800">
+                                                                                                            Select Services Needed <span className="text-red-500">*</span>
+                                                                                                   </label>
+                                                                                                   <span className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                                                                                                            {selectedServices.length > 0
+                                                                                                                     ? `${selectedServices.length} selected`
+                                                                                                                     : 'Multi-select'}
+                                                                                                   </span>
+                                                                                          </div>
+                                                                                          <div className="flex flex-wrap gap-2">
+                                                                                                   {SERVICE_CHIPS.map((service) => {
+                                                                                                            const isSelected = selectedServices.includes(service.name);
+                                                                                                            return (
+                                                                                                                     <button
+                                                                                                                              key={service.name}
+                                                                                                                              type="button"
+                                                                                                                              aria-pressed={isSelected}
+                                                                                                                              onClick={() => toggleService(service.name)}
+                                                                                                                              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
+                                                                                                                                       isSelected
+                                                                                                                                                ? 'bg-slate-900 text-amber-200 border border-amber-500 shadow-sm'
+                                                                                                                                                : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                                                                                                                              }`}
+                                                                                                                     >
+                                                                                                                              <span>{service.icon}</span>
+                                                                                                                              <span>{service.name}</span>
+                                                                                                                              {isSelected && <Check size={14} className="text-amber-400" />}
+                                                                                                                     </button>
+                                                                                                            );
+                                                                                                   })}
+                                                                                          </div>
                                                                                  </div>
 
+                                                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                                                                          <div>
+                                                                                                   <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-2">
+                                                                                                            Full Name <span className="text-red-500">*</span>
+                                                                                                   </label>
+                                                                                                   <input
+                                                                                                            type="text"
+                                                                                                            id="name"
+                                                                                                            name="name"
+                                                                                                            placeholder="e.g. Rahul Kumar"
+                                                                                                            required
+                                                                                                            value={formData.name}
+                                                                                                            onChange={handleInputChange}
+                                                                                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-sm sm:text-base"
+                                                                                                   />
+                                                                                          </div>
+
+                                                                                          <div>
+                                                                                                   <label htmlFor="phone" className="block text-sm font-semibold text-slate-700 mb-2">
+                                                                                                            WhatsApp Number <span className="text-red-500">*</span>
+                                                                                                   </label>
+                                                                                                   <input
+                                                                                                            type="tel"
+                                                                                                            id="phone"
+                                                                                                            name="phone"
+                                                                                                            placeholder="10-digit mobile number"
+                                                                                                            required
+                                                                                                            pattern="[6-9][0-9]{9}"
+                                                                                                            title="Please enter a valid 10-digit Indian phone number"
+                                                                                                            value={formData.phone}
+                                                                                                            onChange={handleInputChange}
+                                                                                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-sm sm:text-base"
+                                                                                                   />
+                                                                                          </div>
+                                                                                 </div>
+
+                                                                                 {/* Area / Block & Approx Budget (Optional) */}
+                                                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                                                                          <div>
+                                                                                                   <label htmlFor="area" className="block text-sm font-semibold text-slate-700 mb-2">
+                                                                                                            Area / Block <span className="text-xs font-normal text-slate-400">(Optional)</span>
+                                                                                                   </label>
+                                                                                                   <select
+                                                                                                            id="area"
+                                                                                                            name="area"
+                                                                                                            value={formData.area}
+                                                                                                            onChange={handleInputChange}
+                                                                                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-sm sm:text-base text-slate-700"
+                                                                                                   >
+                                                                                                            <option value="">Select Area / Block</option>
+                                                                                                            {AREA_OPTIONS.map((area) => (
+                                                                                                                     <option key={area} value={area}>
+                                                                                                                              {area}
+                                                                                                                     </option>
+                                                                                                            ))}
+                                                                                                   </select>
+                                                                                          </div>
+
+                                                                                          <div>
+                                                                                                   <label htmlFor="budget" className="block text-sm font-semibold text-slate-700 mb-2">
+                                                                                                            Approx Budget <span className="text-xs font-normal text-slate-400">(Optional)</span>
+                                                                                                   </label>
+                                                                                                   <select
+                                                                                                            id="budget"
+                                                                                                            name="budget"
+                                                                                                            value={formData.budget}
+                                                                                                            onChange={handleInputChange}
+                                                                                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-sm sm:text-base text-slate-700"
+                                                                                                   >
+                                                                                                            <option value="">Select Budget Range</option>
+                                                                                                            {BUDGET_OPTIONS.map((b) => (
+                                                                                                                     <option key={b} value={b}>
+                                                                                                                              {b}
+                                                                                                                     </option>
+                                                                                                            ))}
+                                                                                                   </select>
+                                                                                          </div>
+                                                                                 </div>
+
+                                                                                 {/* Event Date + "Date not fixed yet" UX */}
                                                                                  <div>
-                                                                                          <label htmlFor="eventDate" className="block text-sm font-semibold text-slate-700 mb-2">Event Date <span className="text-red-500">*</span></label>
+                                                                                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                                                                                   <label htmlFor="eventDate" className="block text-sm font-semibold text-slate-700">
+                                                                                                            Event Date {!dateNotFixed && <span className="text-red-500">*</span>}
+                                                                                                   </label>
+                                                                                                   <label
+                                                                                                            htmlFor="dateNotFixed"
+                                                                                                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 cursor-pointer select-none"
+                                                                                                   >
+                                                                                                            <input
+                                                                                                                     type="checkbox"
+                                                                                                                     id="dateNotFixed"
+                                                                                                                     checked={dateNotFixed}
+                                                                                                                     onChange={(e) => handleDateNotFixedToggle(e.target.checked)}
+                                                                                                                     className="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer"
+                                                                                                            />
+                                                                                                            Date not fixed yet
+                                                                                                   </label>
+                                                                                          </div>
                                                                                           <input
                                                                                                    type="date"
                                                                                                    id="eventDate"
                                                                                                    name="eventDate"
-                                                                                                   required
+                                                                                                   disabled={dateNotFixed}
+                                                                                                   required={!dateNotFixed}
                                                                                                    min={new Date().toISOString().split('T')[0]}
                                                                                                    value={formData.eventDate}
                                                                                                    onChange={handleInputChange}
-                                                                                                   className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-slate-700"
+                                                                                                   className={`w-full px-4 py-3 border rounded-xl outline-none transition-all text-sm sm:text-base ${
+                                                                                                            dateNotFixed
+                                                                                                                     ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                                                                                                                     : 'bg-slate-50 border-slate-200 text-slate-700 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
+                                                                                                   }`}
                                                                                           />
                                                                                  </div>
-                                                                        </div>
 
-                                                                        {status === 'error' && (
-                                                                                 <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl flex items-start gap-3">
-                                                                                          <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                                                                          </svg>
-                                                                                          <p className="text-sm font-medium">{errorMsg}</p>
+                                                                                 {status === 'error' && (
+                                                                                          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-start gap-2.5 text-sm font-medium">
+                                                                                                   <span>⚠️</span>
+                                                                                                   <p>{errorMsg}</p>
+                                                                                          </div>
+                                                                                 )}
+
+                                                                                 <div className="pt-2">
+                                                                                          <button
+                                                                                                   type="submit"
+                                                                                                   disabled={status === 'loading'}
+                                                                                                   className="w-full btn-gold py-4 rounded-xl text-base sm:text-lg disabled:opacity-70 disabled:cursor-not-allowed"
+                                                                                          >
+                                                                                                   {status === 'loading' ? 'SUBMITTING REQUEST...' : 'GET FREE QUOTES →'}
+                                                                                          </button>
+                                                                                          <p className="text-center text-xs sm:text-sm text-slate-500 mt-3 font-medium">
+                                                                                                   100% Free · No obligation · Direct quotes on WhatsApp &amp; call
+                                                                                          </p>
                                                                                  </div>
-                                                                        )}
-
-                                                                        <div className="pt-4">
-                                                                                 <button
-                                                                                          type="submit"
-                                                                                          disabled={status === 'loading'}
-                                                                                          className="w-full btn-gold py-4 rounded-xl text-lg disabled:opacity-70 disabled:cursor-not-allowed"
-                                                                                 >
-                                                                                          {status === 'loading' ? (
-                                                                                                   <>
-                                                                                                            <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                                                                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                                                                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                                                                                            </svg>
-                                                                                                            PROCESSING PLEASE WAIT...
-                                                                                                   </>
-                                                                                          ) : (
-                                                                                                   'GET FREE QUOTES →'
-                                                                                          )}
-                                                                                 </button>
-                                                                                 <p className="text-center text-sm text-slate-500 mt-4 font-medium flex items-center justify-center gap-2">
-                                                                                          <svg className="w-5 h-5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                                                                                          100% Free · No obligation · Takes 2 minutes
-                                                                                 </p>
-                                                                        </div>
-                                                               </form>
-                                                      </>
-                                             )}
-                                    </div>
-                           </div>
-
-                           <div className="mt-12 flex flex-wrap justify-center gap-6 text-slate-400 max-w-2xl px-4 pb-12">
-                                    <div className="flex items-center gap-2">
-                                             <span className="text-xl">🏆</span>
-                                             <span className="text-sm font-medium">Bhojpur&apos;s #1 Wedding Platform</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                             <span className="text-xl">🛡️</span>
-                                             <span className="text-sm font-medium">Verified Local Vendors</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                             <span className="text-xl">💰</span>
-                                             <span className="text-sm font-medium">Best Price Guarantee</span>
+                                                                        </form>
+                                                               )}
+                                                      </div>
+                                             </div>
                                     </div>
                            </div>
                   </div>

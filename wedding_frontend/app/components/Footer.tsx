@@ -105,7 +105,7 @@ export default function Footer() {
                                     </div>
 
                                     {/* Bottom Bar */}
-                                    <div className="border-t border-gray-800 mt-12 pt-8 pb-4 text-center bg-gray-900">
+                                    <div className="border-t border-gray-800 mt-12 pt-8 pb-24 sm:pb-6 text-center bg-gray-900">
                                              <p className="text-sm text-gray-400 max-w-4xl mx-auto mb-6 px-4">
                                                       <strong className="text-gray-300">Disclaimer:</strong> UtsavMate is a discovery platform designed to connect you with local vendors. All bookings, agreements, and payments happen directly between users and vendors. UtsavMate is not responsible for the services provided by any vendor.
                                              </p>

@@ -3,7 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { Vendor } from './VendorCard';
-import SafeImage from './SafeImage';
+import { VendorCardImage } from './VendorFallbackCard';
+import { formatLocation } from '@/lib/constants';
 import { MapPin, LayoutGrid, Palette, Box, ArrowRight } from 'lucide-react';
 
 type WeddingCardVendorItem = Vendor & {
@@ -122,20 +123,15 @@ function WeddingCardVendor({ vendor, index }: { vendor: WeddingCardVendorItem; i
                            className="group bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 hover:-translate-y-2 animate-fade-in-up"
                            style={{ animationDelay: `${index * 100}ms` }}
                   >
-                           <div className="relative h-72 overflow-hidden">
-                                    {vendor.portfolioImages?.[0] ? (
-                                             <SafeImage
-                                                      src={vendor.portfolioImages[0]}
-                                                      alt={vendor.businessName}
-                                                      fill
-                                                      sizes="(max-width: 768px) 100vw, 33vw"
-                                                      className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                             />
-                                    ) : (
-                                             <div className="w-full h-full bg-slate-100 flex items-center justify-center text-6xl opacity-50">
-                                                      💌
-                                             </div>
-                                    )}
+                           <div className="relative h-72 overflow-hidden bg-[#0F172A]">
+                                    <VendorCardImage
+                                             portfolioImages={vendor.portfolioImages}
+                                             needsPhotos={vendor.needsPhotos}
+                                             alt={vendor.businessName}
+                                             category={vendor.serviceCategory}
+                                             sizes="(max-width: 768px) 100vw, 33vw"
+                                             className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                    />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
                                     <div className="absolute bottom-4 left-4 right-4 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
@@ -153,7 +149,7 @@ function WeddingCardVendor({ vendor, index }: { vendor: WeddingCardVendorItem; i
                                                       </h3>
                                                       <div className="flex items-center text-slate-500 text-sm">
                                                                <MapPin size={14} className="mr-1 text-amber-500" />
-                                                               {vendor.location?.district || 'Ara, Bihar'}
+                                                               {formatLocation(vendor.location?.village, vendor.location?.block, vendor.location?.district)}
                                                       </div>
                                              </div>
                                              {vendor.isPremium && (

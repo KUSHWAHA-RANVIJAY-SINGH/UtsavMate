@@ -3,7 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { Vendor } from './VendorCard';
-import SafeImage from './SafeImage';
+import { VendorCardImage } from './VendorFallbackCard';
+import { formatLocation } from '@/lib/constants';
 import { MapPin, ArrowRight, HeartHandshake, Award, BookOpen } from 'lucide-react';
 
 type PanditVendor = Vendor & {
@@ -116,22 +117,15 @@ function PanditVendorCard({ vendor, index }: { vendor: PanditVendor; index: numb
                            className="group bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 hover:-translate-y-2 animate-fade-in-up"
                            style={{ animationDelay: `${index * 100}ms` }}
                   >
-                           <div className="relative h-60 overflow-hidden bg-orange-50/50">
-                                    {vendor.portfolioImages?.[0] ? (
-                                             <SafeImage
-                                                      src={vendor.portfolioImages[0]}
-                                                      alt={vendor.businessName}
-                                                      fill
-                                                      sizes="(max-width: 768px) 100vw, 33vw"
-                                                      className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                             />
-                                    ) : (
-                                             <div className="w-full h-full flex flex-col items-center justify-center relative">
-                                                      <div className="absolute inset-0 bg-gradient-to-br from-orange-100 to-amber-50 opacity-50"></div>
-                                                      <div className="text-6xl mb-2 relative z-10 opacity-80">📿</div>
-                                                      <span className="text-orange-800 font-bold tracking-widest uppercase text-xs">Purohit Profile</span>
-                                             </div>
-                                    )}
+                           <div className="relative h-60 overflow-hidden bg-[#0F172A]">
+                                    <VendorCardImage
+                                             portfolioImages={vendor.portfolioImages}
+                                             needsPhotos={vendor.needsPhotos}
+                                             alt={vendor.businessName}
+                                             category={vendor.serviceCategory}
+                                             sizes="(max-width: 768px) 100vw, 33vw"
+                                             className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                    />
 
                                     <div className="absolute top-4 right-4 z-10">
                                              {vendor.isPremium && (
@@ -151,7 +145,7 @@ function PanditVendorCard({ vendor, index }: { vendor: PanditVendor; index: numb
                                                                </h3>
                                                                <div className="flex items-center text-slate-200 text-sm font-medium">
                                                                         <MapPin size={14} className="mr-1 text-orange-400" />
-                                                                        {vendor.location?.village ? `${vendor.location.village}, ` : ''}{vendor.location?.district || 'Ara'}
+                                                                        {formatLocation(vendor.location?.village, vendor.location?.block, vendor.location?.district)}
                                                                </div>
                                                       </div>
                                              </div>

@@ -5,14 +5,19 @@ import Link from 'next/link';
 import { MapPin, Users, Wind, UserCheck, ArrowRight, BadgeCheck } from 'lucide-react';
 import { Vendor } from './VendorCard';
 import WishlistButton from './WishlistButton';
-import SafeImage from './SafeImage';
+import { VendorCardImage } from './VendorFallbackCard';
+import { formatLocation } from '@/lib/constants';
 
 interface CarRentalVendorCardProps {
          vendor: Vendor;
 }
 
 export default function CarRentalVendorCard({ vendor }: CarRentalVendorCardProps) {
-         const locationStr = vendor.location.district || 'Bhojpur';
+         const locationStr = formatLocation(
+                  vendor.location?.village,
+                  vendor.location?.block,
+                  vendor.location?.district
+         );
 
          // Format price and package info
          const price = vendor.vehiclePricing?.localPackage?.price || vendor.pricingStartingAt || 0;
@@ -22,20 +27,15 @@ export default function CarRentalVendorCard({ vendor }: CarRentalVendorCardProps
          return (
                   <div className="group bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 hover:-translate-y-2 flex flex-col h-full">
                            {/* Image Section */}
-                           <div className="relative h-64 overflow-hidden bg-emerald-50">
-                                    {vendor.portfolioImages?.[0] ? (
-                                             <SafeImage
-                                                      src={vendor.portfolioImages[0]}
-                                                      alt={vendor.businessName}
-                                                      fill
-                                                      sizes="(max-width: 768px) 100vw, 33vw"
-                                                      className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                             />
-                                    ) : (
-                                             <div className="w-full h-full flex items-center justify-center text-6xl opacity-20 filter grayscale group-hover:grayscale-0 transition-all duration-500">
-                                                      🚗
-                                             </div>
-                                    )}
+                           <div className="relative h-64 overflow-hidden bg-[#0F172A]">
+                                    <VendorCardImage
+                                             portfolioImages={vendor.portfolioImages}
+                                             needsPhotos={vendor.needsPhotos}
+                                             alt={vendor.businessName}
+                                             category={vendor.serviceCategory}
+                                             sizes="(max-width: 768px) 100vw, 33vw"
+                                             className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                    />
 
                                     {/* Badges */}
                                     <div className="absolute top-4 left-4 flex flex-col gap-2">

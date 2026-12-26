@@ -28,6 +28,7 @@ function isConfiguredNextImageHost(url: string): boolean {
 interface SafeImageProps extends Omit<ImageProps, 'src' | 'onError'> {
     src?: string | null;
     fallbackSrc?: string;
+    onImageError?: () => void;
 }
 
 /**
@@ -37,6 +38,7 @@ interface SafeImageProps extends Omit<ImageProps, 'src' | 'onError'> {
 export default function SafeImage({
     src,
     fallbackSrc = VENDOR_FALLBACK_IMAGE,
+    onImageError,
     alt,
     ...props
 }: SafeImageProps) {
@@ -59,6 +61,7 @@ export default function SafeImage({
                            onError={() => {
                                     if (src && failedSrc !== src) {
                                              setFailedSrc(src);
+                                             onImageError?.();
                                     }
                            }}
                   />

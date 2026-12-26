@@ -135,7 +135,7 @@ export default async function VendorsPage({
                            </section>
 
                            {/* Results Section */}
-                           <section className="max-w-7xl mx-auto px-4 py-10">
+                           <section className="max-w-7xl mx-auto px-4 pt-10 pb-24 md:pb-14">
                                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
                                              <div className="flex flex-wrap items-center gap-3">
                                                       <p className="text-slate-600 text-sm md:text-base">

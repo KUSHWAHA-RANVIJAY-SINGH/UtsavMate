@@ -1453,8 +1453,8 @@ const AdminDashboard = () => {
                                                                                                                         </span>
                                                                                                                 </td>
                                                                                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                                                                                                                        {lead.city} <br />
-                                                                                                                        <span className="text-xs">{new Date(lead.eventDate).toLocaleDateString()}</span>
+                                                                                                                        {lead.city}{lead.budget ? ` · ${lead.budget}` : ''} <br />
+                                                                                                                        <span className="text-xs">{lead.eventDate ? new Date(lead.eventDate).toLocaleDateString() : 'Date not fixed'}</span>
                                                                                                                 </td>
                                                                                                                 <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                                                                                         <select

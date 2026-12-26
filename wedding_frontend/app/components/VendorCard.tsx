@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { MapPin, Star, ArrowRight, BadgeCheck } from 'lucide-react';
 import WishlistButton from './WishlistButton';
-import SafeImage from './SafeImage';
-import { getCategoryEmoji, getCategoryGradient } from '@/lib/constants';
+import { VendorCardImage } from './VendorFallbackCard';
+import { formatLocation } from '@/lib/constants';
 
 export interface Vendor {
          _id: string;
@@ -18,6 +18,7 @@ export interface Vendor {
          vegPlatePrice?: number;
          nonVegPlatePrice?: number;
          portfolioImages: string[];
+         needsPhotos?: boolean;
          description?: string;
          isPremium: boolean;
          isVerified: boolean;
@@ -64,31 +65,26 @@ export interface Vendor {
 }
 
 export default function VendorCard({ vendor }: { vendor: Vendor }) {
-         const emoji = getCategoryEmoji(vendor.serviceCategory);
-         const gradient = getCategoryGradient(vendor.serviceCategory);
-         const locationStr = [vendor.location.village, vendor.location.block, vendor.location.district]
-                  .filter(Boolean)
-                  .join(', ');
+         const locationStr = formatLocation(
+                  vendor.location?.village,
+                  vendor.location?.block,
+                  vendor.location?.district
+         );
          const profileHref = `/vendor/${vendor.slug || vendor._id}`;
 
          return (
                   <Link href={profileHref} className="card block group h-full flex flex-col hover:border-amber-200/50">
-                           {/* Image / Placeholder */}
-                           <div className={`relative h-56 bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}>
-                                    {vendor.portfolioImages?.[0] ? (
-                                             <SafeImage
-                                                      src={vendor.portfolioImages[0]}
-                                                      alt={vendor.businessName}
-                                                      fill
-                                                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                                                      className="object-cover group-hover:scale-110 transition-transform duration-700"
-                                             />
-                                    ) : (
-                                             <span className="text-7xl filter drop-shadow-sm transform group-hover:scale-110 transition-transform duration-500">{emoji}</span>
-                                    )}
+                           {/* Image / Unified Dark-Navy & Gold Fallback */}
+                           <div className="relative h-56 bg-[#0F172A] flex items-center justify-center overflow-hidden">
+                                    <VendorCardImage
+                                             portfolioImages={vendor.portfolioImages}
+                                             needsPhotos={vendor.needsPhotos}
+                                             alt={vendor.businessName}
+                                             category={vendor.serviceCategory}
+                                    />
 
                                     {/* Overlay Gradient */}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-60"></div>
+                                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-70"></div>
 
                                     {vendor.isPremium && (
                                              <span className="badge-premium absolute top-3 left-3 shadow-lg backdrop-blur-md bg-white/20 border border-white/30 text-white px-2 py-0.5 rounded-full text-xs font-bold leading-none">

@@ -24,20 +24,28 @@ async function getCategoryCounts(): Promise<Record<string, number>> {
 
 export default async function CategoryGrid() {
          const counts = await getCategoryCounts();
+         const hasCounts = Object.values(counts).some((count) => count > 0);
+         const activeCategories = hasCounts
+                  ? CATEGORIES.filter((cat) => (counts[cat.name] || 0) > 0)
+                  : CATEGORIES;
+         const comingSoonCategories = hasCounts
+                  ? CATEGORIES.filter((cat) => !(counts[cat.name] > 0))
+                  : [];
+
          return (
-                  <section className="max-w-7xl mx-auto px-4 py-8 md:py-24 relative">
+                  <section className="max-w-7xl mx-auto px-4 py-10 md:py-24 relative">
                            <div className="text-center mb-8 md:mb-12">
                                     <span className="text-amber-600 font-semibold tracking-wider text-[10px] md:text-sm uppercase">Our Services</span>
                                     <h2 className="text-2xl md:text-4xl font-bold text-slate-900 mt-1 md:mt-2">Explore by Category</h2>
                                     <div className="w-16 md:w-24 h-1 bg-gradient-to-r from-amber-300 to-amber-500 mx-auto mt-4 md:mt-6 rounded-full"></div>
                            </div>
 
-                           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-6">
-                                    {CATEGORIES.map((cat) => (
+                           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+                                    {activeCategories.map((cat) => (
                                              <Link
                                                       key={cat.name}
                                                       href={`/categories/${cat.slug}`}
-                                                      className={`group relative overflow-hidden p-3 md:p-8 rounded-xl md:rounded-3xl border ${cat.border} bg-gradient-to-br ${cat.color} transition-all duration-300 hover:shadow-xl hover:-translate-y-1`}
+                                                      className={`group relative overflow-hidden p-4 md:p-7 rounded-xl md:rounded-3xl border ${cat.border} bg-gradient-to-br ${cat.color} transition-all duration-300 hover:shadow-xl hover:-translate-y-1`}
                                              >
                                                       <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-40 transition-opacity duration-300"></div>
 
@@ -45,16 +53,37 @@ export default async function CategoryGrid() {
                                                                <span className="text-2xl md:text-5xl filter drop-shadow-md transition-transform duration-300 group-hover:scale-110">
                                                                         {cat.emoji}
                                                                </span>
-                                                               <span className={`text-xs md:text-lg font-bold text-center leading-tight ${cat.iconColor} group-hover:text-amber-900 transition-colors`}>
+                                                               <span className={`text-xs md:text-base font-bold text-center leading-tight ${cat.iconColor} group-hover:text-amber-900 transition-colors`}>
                                                                         {cat.name}
                                                                </span>
-                                                               <span className="text-[9px] md:text-sm font-semibold text-slate-700 bg-white/70 px-2 py-0.5 md:px-3 md:py-1 rounded-full whitespace-nowrap shadow-sm group-hover:bg-white transition-colors">
-                                                                        {counts[cat.name] > 0 ? `${counts[cat.name]} Vendors Available` : 'Vendors Coming Soon'}
+                                                               <span className="text-[10px] md:text-xs font-semibold text-slate-700 bg-white/80 px-2.5 py-0.5 md:px-3 md:py-1 rounded-full whitespace-nowrap shadow-sm group-hover:bg-white transition-colors">
+                                                                        {counts[cat.name]} {counts[cat.name] === 1 ? 'Vendor' : 'Vendors'} Available
                                                                </span>
                                                       </div>
                                              </Link>
                                     ))}
                            </div>
+
+                           {/* Compact Coming Soon Strip */}
+                           {comingSoonCategories.length > 0 && (
+                                    <div className="mt-6 md:mt-8 rounded-2xl bg-slate-100/80 border border-slate-200/80 px-4 py-3.5 md:px-6 md:py-4 flex flex-col sm:flex-row sm:items-center justify-center gap-2.5 sm:gap-3">
+                                             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 shrink-0 text-center">
+                                                      Coming Soon:
+                                             </span>
+                                             <div className="flex flex-wrap items-center justify-center gap-2">
+                                                      {comingSoonCategories.map((cat) => (
+                                                               <Link
+                                                                        key={cat.name}
+                                                                        href={`/categories/${cat.slug}`}
+                                                                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:border-amber-300 hover:text-slate-900 transition-colors"
+                                                               >
+                                                                        <span>{cat.emoji}</span>
+                                                                        <span>{cat.name}</span>
+                                                               </Link>
+                                                      ))}
+                                             </div>
+                                    </div>
+                           )}
 
                            {/* Mobile Assistance Banner */}
                            <div className="mt-12 md:mt-16 bg-gradient-to-r from-amber-100 to-amber-50 rounded-2xl p-6 md:p-8 border border-amber-200 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">

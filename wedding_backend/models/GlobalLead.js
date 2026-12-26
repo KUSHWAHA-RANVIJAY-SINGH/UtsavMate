@@ -23,9 +23,26 @@ const globalLeadSchema = new mongoose.Schema(
                            required: [true, 'Service type is required'],
                            trim: true,
                   },
+                  services: [{
+                           type: String,
+                           trim: true,
+                  }],
+                  area: {
+                           type: String,
+                           trim: true,
+                  },
+                  budget: {
+                           type: String,
+                           trim: true,
+                  },
                   eventDate: {
                            type: Date,
-                           required: [true, 'Event date is required'],
+                           required: false,
+                           default: null,
+                  },
+                  dateNotFixed: {
+                           type: Boolean,
+                           default: false,
                   },
                   source: {
                            type: String,

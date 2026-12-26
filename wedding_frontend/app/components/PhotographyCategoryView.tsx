@@ -3,7 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { Vendor } from './VendorCard';
-import SafeImage from './SafeImage';
+import { VendorCardImage } from './VendorFallbackCard';
+import { formatLocation } from '@/lib/constants';
 import { MapPin, ArrowRight, Camera, Award, Zap, Video, Users } from 'lucide-react';
 
 type PhotographyVendor = Vendor & {
@@ -109,21 +110,15 @@ function PhotographyVendorCard({ vendor, index }: { vendor: PhotographyVendor; i
                            className="group bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-700 border border-slate-100 hover:-translate-y-3 animate-fade-in-up relative"
                            style={{ animationDelay: `${index * 150}ms` }}
                   >
-                           <div className="relative h-72 overflow-hidden bg-slate-100">
-                                    {vendor.portfolioImages?.[0] ? (
-                                             <SafeImage
-                                                      src={vendor.portfolioImages[0]}
-                                                      alt={vendor.businessName}
-                                                      fill
-                                                      sizes="(max-width: 768px) 100vw, 33vw"
-                                                      className="object-cover transition-transform duration-1000 group-hover:scale-110"
-                                             />
-                                    ) : (
-                                             <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-200 to-slate-100">
-                                                      <Camera size={48} className="text-slate-400 mb-2" />
-                                                      <span className="text-xs font-black uppercase tracking-widest text-slate-400">View Portfolio</span>
-                                             </div>
-                                    )}
+                           <div className="relative h-72 overflow-hidden bg-[#0F172A]">
+                                    <VendorCardImage
+                                             portfolioImages={vendor.portfolioImages}
+                                             needsPhotos={vendor.needsPhotos}
+                                             alt={vendor.businessName}
+                                             category={vendor.serviceCategory}
+                                             sizes="(max-width: 768px) 100vw, 33vw"
+                                             className="object-cover transition-transform duration-1000 group-hover:scale-110"
+                                    />
 
                                     {/* Premium Badge */}
                                     <div className="absolute top-6 left-6 z-20">
@@ -142,7 +137,7 @@ function PhotographyVendorCard({ vendor, index }: { vendor: PhotographyVendor; i
                                              </h3>
                                              <div className="flex items-center text-slate-300 text-xs font-black uppercase tracking-widest">
                                                       <MapPin size={14} className="mr-2 text-rose-500" />
-                                                      {vendor.location?.district || 'Ara, Bihar'}
+                                                      {formatLocation(vendor.location?.village, vendor.location?.block, vendor.location?.district)}
                                              </div>
                                     </div>
                            </div>

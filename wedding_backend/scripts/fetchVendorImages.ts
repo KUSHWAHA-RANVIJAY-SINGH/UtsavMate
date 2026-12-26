@@ -134,9 +134,15 @@ async function main() {
                   process.exit(1);
          }
 
+         const args = process.argv.slice(2);
+         const fileArg = args.find((a) => a.startsWith('--file='))?.split('=')[1];
          const repoRoot = path.resolve(__dirname, '../..');
-         const jsonPath = path.join(repoRoot, 'data', 'vendors_ready.json');
-         const csvPath = path.join(repoRoot, 'data', 'vendors_ready.csv');
+         const jsonPath = fileArg
+                  ? path.resolve(process.cwd(), fileArg)
+                  : path.join(repoRoot, 'data', 'vendors_ready.json');
+         const csvPath = fileArg
+                  ? jsonPath.replace(/\.json$/i, '.csv')
+                  : path.join(repoRoot, 'data', 'vendors_ready.csv');
 
          if (!fs.existsSync(jsonPath)) {
                   console.error(`❌ Not found: ${jsonPath}`);
