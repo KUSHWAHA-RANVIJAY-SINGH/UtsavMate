@@ -2,6 +2,11 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { authFetch } from '../../utils/api';
 import {
+        sanitizeNonNegativeNumber,
+        preventNegativeNumberKeys,
+        preventWheelNumberChange
+} from '../../utils/numberInput';
+import {
         LayoutDashboard,
         Users,
         FileText,
@@ -92,7 +97,7 @@ const ADDITIONAL_SERVICES = ['Envelope Printing', 'Address Printing', 'Return Gi
 
 
 const AdminDashboard = () => {
-        const { logout, user, API_BASE } = useAuth();
+        const { logout, API_BASE } = useAuth();
         const navigate = useNavigate();
         const [sidebarOpen, setSidebarOpen] = useState(false);
         const [activeTab, setActiveTab] = useState('dashboard');
@@ -294,6 +299,13 @@ const AdminDashboard = () => {
                                 authFetch(`${API_BASE}/api/global-leads/admin-all`)
                         ]);
 
+                        if ([vendorsRes, archivedRes, leadsRes, reviewsRes, messagesRes, globalLeadsRes].some((r) => r.status === 401 || r.status === 403)) {
+                                toast.error('Session expired or unauthorized. Please sign in again.');
+                                logout();
+                                navigate('/login');
+                                return;
+                        }
+
                         const vendorsData = await vendorsRes.json();
                         const archivedData = await archivedRes.json();
                         const leadsResponse = await leadsRes.json();
@@ -301,17 +313,17 @@ const AdminDashboard = () => {
                         const messagesData = await messagesRes.json();
                         const globalLeadsData = await globalLeadsRes.json();
 
-                        setVendors(vendorsData.vendors || []);
-                        setArchivedVendors(archivedData.vendors || []);
+                        setVendors(Array.isArray(vendorsData.vendors) ? vendorsData.vendors : []);
+                        setArchivedVendors(Array.isArray(archivedData.vendors) ? archivedData.vendors : []);
 
                         if (leadsResponse.hasUpdates) {
-                                setLeads(leadsResponse.leads || []);
+                                setLeads(Array.isArray(leadsResponse.leads) ? leadsResponse.leads : []);
                                 setLastLeadUpdate(leadsResponse.latestUpdate);
                         }
 
-                        setReviews(reviewsData || []);
-                        setMessages(messagesData.data || []);
-                        setGlobalLeads(globalLeadsData.leads || []);
+                        setReviews(Array.isArray(reviewsData) ? reviewsData : []);
+                        setMessages(Array.isArray(messagesData.data) ? messagesData.data : []);
+                        setGlobalLeads(Array.isArray(globalLeadsData.leads) ? globalLeadsData.leads : []);
                 } catch (error) {
                         console.error('Error fetching admin data:', error);
                 } finally {
@@ -333,9 +345,13 @@ const AdminDashboard = () => {
 
                         if (res.ok) {
                                 setVendors(vendors.map(v => v._id === vendorId ? { ...v, isVerified: status } : v));
+                                toast.success(status ? 'Vendor verified successfully' : 'Vendor moved to pending');
+                        } else {
+                                toast.error('Failed to update verification status');
                         }
                 } catch (error) {
                         console.error('Failed to update vendor verification status', error);
+                        toast.error('Failed to update verification status');
                 }
         };
 
@@ -466,6 +482,17 @@ const AdminDashboard = () => {
                         return data;
                 };
 
+                const parsedPricingPackages = safeParse(vendor.pricingPackages, {
+                        startingPrice: '',
+                        packages: []
+                });
+                if (Array.isArray(parsedPricingPackages?.packages)) {
+                        parsedPricingPackages.packages = parsedPricingPackages.packages.map((p) => ({
+                                ...p,
+                                price: p.price !== '' && p.price !== undefined && Number(p.price) < 0 ? 0 : p.price
+                        }));
+                }
+
                 setEditFormData({
                         businessName: vendor.businessName || '',
                         ownerName: vendor.ownerName || '',
@@ -475,7 +502,7 @@ const AdminDashboard = () => {
                         premiumExpiry: vendor.premiumExpiry ? new Date(vendor.premiumExpiry).toISOString().split('T')[0] : getDefaultExpiryDate(),
                         offlineAmountPaid: vendor.offlineAmountPaid || '',
                         description: vendor.description || '',
-                        pricingStartingAt: vendor.pricingStartingAt || '',
+                        pricingStartingAt: vendor.pricingStartingAt !== undefined && Number(vendor.pricingStartingAt) < 0 ? 0 : (vendor.pricingStartingAt || ''),
                         primaryVehicleName: vendor.primaryVehicleName || '',
                         vehicleType: vendor.vehicleType || 'Others',
                         vehicleDetails: safeParse(vendor.vehicleDetails, {
@@ -528,10 +555,7 @@ const AdminDashboard = () => {
                         secondPhotographer: vendor.secondPhotographer || 'Not available',
                         deliverables: safeParse(vendor.deliverables, []),
                         turnaroundTime: vendor.turnaroundTime || '',
-                        pricingPackages: safeParse(vendor.pricingPackages, {
-                                startingPrice: '',
-                                packages: []
-                        }),
+                        pricingPackages: parsedPricingPackages,
                         // Wedding Cards specific fields
                         cardTypesOffered: safeParse(vendor.cardTypesOffered, []),
                         printedCardsDetails: safeParse(vendor.printedCardsDetails, {
@@ -551,7 +575,10 @@ const AdminDashboard = () => {
 
                 setExistingGallery(vendor.portfolioImages || []);
                 setSelectedFiles([]);
-                setImagePreviews([]);
+                setImagePreviews((prev) => {
+                        prev.forEach((url) => URL.revokeObjectURL(url));
+                        return [];
+                });
         };
 
         const handleSaveEdit = (e) => {
@@ -943,8 +970,10 @@ const AdminDashboard = () => {
                                 >
                                         <div className="h-full flex flex-col">
                                                 <div className="p-6 border-b border-slate-800">
-                                                        <div className="flex items-center gap-2 mb-2">
-                                                                <img src="/logo.png" alt="UtsavMate" className="h-8 w-auto bg-white rounded p-0.5" />
+                                                        <div className="flex items-center gap-2.5 mb-2">
+                                                                <span className="h-9 w-11 rounded-lg bg-[#1E2228] flex items-center justify-center border border-amber-500/25 overflow-hidden shrink-0">
+                                                                        <img src="/logo.png" alt="UtsavMate" className="h-full w-full object-cover scale-110" />
+                                                                </span>
                                                                 <span className="text-xl font-bold text-white">Admin</span>
                                                         </div>
                                                         <p className="text-sm text-slate-400 mt-1">Welcome, Admin</p>
@@ -957,6 +986,7 @@ const AdminDashboard = () => {
                                                         <SidebarItem icon={FileText} label="Platform Leads" id="leads" />
                                                         <SidebarItem icon={Users} label="Global Leads" id="global-leads" />
                                                         <SidebarItem icon={MessageSquare} label="Customer Reviews" id="reviews" />
+                                                        <SidebarItem icon={Mail} label="Contact Messages" id="messages" />
                                                 </nav>
 
                                                 <div className="p-4 border-t border-slate-800">
@@ -989,15 +1019,23 @@ const AdminDashboard = () => {
                                         {/* Dashboard Content */}
                                         <main className="flex-1 overflow-y-auto p-6 lg:p-8">
                                                 <div className="max-w-7xl mx-auto">
-                                                        <h1 className="text-2xl font-bold text-slate-900 mb-8">
-                                                                {activeTab === 'dashboard' && 'Dashboard Overview'}
-                                                                {activeTab === 'vendors' && 'All Vendors'}
-                                                                {activeTab === 'archived' && 'Archived Vendors'}
-                                                                {activeTab === 'leads' && 'Platform Leads'}
-                                                                {activeTab === 'global-leads' && 'Global Lead Capture'}
-                                                                {activeTab === 'reviews' && 'Customer Reviews'}
-                                                                {activeTab === 'messages' && 'Contact Messages'}
-                                                        </h1>
+                                                        <div className="flex items-center justify-between mb-8">
+                                                                <h1 className="text-2xl font-bold text-slate-900">
+                                                                        {activeTab === 'dashboard' && 'Dashboard Overview'}
+                                                                        {activeTab === 'vendors' && 'All Vendors'}
+                                                                        {activeTab === 'archived' && 'Archived Vendors'}
+                                                                        {activeTab === 'leads' && 'Platform Leads'}
+                                                                        {activeTab === 'global-leads' && 'Global Lead Capture'}
+                                                                        {activeTab === 'reviews' && 'Customer Reviews'}
+                                                                        {activeTab === 'messages' && 'Contact Messages'}
+                                                                </h1>
+                                                                {isLoading && (
+                                                                        <span className="inline-flex items-center gap-2 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
+                                                                                <Loader2 size={14} className="animate-spin" />
+                                                                                Refreshing...
+                                                                        </span>
+                                                                )}
+                                                        </div>
 
                                                         {activeTab === 'dashboard' && (
                                                                 <div className="space-y-6">
@@ -1704,7 +1742,7 @@ const AdminDashboard = () => {
                                                         className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
                                                         onClick={() => setEditingVendor(null)}
                                                 />
-                                                <div className="fixed inset-y-0 right-0 max-w-md w-full flex">
+                                                <div className="fixed inset-y-0 right-0 max-w-2xl w-full flex">
                                                         <div className="w-full h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out z-10">
                                                                 <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-white shadow-sm z-20">
                                                                         <h3 className="text-lg font-bold text-slate-900">Edit Vendor Profile</h3>
@@ -1747,8 +1785,11 @@ const AdminDashboard = () => {
                                                                                                                 </label>
                                                                                                                 <input
                                                                                                                         type="number"
+                                                                                                                        min="0"
+                                                                                                                        onWheel={preventWheelNumberChange}
+                                                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                                                         value={editFormData.vegPlatePrice}
-                                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, vegPlatePrice: e.target.value })}
+                                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, vegPlatePrice: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                                                         className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
                                                                                                                         placeholder="Veg ₹"
                                                                                                                 />
@@ -1759,8 +1800,11 @@ const AdminDashboard = () => {
                                                                                                                 </label>
                                                                                                                 <input
                                                                                                                         type="number"
+                                                                                                                        min="0"
+                                                                                                                        onWheel={preventWheelNumberChange}
+                                                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                                                         value={editFormData.nonVegPlatePrice}
-                                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, nonVegPlatePrice: e.target.value })}
+                                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, nonVegPlatePrice: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                                                         className="w-full px-3 py-2 border border-red-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
                                                                                                                         placeholder="Non-Veg ₹"
                                                                                                                 />
@@ -1769,8 +1813,11 @@ const AdminDashboard = () => {
                                                                                         ) : (
                                                                                                 <input
                                                                                                         type="number"
+                                                                                                        min="0"
+                                                                                                        onWheel={preventWheelNumberChange}
+                                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                                         value={editFormData.pricingStartingAt}
-                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, pricingStartingAt: e.target.value })}
+                                                                                                        onChange={(e) => setEditFormData({ ...editFormData, pricingStartingAt: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                                         className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"
                                                                                                         required
                                                                                                 />
@@ -1938,13 +1985,16 @@ const AdminDashboard = () => {
                                                                                                                                 <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-bold group-focus-within:text-amber-500">₹</span>
                                                                                                                                 <input
                                                                                                                                         type="number"
+                                                                                                                                        min="0"
+                                                                                                                                        onWheel={preventWheelNumberChange}
+                                                                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                                                                         placeholder="Price"
                                                                                                                                         value={editFormData.vehiclePricing?.localPackage?.price || ''}
                                                                                                                                         onChange={(e) => setEditFormData({
                                                                                                                                                 ...editFormData,
                                                                                                                                                 vehiclePricing: {
                                                                                                                                                         ...editFormData.vehiclePricing,
-                                                                                                                                                        localPackage: { ...editFormData.vehiclePricing?.localPackage, price: e.target.value }
+                                                                                                                                                        localPackage: { ...editFormData.vehiclePricing?.localPackage, price: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                                                 }
                                                                                                                                         })}
                                                                                                                                         className="w-full pl-7 pr-3 py-1.5 border border-slate-200 rounded text-sm focus:ring-1 focus:ring-amber-500 outline-none font-bold"
@@ -1955,12 +2005,15 @@ const AdminDashboard = () => {
                                                                                                                                         <p className="text-[9px] text-slate-400 mb-0.5 ml-1">Hours</p>
                                                                                                                                         <input
                                                                                                                                                 type="number"
+                                                                                                                                                min="0"
+                                                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                                                 value={editFormData.vehiclePricing?.localPackage?.hoursIncluded}
                                                                                                                                                 onChange={(e) => setEditFormData({
                                                                                                                                                         ...editFormData,
                                                                                                                                                         vehiclePricing: {
                                                                                                                                                                 ...editFormData.vehiclePricing,
-                                                                                                                                                                localPackage: { ...editFormData.vehiclePricing?.localPackage, hoursIncluded: e.target.value }
+                                                                                                                                                                localPackage: { ...editFormData.vehiclePricing?.localPackage, hoursIncluded: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                                                         }
                                                                                                                                                 })}
                                                                                                                                                 className="w-full px-2 py-1 border border-slate-100 rounded text-xs text-center"
@@ -1970,12 +2023,15 @@ const AdminDashboard = () => {
                                                                                                                                         <p className="text-[9px] text-slate-400 mb-0.5 ml-1">KM</p>
                                                                                                                                         <input
                                                                                                                                                 type="number"
+                                                                                                                                                min="0"
+                                                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                                                 value={editFormData.vehiclePricing?.localPackage?.kmIncluded}
                                                                                                                                                 onChange={(e) => setEditFormData({
                                                                                                                                                         ...editFormData,
                                                                                                                                                         vehiclePricing: {
                                                                                                                                                                 ...editFormData.vehiclePricing,
-                                                                                                                                                                localPackage: { ...editFormData.vehiclePricing?.localPackage, kmIncluded: e.target.value }
+                                                                                                                                                                localPackage: { ...editFormData.vehiclePricing?.localPackage, kmIncluded: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                                                         }
                                                                                                                                                 })}
                                                                                                                                                 className="w-full px-2 py-1 border border-slate-100 rounded text-xs text-center"
@@ -1993,13 +2049,16 @@ const AdminDashboard = () => {
                                                                                                                                 <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-bold group-focus-within:text-amber-500">₹</span>
                                                                                                                                 <input
                                                                                                                                         type="number"
+                                                                                                                                        min="0"
+                                                                                                                                        onWheel={preventWheelNumberChange}
+                                                                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                                                                         placeholder="Rate / KM"
                                                                                                                                         value={editFormData.vehiclePricing?.outstation?.perKmRate || ''}
                                                                                                                                         onChange={(e) => setEditFormData({
                                                                                                                                                 ...editFormData,
                                                                                                                                                 vehiclePricing: {
                                                                                                                                                         ...editFormData.vehiclePricing,
-                                                                                                                                                        outstation: { ...editFormData.vehiclePricing?.outstation, perKmRate: e.target.value }
+                                                                                                                                                        outstation: { ...editFormData.vehiclePricing?.outstation, perKmRate: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                                                 }
                                                                                                                                         })}
                                                                                                                                         className="w-full pl-7 pr-3 py-1.5 border border-slate-200 rounded text-sm focus:ring-1 focus:ring-amber-500 outline-none font-bold"
@@ -2009,12 +2068,15 @@ const AdminDashboard = () => {
                                                                                                                                 <p className="text-[9px] text-slate-400 mb-0.5 ml-1">Min KM / Day</p>
                                                                                                                                 <input
                                                                                                                                         type="number"
+                                                                                                                                        min="0"
+                                                                                                                                        onWheel={preventWheelNumberChange}
+                                                                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                                                                         value={editFormData.vehiclePricing?.outstation?.minKmPerDay}
                                                                                                                                         onChange={(e) => setEditFormData({
                                                                                                                                                 ...editFormData,
                                                                                                                                                 vehiclePricing: {
                                                                                                                                                         ...editFormData.vehiclePricing,
-                                                                                                                                                        outstation: { ...editFormData.vehiclePricing?.outstation, minKmPerDay: e.target.value }
+                                                                                                                                                        outstation: { ...editFormData.vehiclePricing?.outstation, minKmPerDay: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                                                 }
                                                                                                                                         })}
                                                                                                                                         className="w-full px-2 py-1 border border-slate-100 rounded text-xs text-center"
@@ -2137,8 +2199,11 @@ const AdminDashboard = () => {
                                                                                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Years of Experience</label>
                                                                                                         <input
                                                                                                                 type="number"
+                                                                                                                min="0"
+                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                 value={editFormData.experience}
-                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, experience: e.target.value })}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, experience: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
                                                                                                                 placeholder="e.g. 10"
                                                                                                         />
@@ -2256,10 +2321,13 @@ const AdminDashboard = () => {
                                                                                                                 <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Starting Price (₹)</label>
                                                                                                                 <input
                                                                                                                         type="number"
+                                                                                                                        min="0"
+                                                                                                                        onWheel={preventWheelNumberChange}
+                                                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                                                         value={editFormData.feeStructure?.startingPrice}
                                                                                                                         onChange={(e) => setEditFormData({
                                                                                                                                 ...editFormData,
-                                                                                                                                feeStructure: { ...editFormData.feeStructure, startingPrice: e.target.value }
+                                                                                                                                feeStructure: { ...editFormData.feeStructure, startingPrice: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                         })}
                                                                                                                         className="w-full px-3 py-1.5 border border-slate-200 rounded text-sm font-bold"
                                                                                                                 />
@@ -2343,8 +2411,11 @@ const AdminDashboard = () => {
                                                                                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Years of Experience</label>
                                                                                                         <input
                                                                                                                 type="number"
+                                                                                                                min="0"
+                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                 value={editFormData.experienceYears}
-                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, experienceYears: e.target.value })}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, experienceYears: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
                                                                                                                 placeholder="e.g. 5"
                                                                                                         />
@@ -2411,8 +2482,11 @@ const AdminDashboard = () => {
                                                                                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Years of Experience</label>
                                                                                                         <input
                                                                                                                 type="number"
+                                                                                                                min="0"
+                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                 value={editFormData.yearsOfExperience}
-                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, yearsOfExperience: e.target.value })}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, yearsOfExperience: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
                                                                                                                 placeholder="e.g. 8"
                                                                                                         />
@@ -2431,12 +2505,18 @@ const AdminDashboard = () => {
                                                                                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Starting Price (₹)</label>
                                                                                                         <input
                                                                                                                 type="number"
+                                                                                                                min="0"
+                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                 value={editFormData.pricingPackages?.startingPrice}
-                                                                                                                onChange={(e) => setEditFormData({
-                                                                                                                        ...editFormData,
-                                                                                                                        pricingPackages: { ...editFormData.pricingPackages, startingPrice: e.target.value },
-                                                                                                                        pricingStartingAt: e.target.value
-                                                                                                                })}
+                                                                                                                onChange={(e) => {
+                                                                                                                        const safeVal = sanitizeNonNegativeNumber(e.target.value);
+                                                                                                                        setEditFormData({
+                                                                                                                                ...editFormData,
+                                                                                                                                pricingPackages: { ...editFormData.pricingPackages, startingPrice: safeVal },
+                                                                                                                                pricingStartingAt: safeVal
+                                                                                                                        });
+                                                                                                                }}
                                                                                                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold"
                                                                                                                 placeholder="e.g. 25000"
                                                                                                         />
@@ -2564,17 +2644,21 @@ const AdminDashboard = () => {
                                                                                                                                                  <span className="text-slate-300 font-black text-2xl mr-2 pointer-events-none group-focus-within:text-purple-500 transition-colors">₹</span>
                                                                                                                                                  <input
                                                                                                                                                          type="number"
+                                                                                                                                                         min="0"
+                                                                                                                                                         onWheel={preventWheelNumberChange}
+                                                                                                                                                         onKeyDown={preventNegativeNumberKeys}
                                                                                                                                                          placeholder="0"
-                                                                                                                                                         value={pkg.price || ''}
+                                                                                                                                                         value={pkg.price !== '' && pkg.price !== undefined && Number(pkg.price) >= 0 ? pkg.price : ''}
                                                                                                                                                          onChange={(e) => {
+                                                                                                                                                                 const safePrice = sanitizeNonNegativeNumber(e.target.value);
                                                                                                                                                                  const newPackages = [...(editFormData.pricingPackages?.packages || [])];
                                                                                                                                                                  const currentPkgIndex = newPackages.findIndex(p => p.name === pkgName);
                                                                                                                                                                  if (currentPkgIndex !== -1) {
-                                                                                                                                                                         newPackages[currentPkgIndex] = { ...newPackages[currentPkgIndex], price: e.target.value };
+                                                                                                                                                                         newPackages[currentPkgIndex] = { ...newPackages[currentPkgIndex], price: safePrice };
                                                                                                                                                                  } else {
                                                                                                                                                                          newPackages.push({
                                                                                                                                                                                  name: pkgName,
-                                                                                                                                                                                 price: e.target.value,
+                                                                                                                                                                                 price: safePrice,
                                                                                                                                                                                  description: pkgName === 'Silver' ? 'Essential wedding coverage' : pkgName === 'Gold' ? 'Premium coverage with albums' : 'Full cinematic experience',
                                                                                                                                                                                  features: []
                                                                                                                                                                          });
@@ -2584,7 +2668,7 @@ const AdminDashboard = () => {
                                                                                                                                                                          pricingPackages: { ...editFormData.pricingPackages, packages: newPackages }
                                                                                                                                                                  });
                                                                                                                                                          }}
-                                                                                                                                                         className="w-[120px] text-4xl font-black text-slate-800 text-center bg-transparent border-b-2 border-transparent focus:border-purple-500 outline-none transition-all duration-300 placeholder:text-slate-100 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                                                                                                                         className="w-full max-w-[140px] text-3xl font-black text-slate-800 text-center bg-transparent border-b-2 border-slate-200 focus:border-purple-500 outline-none transition-all duration-300 placeholder:text-slate-300 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                                                                                                                  />
                                                                                                                                          </div>
                                                                                                                                          
@@ -2684,10 +2768,13 @@ const AdminDashboard = () => {
                                                                                                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Min Order Quantity</label>
                                                                                                                         <input
                                                                                                                                 type="number"
+                                                                                                                                min="0"
+                                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                                 value={editFormData.printedCardsDetails?.minOrderQuantity}
                                                                                                                                 onChange={(e) => setEditFormData({
                                                                                                                                         ...editFormData,
-                                                                                                                                        printedCardsDetails: { ...editFormData.printedCardsDetails, minOrderQuantity: e.target.value }
+                                                                                                                                        printedCardsDetails: { ...editFormData.printedCardsDetails, minOrderQuantity: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                                 })}
                                                                                                                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
                                                                                                                                 placeholder="e.g. 100"
@@ -2697,10 +2784,13 @@ const AdminDashboard = () => {
                                                                                                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Price per 100 Cards (₹)</label>
                                                                                                                         <input
                                                                                                                                 type="number"
+                                                                                                                                min="0"
+                                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                                 value={editFormData.printedCardsDetails?.pricePer100}
                                                                                                                                 onChange={(e) => setEditFormData({
                                                                                                                                         ...editFormData,
-                                                                                                                                        printedCardsDetails: { ...editFormData.printedCardsDetails, pricePer100: e.target.value }
+                                                                                                                                        printedCardsDetails: { ...editFormData.printedCardsDetails, pricePer100: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                                 })}
                                                                                                                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
                                                                                                                                 placeholder="e.g. 1500"
@@ -2764,10 +2854,13 @@ const AdminDashboard = () => {
                                                                                                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Starting Price (₹)</label>
                                                                                                                         <input
                                                                                                                                 type="number"
+                                                                                                                                min="0"
+                                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                                 value={editFormData.digitalInvitesDetails?.startingPrice}
                                                                                                                                 onChange={(e) => setEditFormData({
                                                                                                                                         ...editFormData,
-                                                                                                                                        digitalInvitesDetails: { ...editFormData.digitalInvitesDetails, startingPrice: e.target.value }
+                                                                                                                                        digitalInvitesDetails: { ...editFormData.digitalInvitesDetails, startingPrice: sanitizeNonNegativeNumber(e.target.value) }
                                                                                                                                 })}
                                                                                                                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
                                                                                                                                 placeholder="e.g. 500"
@@ -2996,9 +3089,11 @@ const AdminDashboard = () => {
                                                                                                         <input
                                                                                                                 type="number"
                                                                                                                 min="0"
+                                                                                                                onWheel={preventWheelNumberChange}
+                                                                                                                onKeyDown={preventNegativeNumberKeys}
                                                                                                                 placeholder="e.g. 500, 999 or 0 for free"
                                                                                                                 value={editFormData.offlineAmountPaid}
-                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, offlineAmountPaid: e.target.value })}
+                                                                                                                onChange={(e) => setEditFormData({ ...editFormData, offlineAmountPaid: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                                                 className="w-full px-4 py-2.5 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-white"
                                                                                                         />
                                                                                                 </div>
@@ -3077,8 +3172,10 @@ const AdminDashboard = () => {
                                                                                 <input
                                                                                         type="number"
                                                                                         min="0"
+                                                                                        onWheel={preventWheelNumberChange}
+                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                         value={ledgerFormData.totalAmount}
-                                                                                        onChange={(e) => setLedgerFormData({ ...ledgerFormData, totalAmount: e.target.value })}
+                                                                                        onChange={(e) => setLedgerFormData({ ...ledgerFormData, totalAmount: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                         className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
                                                                                         required
                                                                                 />
@@ -3088,8 +3185,10 @@ const AdminDashboard = () => {
                                                                                 <input
                                                                                         type="number"
                                                                                         min="0"
+                                                                                        onWheel={preventWheelNumberChange}
+                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                         value={ledgerFormData.tokenAdvancePaid}
-                                                                                        onChange={(e) => setLedgerFormData({ ...ledgerFormData, tokenAdvancePaid: e.target.value })}
+                                                                                        onChange={(e) => setLedgerFormData({ ...ledgerFormData, tokenAdvancePaid: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                         className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
                                                                                         required
                                                                                 />
@@ -3099,8 +3198,10 @@ const AdminDashboard = () => {
                                                                                 <input
                                                                                         type="number"
                                                                                         min="0"
+                                                                                        onWheel={preventWheelNumberChange}
+                                                                                        onKeyDown={preventNegativeNumberKeys}
                                                                                         value={ledgerFormData.commissionKept}
-                                                                                        onChange={(e) => setLedgerFormData({ ...ledgerFormData, commissionKept: e.target.value })}
+                                                                                        onChange={(e) => setLedgerFormData({ ...ledgerFormData, commissionKept: sanitizeNonNegativeNumber(e.target.value) })}
                                                                                         className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
                                                                                         required
                                                                                 />

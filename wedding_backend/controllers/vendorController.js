@@ -39,6 +39,56 @@ const findPublicIdForUrl = (vendor, url) => {
          return asset?.publicId || extractPublicIdFromUrl(url);
 };
 
+const clampNonNegative = (val, fallback = 0) => {
+         if (val === '' || val === null || val === undefined) return fallback;
+         const num = Number(val);
+         if (Number.isNaN(num)) return fallback;
+         return Math.max(0, num);
+};
+
+const sanitizeVendorNumericFields = (payload) => {
+         if (!payload || typeof payload !== 'object') return payload;
+
+         if ('pricingStartingAt' in payload) payload.pricingStartingAt = clampNonNegative(payload.pricingStartingAt, 0);
+         if ('vegPlatePrice' in payload) payload.vegPlatePrice = clampNonNegative(payload.vegPlatePrice, 0);
+         if ('nonVegPlatePrice' in payload) payload.nonVegPlatePrice = clampNonNegative(payload.nonVegPlatePrice, 0);
+         if ('experience' in payload) payload.experience = clampNonNegative(payload.experience, 0);
+         if ('yearsOfExperience' in payload) payload.yearsOfExperience = clampNonNegative(payload.yearsOfExperience, 0);
+         if ('experienceYears' in payload) payload.experienceYears = clampNonNegative(payload.experienceYears, 0);
+
+         if (payload.pricingPackages && typeof payload.pricingPackages === 'object') {
+                  if ('startingPrice' in payload.pricingPackages && payload.pricingPackages.startingPrice !== '') {
+                           payload.pricingPackages.startingPrice = clampNonNegative(payload.pricingPackages.startingPrice, 0);
+                  }
+                  if (Array.isArray(payload.pricingPackages.packages)) {
+                           payload.pricingPackages.packages = payload.pricingPackages.packages.map((pkg) => ({
+                                    ...pkg,
+                                    price: pkg.price === '' || pkg.price === undefined ? '' : clampNonNegative(pkg.price, 0),
+                           }));
+                  }
+         }
+
+         if (payload.feeStructure && typeof payload.feeStructure === 'object' && payload.feeStructure.startingPrice !== '' && payload.feeStructure.startingPrice !== undefined) {
+                  payload.feeStructure.startingPrice = clampNonNegative(payload.feeStructure.startingPrice, 0);
+         }
+
+         if (payload.vehiclePricing && typeof payload.vehiclePricing === 'object') {
+                  if (payload.vehiclePricing.localPackage) {
+                           const lp = payload.vehiclePricing.localPackage;
+                           if (lp.price !== '' && lp.price !== undefined) lp.price = clampNonNegative(lp.price, 0);
+                           if (lp.hoursIncluded !== '' && lp.hoursIncluded !== undefined) lp.hoursIncluded = clampNonNegative(lp.hoursIncluded, 0);
+                           if (lp.kmIncluded !== '' && lp.kmIncluded !== undefined) lp.kmIncluded = clampNonNegative(lp.kmIncluded, 0);
+                  }
+                  if (payload.vehiclePricing.outstation) {
+                           const os = payload.vehiclePricing.outstation;
+                           if (os.perKmRate !== '' && os.perKmRate !== undefined) os.perKmRate = clampNonNegative(os.perKmRate, 0);
+                           if (os.minKmPerDay !== '' && os.minKmPerDay !== undefined) os.minKmPerDay = clampNonNegative(os.minKmPerDay, 0);
+                  }
+         }
+
+         return payload;
+};
+
 // @desc  Get all vendors (with optional filters)
 // @route GET /api/vendors
 const getAllVendors = async (req, res) => {
@@ -327,6 +377,8 @@ const updateVendor = async (req, res) => {
                            }
                   }
 
+                  sanitizeVendorNumericFields(updatePayload);
+
                   const vendor = await Vendor.findByIdAndUpdate(req.params.id, updatePayload, {
                            new: true,
                            runValidators: true,
@@ -467,6 +519,8 @@ const updateVendorAdmin = async (req, res) => {
                              eventsCovered: typeof eventsCovered === 'string' ? JSON.parse(eventsCovered) : eventsCovered,
                              experienceYears: Number(experienceYears) || 0
                     };
+
+                  sanitizeVendorNumericFields(updatedData);
 
                   const updatedVendor = await Vendor.findByIdAndUpdate(id, updatedData, {
                            new: true,

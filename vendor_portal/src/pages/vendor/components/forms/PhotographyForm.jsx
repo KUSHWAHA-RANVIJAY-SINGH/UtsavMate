@@ -1,4 +1,9 @@
 import React from 'react';
+import {
+         sanitizeNonNegativeNumber,
+         preventNegativeNumberKeys,
+         preventWheelNumberChange
+} from '../../../../utils/numberInput';
 
 const SERVICES = [
          'Wedding Photography',
@@ -93,9 +98,15 @@ export default function PhotographyForm({ formData, setFormData }) {
                                                       <label className="block text-sm font-bold text-slate-700 mb-2">Years of Experience</label>
                                                       <input
                                                                type="number"
+                                                               min="0"
+                                                               onWheel={preventWheelNumberChange}
+                                                               onKeyDown={preventNegativeNumberKeys}
                                                                name="yearsOfExperience"
                                                                value={formData.yearsOfExperience || ''}
-                                                               onChange={(e) => setFormData(prev => ({ ...prev, yearsOfExperience: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10)) }))}
+                                                               onChange={(e) => {
+                                                                        const safe = sanitizeNonNegativeNumber(e.target.value);
+                                                                        setFormData(prev => ({ ...prev, yearsOfExperience: safe === '' ? '' : parseInt(safe, 10) }));
+                                                               }}
                                                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none"
                                                                placeholder="e.g. 5"
                                                       />
@@ -248,9 +259,12 @@ export default function PhotographyForm({ formData, setFormData }) {
                                                       <input
                                                                type="number"
                                                                min="0"
+                                                               onWheel={preventWheelNumberChange}
+                                                               onKeyDown={preventNegativeNumberKeys}
                                                                value={formData.pricingPackages?.startingPrice || formData.pricingStartingAt || ''}
                                                                onChange={(e) => {
-                                                                        const val = e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10));
+                                                                        const safe = sanitizeNonNegativeNumber(e.target.value);
+                                                                        const val = safe === '' ? '' : parseInt(safe, 10);
                                                                         updateField('pricingPackages', 'startingPrice', val);
                                                                         setFormData(prev => ({ ...prev, pricingStartingAt: val }));
                                                                }}
@@ -277,8 +291,14 @@ export default function PhotographyForm({ formData, setFormData }) {
                                                                                  <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Price (₹)</label>
                                                                                  <input
                                                                                           type="number"
-                                                                                          value={pkg.price}
-                                                                                          onChange={(e) => handlePackageChange(idx, 'price', parseInt(e.target.value, 10))}
+                                                                                          min="0"
+                                                                                          onWheel={preventWheelNumberChange}
+                                                                                          onKeyDown={preventNegativeNumberKeys}
+                                                                                          value={pkg.price !== '' && pkg.price !== undefined && Number(pkg.price) >= 0 ? pkg.price : ''}
+                                                                                          onChange={(e) => {
+                                                                                                   const safe = sanitizeNonNegativeNumber(e.target.value);
+                                                                                                   handlePackageChange(idx, 'price', safe === '' ? '' : parseInt(safe, 10));
+                                                                                          }}
                                                                                           className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none font-bold"
                                                                                           placeholder="0"
                                                                                  />
