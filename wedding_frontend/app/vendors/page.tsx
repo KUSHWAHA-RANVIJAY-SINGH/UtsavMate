@@ -41,7 +41,12 @@ async function getVendors(
                   if (params.page) query.set('page', params.page);
                   query.set('limit', '12');
 
-                  const res = await fetch(`${API_BASE}/api/vendors?${query.toString()}`, {
+                  let fetchUrl = API_BASE;
+                  if (typeof window === 'undefined' && fetchUrl.includes('localhost')) {
+                           fetchUrl = fetchUrl.replace('localhost', '127.0.0.1');
+                  }
+
+                  const res = await fetch(`${fetchUrl}/api/vendors?${query.toString()}`, {
                            next: { revalidate: 30 },
                   });
 
@@ -137,17 +142,44 @@ export default async function VendorsPage({
                            {/* Results Section */}
                            <section className="max-w-7xl mx-auto px-4 pt-10 pb-24 md:pb-14">
                                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-                                             <div className="flex flex-wrap items-center gap-3">
-                                                      <p className="text-slate-600 text-sm md:text-base">
+                                             <div className="flex flex-wrap items-center gap-2.5">
+                                                      <p className="text-slate-600 text-sm md:text-base mr-1">
                                                                Showing <span className="font-bold text-slate-900">{vendors.length}</span> of{' '}
                                                                <span className="font-bold text-slate-900">{total}</span> vendors
                                                       </p>
+                                                      {activeCategory && (
+                                                               <Link
+                                                                        href={{ pathname: '/vendors', query: buildQuery({ category: undefined, page: '1' }) }}
+                                                                        aria-label={`Remove category filter ${activeCategory}`}
+                                                                        className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full hover:bg-amber-100 transition-colors"
+                                                               >
+                                                                        {activeCategory} ✕
+                                                               </Link>
+                                                      )}
+                                                      {activeLocation && (
+                                                               <Link
+                                                                        href={{ pathname: '/vendors', query: buildQuery({ location: undefined, page: '1' }) }}
+                                                                        aria-label={`Remove location filter ${activeLocation}`}
+                                                                        className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full hover:bg-amber-100 transition-colors"
+                                                               >
+                                                                        📍 {activeLocation} ✕
+                                                               </Link>
+                                                      )}
+                                                      {activeSearch && (
+                                                               <Link
+                                                                        href={{ pathname: '/vendors', query: buildQuery({ search: undefined, page: '1' }) }}
+                                                                        aria-label={`Remove search filter ${activeSearch}`}
+                                                                        className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full hover:bg-amber-100 transition-colors"
+                                                               >
+                                                                        &ldquo;{activeSearch}&rdquo; ✕
+                                                               </Link>
+                                                      )}
                                                       {(activeCategory || activeLocation || activeSearch) && (
                                                                <Link
                                                                         href="/vendors"
                                                                         className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full hover:bg-rose-100 transition-colors"
                                                                >
-                                                                        Clear Filters ✕
+                                                                        Clear All
                                                                </Link>
                                                       )}
                                              </div>
@@ -205,23 +237,59 @@ export default async function VendorsPage({
 
                                     {/* Pagination */}
                                     {pages > 1 && (
-                                             <div className="flex justify-center gap-2 mt-12">
-                                                      {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+                                             <div className="flex flex-wrap items-center justify-center gap-2 mt-12">
+                                                      {page > 1 ? (
                                                                <Link
-                                                                        key={p}
                                                                         href={{
                                                                                  pathname: '/vendors',
-                                                                                 query: buildQuery({ page: p.toString() }),
+                                                                                 query: buildQuery({ page: String(page - 1) }),
                                                                         }}
-                                                                        className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${
-                                                                                 p === page
-                                                                                          ? 'bg-amber-500 text-white font-bold'
-                                                                                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                                                                        }`}
+                                                                        className="px-4 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
                                                                >
-                                                                        {p}
+                                                                        &larr; Prev
                                                                </Link>
-                                                      ))}
+                                                      ) : (
+                                                               <span className="px-4 h-10 flex items-center justify-center rounded-full bg-slate-100 border border-slate-200 text-slate-400 text-sm font-medium cursor-not-allowed">
+                                                                        &larr; Prev
+                                                               </span>
+                                                      )}
+                                                      {Array.from({ length: pages }, (_, i) => i + 1)
+                                                               .filter((p) => p === 1 || p === pages || Math.abs(p - page) <= 2)
+                                                               .map((p, idx, arr) => (
+                                                                        <span key={p} className="flex items-center gap-2">
+                                                                                 {idx > 0 && arr[idx - 1] !== p - 1 && (
+                                                                                          <span className="px-1 text-slate-400">…</span>
+                                                                                 )}
+                                                                                 <Link
+                                                                                          href={{
+                                                                                                   pathname: '/vendors',
+                                                                                                   query: buildQuery({ page: p.toString() }),
+                                                                                          }}
+                                                                                          className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${
+                                                                                                   p === page
+                                                                                                            ? 'bg-amber-500 text-white font-bold'
+                                                                                                            : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                                                                                          }`}
+                                                                                 >
+                                                                                          {p}
+                                                                                 </Link>
+                                                                        </span>
+                                                               ))}
+                                                      {page < pages ? (
+                                                               <Link
+                                                                        href={{
+                                                                                 pathname: '/vendors',
+                                                                                 query: buildQuery({ page: String(page + 1) }),
+                                                                        }}
+                                                                        className="px-4 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
+                                                               >
+                                                                        Next &rarr;
+                                                               </Link>
+                                                      ) : (
+                                                               <span className="px-4 h-10 flex items-center justify-center rounded-full bg-slate-100 border border-slate-200 text-slate-400 text-sm font-medium cursor-not-allowed">
+                                                                        Next &rarr;
+                                                               </span>
+                                                      )}
                                              </div>
                                     )}
                            </section>

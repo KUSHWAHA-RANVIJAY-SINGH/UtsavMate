@@ -138,7 +138,27 @@ const getAllVendors = async (req, res) => {
                   if (filterLocation) filter['location.block'] = new RegExp(escapeRegex(filterLocation), 'i');
 
                   if (isPremium !== undefined) filter.isPremium = isPremium === 'true';
-                  if (search) filter.$text = { $search: search };
+                  if (search && String(search).trim()) {
+                           const tokens = String(search)
+                                    .trim()
+                                    .split(/\s+/)
+                                    .filter(Boolean)
+                                    .slice(0, 5);
+                           if (tokens.length > 0) {
+                                    filter.$and = tokens.map((token) => {
+                                             const rx = new RegExp(escapeRegex(token), 'i');
+                                             return {
+                                                      $or: [
+                                                               { businessName: rx },
+                                                               { serviceCategory: rx },
+                                                               { 'location.block': rx },
+                                                               { description: rx },
+                                                               { slug: rx },
+                                                      ],
+                                             };
+                                    });
+                           }
+                  }
                   if (req.query.ids) {
                            const idsArray = req.query.ids.split(',').filter((id) => mongoose.Types.ObjectId.isValid(id));
                            filter._id = { $in: idsArray };
@@ -149,20 +169,21 @@ const getAllVendors = async (req, res) => {
 
                   const sortMap = {
                            recommended: { hasRealPhoto: -1, isVerified: -1, isPremium: -1, rating: -1, reviewCount: -1, createdAt: -1 },
-                           price_asc: { pricingStartingAt: 1, isPremium: -1, isVerified: -1 },
+                           price_asc: { hasPrice: -1, pricingStartingAt: 1, hasRealPhoto: -1, isPremium: -1, isVerified: -1 },
                            price_desc: { pricingStartingAt: -1, isPremium: -1, isVerified: -1 },
-                           rating: { rating: -1, reviewCount: -1, isPremium: -1, isVerified: -1 },
+                           rating: { hasRealPhoto: -1, rating: -1, reviewCount: -1, isPremium: -1, isVerified: -1 },
                   };
-                  const sortOrder = sortMap[sort] || sortMap.recommended;
+                  const sortKey = sortMap[sort] ? sort : 'recommended';
+                  const sortOrder = sortMap[sortKey];
 
                   const parsedPage = Math.max(Number(page) || 1, 1);
                   const safeLimit = Math.min(Math.max(Number(limit) || 12, 1), 100);
                   const skip = (parsedPage - 1) * safeLimit;
 
-                  const isRecommendedSort = !sort || sort === 'recommended' || !sortMap[sort];
+                  const useAggregation = sortKey === 'recommended' || sortKey === 'rating' || sortKey === 'price_asc';
 
                   const [vendors, total] = await Promise.all([
-                           isRecommendedSort
+                           useAggregation
                                     ? Vendor.aggregate([
                                              { $match: filter },
                                              {
@@ -192,13 +213,20 @@ const getAllVendors = async (req, res) => {
                                                                                  1,
                                                                                  0
                                                                         ]
+                                                               },
+                                                               hasPrice: {
+                                                                        $cond: [
+                                                                                 { $gt: [{ $ifNull: ['$pricingStartingAt', 0] }, 0] },
+                                                                                 1,
+                                                                                 0
+                                                                        ]
                                                                }
                                                       }
                                              },
-                                             { $sort: sortMap.recommended },
+                                             { $sort: sortOrder },
                                              { $skip: skip },
                                              { $limit: safeLimit },
-                                             { $project: { password: 0, hasRealPhoto: 0 } }
+                                             { $project: { password: 0, hasRealPhoto: 0, hasPrice: 0 } }
                                     ])
                                     : Vendor.find(filter)
                                              .select('-password')

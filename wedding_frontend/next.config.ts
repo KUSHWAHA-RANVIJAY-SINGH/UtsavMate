@@ -3,6 +3,7 @@ import path from "path";
 
 const nextConfig: NextConfig = {
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -17,6 +18,15 @@ const nextConfig: NextConfig = {
         hostname: 'firebasestorage.googleapis.com',
       },
     ],
+  },
+  async redirects() {
+    return [
+      {
+        source: '/vendors/:slug',
+        destination: '/vendor/:slug',
+        permanent: true,
+      },
+    ];
   },
   turbopack: {
     root: path.resolve(__dirname),

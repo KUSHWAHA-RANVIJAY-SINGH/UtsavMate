@@ -74,7 +74,7 @@ export default async function CategoryGrid() {
                                                       {comingSoonCategories.map((cat) => (
                                                                <Link
                                                                         key={cat.name}
-                                                                        href={`/categories/${cat.slug}`}
+                                                                        href={`/plan-wedding?service=${encodeURIComponent(cat.name)}`}
                                                                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:border-amber-300 hover:text-slate-900 transition-colors"
                                                                >
                                                                         <span>{cat.emoji}</span>

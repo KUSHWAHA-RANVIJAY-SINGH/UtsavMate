@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 import SafeImage from './SafeImage';
 
@@ -11,6 +11,27 @@ interface LightboxGalleryProps {
 export default function LightboxGallery({ images }: LightboxGalleryProps) {
          const [isOpen, setIsOpen] = useState(false);
          const [currentIndex, setCurrentIndex] = useState(0);
+
+         useEffect(() => {
+                  if (!isOpen) return;
+                  const previousOverflow = document.body.style.overflow;
+                  document.body.style.overflow = 'hidden';
+
+                  const onKeyDown = (e: KeyboardEvent) => {
+                           if (e.key === 'Escape') {
+                                    setIsOpen(false);
+                           } else if (e.key === 'ArrowLeft') {
+                                    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+                           } else if (e.key === 'ArrowRight') {
+                                    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+                           }
+                  };
+                  window.addEventListener('keydown', onKeyDown);
+                  return () => {
+                           document.body.style.overflow = previousOverflow;
+                           window.removeEventListener('keydown', onKeyDown);
+                  };
+         }, [isOpen, images.length]);
 
          const openLightbox = (index: number) => {
                   setCurrentIndex(index);

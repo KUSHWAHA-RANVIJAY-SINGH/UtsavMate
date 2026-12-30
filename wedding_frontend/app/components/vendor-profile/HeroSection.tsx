@@ -29,7 +29,7 @@ export default function HeroSection({ vendor, emoji, gradient }: HeroSectionProp
                                                       fill
                                                       priority
                                                       sizes="(max-width: 768px) 100vw, 1152px"
-                                                      className="object-cover object-center opacity-60 mix-blend-overlay"
+                                                      className="object-cover object-center opacity-85"
                                              />
                                     ) : (
                                              <div className="w-full h-full flex flex-col items-center justify-center bg-[#EAC96A]/10 relative overflow-hidden">
@@ -52,7 +52,7 @@ export default function HeroSection({ vendor, emoji, gradient }: HeroSectionProp
                                                       </div>
                                              </div>
                                     )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/70 to-transparent"></div>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/55 to-slate-900/20"></div>
                            </div>
 
                            {/* Content */}

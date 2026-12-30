@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
 import { CATEGORIES, siteConfig } from '@/lib/constants';
 
+export const dynamic = 'force-dynamic';
+
 function resolveApiBase(): string {
          let base = process.env.NEXT_PUBLIC_API_URL || siteConfig.API_BASE;
          if (base.includes('localhost')) {
@@ -15,36 +17,44 @@ interface SitemapVendor {
          updatedAt?: string;
 }
 
+async function fetchJsonWithRetry(url: string, attempts = 2): Promise<{ vendors?: SitemapVendor[]; pages?: number } | null> {
+         for (let i = 0; i < attempts; i++) {
+                  try {
+                           const res = await fetch(url, { cache: 'no-store' });
+                           if (res.ok) return await res.json();
+                  } catch {
+                           // retry once on transient cold-start/network failure
+                  }
+                  if (i < attempts - 1) {
+                           await new Promise((r) => setTimeout(r, 800));
+                  }
+         }
+         return null;
+}
+
 async function getVendorPaths(): Promise<{ id: string; updatedAt?: string }[]> {
          const apiBase = resolveApiBase();
          const results: { id: string; updatedAt?: string }[] = [];
 
-         try {
-                  let page = 1;
-                  let totalPages = 1;
+         let page = 1;
+         let totalPages = 1;
 
-                  while (page <= totalPages && page <= 10) {
-                           const res = await fetch(`${apiBase}/api/vendors?page=${page}&limit=100`, {
-                                    next: { revalidate: 3600 },
+         while (page <= totalPages && page <= 10) {
+                  const data = await fetchJsonWithRetry(`${apiBase}/api/vendors?page=${page}&limit=100`);
+                  if (!data) break;
+                  const vendors: SitemapVendor[] = data.vendors || [];
+                  totalPages = Number(data.pages) || 1;
+
+                  for (const v of vendors) {
+                           results.push({
+                                    id: v.slug || v._id,
+                                    updatedAt: v.updatedAt,
                            });
-                           if (!res.ok) break;
-                           const data = await res.json();
-                           const vendors: SitemapVendor[] = data.vendors || [];
-                           totalPages = Number(data.pages) || 1;
-
-                           for (const v of vendors) {
-                                    results.push({
-                                             id: v.slug || v._id,
-                                             updatedAt: v.updatedAt,
-                                    });
-                           }
-                           page++;
                   }
-
-                  return results;
-         } catch {
-                  return results;
+                  page++;
          }
+
+         return results;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -86,6 +96,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                            lastModified: new Date(),
                            changeFrequency: 'monthly',
                            priority: 0.6,
+                  },
+                  {
+                           url: `${baseUrl}/privacy-policy`,
+                           lastModified: new Date(),
+                           changeFrequency: 'yearly',
+                           priority: 0.3,
+                  },
+                  {
+                           url: `${baseUrl}/terms`,
+                           lastModified: new Date(),
+                           changeFrequency: 'yearly',
+                           priority: 0.3,
                   },
          ];
 

@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     : {}),
   openGraph: {
     type: 'website',
-    locale: 'hi_IN',
+    locale: 'en_IN',
     siteName: 'UtsavMate',
     title: 'UtsavMate – Wedding Services in Ara, Bhojpur',
     description: 'Book trusted local wedding vendors in Ara & Bhojpur, Bihar.',
@@ -94,7 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="hi" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
       <body>
         <AuthProvider>
           {/* SEO Structured Data */}

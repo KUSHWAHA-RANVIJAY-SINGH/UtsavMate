@@ -29,6 +29,7 @@ export default function Navbar() {
          }, [isMobileMenuOpen]);
 
          return (
+                  <>
                   <nav
                            className={`sticky top-0 z-50 bg-white/95 backdrop-blur-md transition-all duration-300 border-b border-slate-100 ${
                                     scrolled ? 'shadow-sm py-3' : 'py-4'
@@ -55,10 +56,10 @@ export default function Navbar() {
 
                                              <Link
                                                       href="/vendors"
-                                                      className="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 text-slate-600 px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium hover:bg-amber-50 hover:border-amber-200 transition-colors"
+                                                      className="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 text-slate-600 px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-full text-[11px] md:text-xs font-medium hover:bg-amber-50 hover:border-amber-200 transition-colors shrink-0"
                                              >
-                                                      <MapPin size={14} className="text-amber-600" />
-                                                      <span className="truncate max-w-[80px] md:max-w-none">Ara, Bhojpur</span>
+                                                      <MapPin size={14} className="text-amber-600 shrink-0" />
+                                                      <span className="whitespace-nowrap">Ara, Bhojpur</span>
                                              </Link>
 
                                              <div className="hidden lg:flex items-center gap-2 border-l border-slate-200 pl-4 ml-1">
@@ -131,11 +132,12 @@ export default function Navbar() {
                                              </button>
                                     </div>
                            </div>
+                  </nav>
 
-                           {/* Mobile Overlay */}
+                           {/* Mobile Overlay (outside backdrop-blur-md nav so fixed covers full viewport) */}
                            <div
                                     className={`fixed inset-0 bg-black/30 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300 ${
-                                             isMobileMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
+                                             isMobileMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
                                     }`}
                                     onClick={() => setIsMobileMenuOpen(false)}
                                     aria-hidden="true"
@@ -143,7 +145,7 @@ export default function Navbar() {
 
                            {/* Mobile Dropdown Menu */}
                            <div
-                                    className={`absolute top-full left-0 w-full bg-white z-50 shadow-xl border-b border-slate-100 transform transition-all duration-300 ease-in-out origin-top md:hidden ${
+                                    className={`fixed top-[72px] left-0 w-full bg-white z-50 shadow-xl border-b border-slate-100 transform transition-all duration-300 ease-in-out origin-top md:hidden ${
                                              isMobileMenuOpen ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0 pointer-events-none'
                                     }`}
                            >
@@ -199,6 +201,6 @@ export default function Navbar() {
                                              </div>
                                     </div>
                            </div>
-                  </nav>
+                  </>
          );
 }

@@ -31,6 +31,26 @@ function buildWhatsAppUrl(query?: string): string {
          return `https://wa.me/91${siteConfig.supportPhone}?text=${encodeURIComponent(text)}`;
 }
 
+function renderFormattedText(text: string) {
+         return text.split('\n').map((line, lineIdx, lines) => {
+                  const parts = line.split(/(\*\*[^*]+\*\*)/g);
+                  return (
+                           <span key={lineIdx}>
+                                    {parts.map((part, partIdx) =>
+                                             part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+                                                      <strong key={partIdx} className="font-bold">
+                                                               {part.slice(2, -2)}
+                                                      </strong>
+                                             ) : (
+                                                      <span key={partIdx}>{part}</span>
+                                             )
+                                    )}
+                                    {lineIdx < lines.length - 1 && <br />}
+                           </span>
+                  );
+         });
+}
+
 export default function FloatingAssistant() {
          const pathname = usePathname();
          const [isOpen, setIsOpen] = useState(false);
@@ -296,7 +316,7 @@ export default function FloatingAssistant() {
                                                                                                    )}
                                                                                           </div>
                                                                                  )}
-                                                                                 {msg.text}
+                                                                                 {renderFormattedText(msg.text)}
 
                                                                                  {msg.actions && msg.actions.length > 0 && (
                                                                                           <div className="mt-2.5 flex flex-wrap gap-1.5">

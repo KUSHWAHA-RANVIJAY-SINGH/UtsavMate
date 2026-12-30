@@ -21,10 +21,9 @@ interface HistoryTurn {
          text: string;
 }
 
-function getClientKey(req: NextRequest, sessionId?: string): string {
+function getClientKey(req: NextRequest): string {
          const forwardedFor = req.headers.get('x-forwarded-for');
-         const ip = forwardedFor?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
-         return sessionId ? `${ip}:${sessionId}` : ip;
+         return forwardedFor?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
 }
 
 function checkRateLimit(key: string): { allowed: boolean; remaining: number; resetMinutes: number } {
@@ -72,7 +71,6 @@ export async function POST(req: NextRequest) {
          try {
                   const body = await req.json();
                   const rawMessage = typeof body?.message === 'string' ? body.message.trim() : '';
-                  const sessionId = typeof body?.sessionId === 'string' ? body.sessionId.slice(0, 64) : undefined;
                   const history: HistoryTurn[] = Array.isArray(body?.history)
                            ? body.history
                                     .filter(
@@ -96,7 +94,7 @@ export async function POST(req: NextRequest) {
                            );
                   }
 
-                  const clientKey = getClientKey(req, sessionId);
+                  const clientKey = getClientKey(req);
                   const limitStatus = checkRateLimit(clientKey);
                   if (!limitStatus.allowed) {
                            return NextResponse.json(
@@ -136,7 +134,7 @@ export async function POST(req: NextRequest) {
                   ];
 
                   const primaryModel = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-                  const fallbackModel = 'gemini-3.5-flash-lite';
+                  const fallbackModel = 'gemini-2.5-flash-lite';
 
                   let response;
                   try {

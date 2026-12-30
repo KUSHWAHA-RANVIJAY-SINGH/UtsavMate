@@ -118,23 +118,29 @@ export default function VendorCard({ vendor }: { vendor: Vendor }) {
                                     </div>
 
                                     <div className="flex items-center text-slate-500 text-sm mb-4">
-                                             <MapPin size={14} className="mr-1 text-amber-500" />
+                                             <MapPin size={14} className="mr-1 text-amber-500 shrink-0" />
                                              <span className="line-clamp-1">{locationStr || 'Bhojpur'}</span>
                                     </div>
 
                                     <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
                                              <div>
                                                       <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-0.5">Starting At</p>
-                                                      {vendor.serviceCategory === 'Marriage Hall / Lawn' && vendor.pricingType === 'Per Plate' ? (
+                                                      {vendor.serviceCategory === 'Marriage Hall / Lawn' &&
+                                                      vendor.pricingType === 'Per Plate' &&
+                                                      ((vendor.vegPlatePrice || 0) > 0 || (vendor.nonVegPlatePrice || 0) > 0) ? (
                                                                <div className="flex items-center gap-3">
-                                                                        <div className="flex items-center gap-1">
-                                                                                 <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                                                                                 <span className="text-sm font-bold text-slate-800">₹{vendor.vegPlatePrice || 0}</span>
-                                                                        </div>
-                                                                        <div className="flex items-center gap-1">
-                                                                                 <span className="w-2 h-2 rounded-full bg-red-600"></span>
-                                                                                 <span className="text-sm font-bold text-slate-800">₹{vendor.nonVegPlatePrice || 0}</span>
-                                                                        </div>
+                                                                        {(vendor.vegPlatePrice || 0) > 0 && (
+                                                                                 <div className="flex items-center gap-1">
+                                                                                          <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                                                                                          <span className="text-sm font-bold text-slate-800">₹{vendor.vegPlatePrice}</span>
+                                                                                 </div>
+                                                                        )}
+                                                                        {(vendor.nonVegPlatePrice || 0) > 0 && (
+                                                                                 <div className="flex items-center gap-1">
+                                                                                          <span className="w-2 h-2 rounded-full bg-red-600"></span>
+                                                                                          <span className="text-sm font-bold text-slate-800">₹{vendor.nonVegPlatePrice}</span>
+                                                                                 </div>
+                                                                        )}
                                                                </div>
                                                       ) : vendor.pricingStartingAt > 0 ? (
                                                                <p className="text-lg font-bold text-slate-800">
@@ -155,8 +161,11 @@ export default function VendorCard({ vendor }: { vendor: Vendor }) {
                                              <div className="flex flex-col items-end gap-1">
                                                       {vendor.reviewCount > 0 && (
                                                                <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-100">
-                                                                        <Star size={12} className="fill-amber-400 text-amber-400" />
-                                                                        <span className="text-xs font-bold text-amber-900">{vendor.rating.toFixed(1)}</span>
+                                                                        <Star size={12} className="fill-amber-400 text-amber-400 shrink-0" />
+                                                                        <span className="text-xs font-bold text-amber-900">
+                                                                                 {vendor.rating.toFixed(1)}
+                                                                                 <span className="font-normal text-amber-800/80 ml-0.5">({vendor.reviewCount})</span>
+                                                                        </span>
                                                                </div>
                                                       )}
                                                       <span className="p-2 rounded-full bg-slate-50 text-slate-400 group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300">

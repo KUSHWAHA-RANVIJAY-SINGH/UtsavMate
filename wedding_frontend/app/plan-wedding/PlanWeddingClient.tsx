@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Check, MessageCircle, PhoneCall, ShieldCheck, Sparkles, ArrowLeft } from 'lucide-react';
 import { BHOJPUR_BLOCKS, CATEGORIES, siteConfig } from '@/lib/constants';
@@ -32,6 +32,7 @@ const HOW_IT_WORKS_STEPS = [
 
 export default function PlanWeddingClient() {
          const [selectedServices, setSelectedServices] = useState<string[]>([]);
+         const [minDate, setMinDate] = useState('');
          const [formData, setFormData] = useState({
                   name: '',
                   phone: '',
@@ -43,6 +44,17 @@ export default function PlanWeddingClient() {
 
          const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
          const [errorMsg, setErrorMsg] = useState('');
+
+         useEffect(() => {
+                  const now = new Date();
+                  const localIsoDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                  setMinDate(localIsoDate);
+
+                  const serviceParam = new URLSearchParams(window.location.search).get('service');
+                  if (serviceParam && SERVICE_CHIPS.some((c) => c.name === serviceParam)) {
+                           setSelectedServices((prev) => (prev.includes(serviceParam) ? prev : [...prev, serviceParam]));
+                  }
+         }, []);
 
          const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
                   const { name, value } = e.target;
@@ -421,7 +433,7 @@ export default function PlanWeddingClient() {
                                                                                                    name="eventDate"
                                                                                                    disabled={dateNotFixed}
                                                                                                    required={!dateNotFixed}
-                                                                                                   min={new Date().toISOString().split('T')[0]}
+                                                                                                   min={minDate || undefined}
                                                                                                    value={formData.eventDate}
                                                                                                    onChange={handleInputChange}
                                                                                                    className={`w-full px-4 py-3 border rounded-xl outline-none transition-all text-sm sm:text-base ${

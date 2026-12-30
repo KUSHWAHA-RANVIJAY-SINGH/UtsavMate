@@ -291,6 +291,13 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                />
                                                       </section>
 
+                                                      {/* Mobile Lead Form for high-ticket categories */}
+                                                      {isHighTicket && (
+                                                               <section id="quote" className="md:hidden scroll-mt-40 pt-2">
+                                                                        <LeadForm vendorId={vendor._id} vendorName={vendor.businessName} isHighTicket={true} />
+                                                               </section>
+                                                      )}
+
                                                       {/* Reviews Section */}
                                                       <section id="reviews" className="scroll-mt-40 pt-2">
                                                                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">

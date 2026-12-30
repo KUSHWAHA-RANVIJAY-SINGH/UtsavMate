@@ -119,7 +119,13 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
                                                       <Phone size={18} />
                                              </div>
                                              <div>
-                                                      <p className="text-xs text-slate-500 hover:text-amber-500 cursor-pointer transition-colors" onClick={() => setIsPhoneRevealed(true)}>Phone Number</p>
+                                                      <button
+                                                               type="button"
+                                                               className="text-xs text-slate-500 hover:text-amber-500 cursor-pointer transition-colors text-left"
+                                                               onClick={(e) => handleActionClick('call', e)}
+                                                      >
+                                                               Phone Number
+                                                      </button>
                                                       <p className="font-bold tracking-wide text-lg text-slate-800">
                                                                {isPhoneRevealed ? vendorPhone : maskedPhone}
                                                       </p>
