@@ -48,6 +48,12 @@ function parseFlags() {
          };
 }
 
+export function normalizeBusinessName(name: string): string {
+         return (name || '')
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]/g, '');
+}
+
 async function main() {
          const { dryRun, inputPath } = parseFlags();
 
@@ -74,7 +80,18 @@ async function main() {
          let skippedDuplicate = 0;
          let skippedInvalid = 0;
 
+         const existingVendors = await Vendor.find({}).select('_id businessName phone').lean();
+         const dbPhoneMap = new Map<string, string>();
+         const dbNameMap = new Map<string, string>();
+         for (const v of existingVendors) {
+                  if (v.phone) dbPhoneMap.set(String(v.phone).trim(), v.businessName || '');
+                  const normName = normalizeBusinessName(v.businessName || '');
+                  if (normName) dbNameMap.set(normName, v.businessName || '');
+         }
+         console.log(`🔎 Loaded ${existingVendors.length} existing vendor(s) from MongoDB for phone & name deduplication`);
+
          const seenPhonesInFile = new Set<string>();
+         const seenNamesInFile = new Set<string>();
 
          try {
                   for (const item of records) {
@@ -84,16 +101,25 @@ async function main() {
                                     continue;
                            }
 
-                           if (seenPhonesInFile.has(item.phone)) {
+                           const normName = normalizeBusinessName(item.name);
+                           if (seenPhonesInFile.has(item.phone) || (normName && seenNamesInFile.has(normName))) {
+                                    console.log(`⏭️  Duplicate in file skipped: ${item.name} (${item.phone})`);
                                     skippedDuplicate++;
                                     continue;
                            }
                            seenPhonesInFile.add(item.phone);
+                           if (normName) seenNamesInFile.add(normName);
 
-                           // Check existing DB records by phone before inserting
-                           const existing = await Vendor.findOne({ phone: item.phone }).select('_id businessName phone');
-                           if (existing) {
-                                    console.log(`⏭️  Duplicate phone skipped: ${item.name} (${item.phone}) -> matches "${existing.businessName}"`);
+                           // Check existing DB records by phone AND normalized business name before inserting
+                           const matchedByPhone = dbPhoneMap.get(item.phone);
+                           if (matchedByPhone !== undefined) {
+                                    console.log(`⏭️  Duplicate phone skipped: ${item.name} (${item.phone}) -> matches "${matchedByPhone}"`);
+                                    skippedDuplicate++;
+                                    continue;
+                           }
+                           const matchedByName = normName ? dbNameMap.get(normName) : undefined;
+                           if (matchedByName !== undefined) {
+                                    console.log(`⏭️  Duplicate name skipped: ${item.name} (${item.phone}) -> matches "${matchedByName}"`);
                                     skippedDuplicate++;
                                     continue;
                            }

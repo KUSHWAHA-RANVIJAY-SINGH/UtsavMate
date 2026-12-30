@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
 import { chromium, Page } from 'playwright';
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -29,6 +30,7 @@ export interface CleanVendorRecord {
          images?: VendorImageAsset[];
          needsPhotos: boolean;
          sourceQuery: string;
+         primaryType?: string;
 }
 
 interface RawListing {
@@ -42,6 +44,7 @@ interface RawListing {
          googleMapsUrl: string;
          placeholderImage: string;
          sourceQuery: string;
+         primaryType?: string;
 }
 
 const CATEGORY_CONFIGS: CategoryConfig[] = [
@@ -57,10 +60,12 @@ const CATEGORY_CONFIGS: CategoryConfig[] = [
          {
                   category: 'Catering',
                   queries: [
+                           'Caterers in Ara Bihar',
+                           'Catering Service in Arrah Bihar',
+                           'Halwai in Ara Bihar',
                            'Wedding Catering Ara Bihar',
                            'Shaadi Caterers Ara',
                            'Event Catering Bhojpur',
-                           'Halwai Wedding Catering Ara Bihar',
                   ],
                   placeholderImage: '/images/vendor-placeholder.svg',
          },
@@ -76,6 +81,7 @@ const CATEGORY_CONFIGS: CategoryConfig[] = [
                   category: 'Photography & Video',
                   queries: [
                            'Wedding Photographer in Ara Bihar',
+                           'Candid Wedding Studio in Ara Bihar',
                            'Wedding Studio in Bhojpur Bihar',
                   ],
                   placeholderImage: '/images/indian-wedding-hero.jpg',
@@ -85,14 +91,19 @@ const CATEGORY_CONFIGS: CategoryConfig[] = [
                   queries: [
                            'Bridal Makeup Artist in Ara Bihar',
                            'Beauty Parlour Bridal in Ara Bhojpur Bihar',
+                           'Makeup Artist Ara Bhojpur Bihar',
                   ],
                   placeholderImage: '/images/vendor-placeholder.svg',
          },
          {
                   category: 'Band / DJ / Orchestra',
                   queries: [
+                           'DJ Sound in Ara Bihar',
+                           'Band Baja in Arrah Bihar',
+                           'Brass Band in Arrah',
+                           'Orchestra in Ara Bhojpur',
+                           'Ghodi Baggi in Arrah',
                            'Wedding DJ Band in Ara Bihar',
-                           'DJ Orchestra in Bhojpur Bihar',
                   ],
                   placeholderImage: '/images/vendor-placeholder.svg',
          },
@@ -106,6 +117,7 @@ const CATEGORY_CONFIGS: CategoryConfig[] = [
          },
 ];
 
+// Strictly Bhojpur district areas (excluding Bihta, which is Patna district 801103)
 const KNOWN_BHOJPUR_AREAS = [
          'Ara',
          'Arrah',
@@ -116,18 +128,62 @@ const KNOWN_BHOJPUR_AREAS = [
          'Sandesh',
          'Bihiya',
          'Tarari',
-         'Bihta',
          'Udwantnagar',
          'Charpokhari',
          'Sahar',
          'Agiaon',
          'Barhara',
          'Garhani',
+         'Behea',
+         'Bahiro',
+         'Chandawa',
+         'Nawada',
+         'Anaith',
+         'Katira',
+         'Majhauwan',
 ];
+
+const BHOJPUR_LOCATION_REGEX = new RegExp(
+         `\\b(${KNOWN_BHOJPUR_AREAS.join('|')}|bhojpur|802[123]\\d{2})\\b`,
+         'i'
+);
+
+const NON_BHOJPUR_CITY_ENDING_REGEX =
+         /(?:,\s*|\b)(buxar|patna|bihta|danapur|sasaram|rohtas|ballia|chhapra|saran|vaishali|gaya|siwan|kaimur|bhabua|muzaffarpur|darbhanga|bhagalpur|nalanda|nawada)\s*,?\s*bihar\b/i;
+
+const DUMMY_PHONES = new Set([
+         '9876543210',
+         '9876543211',
+         '9999988888',
+         '9000000000',
+         '8000000000',
+         '7000000000',
+         '6000000000',
+         '6789012345',
+         '7890123456',
+         '8901234567',
+]);
+
+const ALWAYS_EXCLUDED_KEYWORD_REGEX =
+         /\b(tiffin|dhaba|mess|bakery|salon for men|men'?s salon|gents parlou?r|men'?s parlou?r|general store)\b/i;
+
+const ACADEMY_KEYWORD_REGEX = /\b(academy|classes|coaching|institute|training|school)\b/i;
+
+const BRIDAL_MAKEUP_PRIMARY_REGEX =
+         /\b(bridal|makeup|makeover|beauty parlou?r|beauty salon|cosmetic studio)\b/i;
+
+const PURE_EDUCATION_TYPE_REGEX =
+         /\b(school|training|coaching|institute|college|education|class)\b/i;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const randomDelay = (minMs = 1400, maxMs = 2800) =>
          sleep(minMs + Math.floor(Math.random() * (maxMs - minMs)));
+
+export function normalizeBusinessName(name: string): string {
+         return (name || '')
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]/g, '');
+}
 
 export function normalizeIndianPhone(raw?: string | null): string | null {
          if (!raw) return null;
@@ -140,18 +196,61 @@ export function normalizeIndianPhone(raw?: string | null): string | null {
                   candidate = candidate.slice(1);
          }
 
-         // Valid 10-digit Indian mobile number (exclude landlines starting with < 6 unless valid mobile)
-         if (/^[6-9]\d{9}$/.test(candidate)) {
-                  return candidate;
+         // Valid 10-digit Indian mobile number (exclude landlines starting with < 6 and dummy numbers)
+         if (!/^[6-9]\d{9}$/.test(candidate)) {
+                  return null;
          }
-         return null;
+         if (/^(\d)\1{9}$/.test(candidate) || DUMMY_PHONES.has(candidate)) {
+                  return null;
+         }
+         return candidate;
+}
+
+export function isValidAraBhojpurAddress(address: string): boolean {
+         if (!address || !address.trim()) return false;
+         if (!BHOJPUR_LOCATION_REGEX.test(address)) return false;
+         if (NON_BHOJPUR_CITY_ENDING_REGEX.test(address)) return false;
+
+         // If a 6-digit Indian PIN code is present, at least one must be in Bhojpur range 8021xx–8023xx
+         const pins = address.match(/\b[1-9]\d{5}\b/g);
+         if (pins && pins.length > 0) {
+                  const hasBhojpurPin = pins.some((pin) => /^802[123]\d{2}$/.test(pin));
+                  if (!hasBhojpurPin) return false;
+         }
+         return true;
+}
+
+export function isExcludedNonWeddingBusiness(
+         name: string,
+         category: string,
+         primaryType = ''
+): boolean {
+         const combined = `${name} ${primaryType}`.trim();
+         if (ALWAYS_EXCLUDED_KEYWORD_REGEX.test(combined)) {
+                  return true;
+         }
+
+         if (ACADEMY_KEYWORD_REGEX.test(name) || PURE_EDUCATION_TYPE_REGEX.test(primaryType)) {
+                  // Allow Makeup Artist listings containing "academy/classes" only if bridal makeup service is primary
+                  if (category === 'Makeup Artist') {
+                           const hasBridalSignal = BRIDAL_MAKEUP_PRIMARY_REGEX.test(name) || BRIDAL_MAKEUP_PRIMARY_REGEX.test(primaryType);
+                           const isPureEducationPrimary = primaryType.length > 0 && PURE_EDUCATION_TYPE_REGEX.test(primaryType) && !BRIDAL_MAKEUP_PRIMARY_REGEX.test(primaryType);
+                           const looksPureAcademyOnly = /\b(academy|classes|institute|training|school)\b/i.test(name) && !/\b(parlou?r|salon|bridal|makeover|studio|artist)\b/i.test(name);
+                           if (hasBridalSignal && !isPureEducationPrimary && !looksPureAcademyOnly) {
+                                    return false;
+                           }
+                  }
+                  return true;
+         }
+
+         return false;
 }
 
 export function inferBhojpurArea(address: string, query: string): string {
          const combined = `${address} ${query}`;
          for (const area of KNOWN_BHOJPUR_AREAS) {
                   if (new RegExp(`\\b${area}\\b`, 'i').test(combined)) {
-                           return area === 'Arrah' ? 'Ara' : area;
+                           return area === 'Arrah' ? 'Ara' : area === 'Behea' ? 'Bihiya' : area;
                   }
          }
          return 'Ara';
@@ -171,31 +270,38 @@ function parseCliArgs() {
          let limitPerQuery = 18;
          let minRating = 4.0;
          let minReviews = 5;
+         let outArg = '';
          const mergeExisting = args.includes('--merge');
 
          for (const arg of args) {
                   if (arg.startsWith('--categories=')) {
-                           categoriesArg = arg.split('=')[1];
+                           categoriesArg = arg.slice('--categories='.length);
                   } else if (arg.startsWith('--limit=')) {
-                           limitPerQuery = Math.max(1, Number(arg.split('=')[1]) || 18);
+                           limitPerQuery = Math.max(1, Number(arg.slice('--limit='.length)) || 18);
                   } else if (arg.startsWith('--min-rating=')) {
-                           minRating = Number(arg.split('=')[1]) || 4.0;
+                           minRating = Number(arg.slice('--min-rating='.length)) || 4.0;
                   } else if (arg.startsWith('--min-reviews=')) {
-                           minReviews = Number(arg.split('=')[1]) || 5;
+                           minReviews = Number(arg.slice('--min-reviews='.length)) || 5;
+                  } else if (arg.startsWith('--out=')) {
+                           outArg = arg.slice('--out='.length);
                   }
          }
+
+         const requestedOrder = categoriesArg
+                  .split(',')
+                  .map((s) => s.trim().toLowerCase())
+                  .filter(Boolean);
 
          const selectedConfigs =
                   categoriesArg.toLowerCase() === 'all'
                            ? CATEGORY_CONFIGS
-                           : CATEGORY_CONFIGS.filter((cfg) =>
-                                      categoriesArg
-                                               .split(',')
-                                               .map((s) => s.trim().toLowerCase())
-                                               .includes(cfg.category.toLowerCase())
-                             );
+                           : requestedOrder
+                                      .map((catName) =>
+                                               CATEGORY_CONFIGS.find((cfg) => cfg.category.toLowerCase() === catName)
+                                      )
+                                      .filter((cfg): cfg is CategoryConfig => Boolean(cfg));
 
-         return { selectedConfigs, limitPerQuery, minRating, minReviews, mergeExisting };
+         return { selectedConfigs, limitPerQuery, minRating, minReviews, mergeExisting, outArg };
 }
 
 async function detectBlockedPage(page: Page): Promise<boolean> {
@@ -238,7 +344,7 @@ async function scrapeWithGooglePlacesApi(
 
                            const places = (data.results || []).slice(0, limitPerQuery);
                            for (const place of places) {
-                                    const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(place.place_id)}&fields=name,formatted_address,formatted_phone_number,international_phone_number,rating,user_ratings_total,url&key=${encodeURIComponent(apiKey)}`;
+                                    const detailUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(place.place_id)}&fields=name,formatted_address,formatted_phone_number,international_phone_number,rating,user_ratings_total,url,types&key=${encodeURIComponent(apiKey)}`;
                                     const dRes = await fetch(detailUrl);
                                     const dData = (await dRes.json()) as {
                                              result?: {
@@ -249,6 +355,7 @@ async function scrapeWithGooglePlacesApi(
                                                       rating?: number;
                                                       user_ratings_total?: number;
                                                       url?: string;
+                                                      types?: string[];
                                              };
                                     };
                                     const detail = dData.result;
@@ -266,6 +373,7 @@ async function scrapeWithGooglePlacesApi(
                                              googleMapsUrl: detail.url || `https://www.google.com/maps/place/?q=place_id:${place.place_id}`,
                                              placeholderImage: cfg.placeholderImage,
                                              sourceQuery: query,
+                                             primaryType: (detail.types || []).join(' ').replace(/_/g, ' '),
                                     });
                                     await sleep(150);
                            }
@@ -273,6 +381,18 @@ async function scrapeWithGooglePlacesApi(
          }
 
          return rawResults;
+}
+
+async function dismissGoogleConsent(page: Page): Promise<void> {
+         if (!/consent\.google\.com/i.test(page.url())) return;
+         const btn = page
+                  .locator('button[aria-label*="Reject all" i], button[aria-label*="Accept all" i], form button:has-text("Reject all"), form button:has-text("Accept all")')
+                  .first();
+         if ((await btn.count()) > 0) {
+                  await btn.click().catch(() => {});
+                  await page.waitForLoadState('domcontentloaded', { timeout: 20000 }).catch(() => {});
+                  await randomDelay(1800, 2600);
+         }
 }
 
 async function scrapeWithPlaywright(
@@ -298,6 +418,7 @@ async function scrapeWithPlaywright(
 
          const page = await context.newPage();
          const rawResults: RawListing[] = [];
+         const visitedPlaceUrls = new Set<string>();
 
          try {
                   for (const cfg of configs) {
@@ -306,6 +427,7 @@ async function scrapeWithPlaywright(
                                     const searchUrl = `https://www.google.com/maps/search/${encodeURIComponent(query)}?hl=en`;
                                     await page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
                                     await randomDelay(2200, 3500);
+                                    await dismissGoogleConsent(page);
 
                                     if (await detectBlockedPage(page)) {
                                              throw new Error('Blocked by Google anti-bot/CAPTCHA gate. Stopping immediately.');
@@ -339,9 +461,11 @@ async function scrapeWithPlaywright(
                                              scrollAttempts++;
                                     }
 
-                                    console.log(`   Found ${placeUrls.size} place links, extracting details...`);
+                                    const newPlaceUrls = Array.from(placeUrls).filter((u) => !visitedPlaceUrls.has(u));
+                                    console.log(`   Found ${placeUrls.size} place links (${newPlaceUrls.length} new), extracting details...`);
 
-                                    for (const placeUrl of placeUrls) {
+                                    for (const placeUrl of newPlaceUrls) {
+                                             visitedPlaceUrls.add(placeUrl);
                                              try {
                                                       await page.goto(placeUrl, { waitUntil: 'domcontentloaded', timeout: 35000 });
                                                       await randomDelay(1200, 2200);
@@ -394,12 +518,16 @@ async function scrapeWithPlaywright(
                                                                         phoneBtn?.textContent ||
                                                                         '';
 
+                                                               const categoryBtn = document.querySelector('button[jsaction*="category"], button.DkEaL');
+                                                               const primaryType = categoryBtn?.textContent?.trim() || '';
+
                                                                return {
                                                                         name,
                                                                         rating,
                                                                         reviewCount,
                                                                         address,
                                                                         rawPhone: rawPhone.trim(),
+                                                                        primaryType,
                                                                };
                                                       });
 
@@ -416,6 +544,7 @@ async function scrapeWithPlaywright(
                                                                googleMapsUrl: placeUrl,
                                                                placeholderImage: cfg.placeholderImage,
                                                                sourceQuery: query,
+                                                               primaryType: details.primaryType,
                                                       });
                                              } catch (itemErr) {
                                                       const msg = itemErr instanceof Error ? itemErr.message : String(itemErr);
@@ -432,10 +561,43 @@ async function scrapeWithPlaywright(
          return rawResults;
 }
 
+async function loadExistingMongoVendors(): Promise<{
+         phones: Set<string>;
+         names: Set<string>;
+         loaded: boolean;
+}> {
+         const phones = new Set<string>();
+         const names = new Set<string>();
+         if (!process.env.MONGO_URI) {
+                  console.log('⚠️  MONGO_URI not set; skipping MongoDB deduplication in scrapeVendors.ts');
+                  return { phones, names, loaded: false };
+         }
+
+         // eslint-disable-next-line @typescript-eslint/no-require-imports
+         const Vendor = require('../models/Vendor');
+         await mongoose.connect(process.env.MONGO_URI);
+         try {
+                  const docs = await Vendor.find({}).select('phone businessName').lean();
+                  for (const doc of docs) {
+                           const normPhone = normalizeIndianPhone(String(doc.phone || ''));
+                           if (normPhone) phones.add(normPhone);
+                           if (doc.phone) phones.add(String(doc.phone).trim());
+                           const normName = normalizeBusinessName(String(doc.businessName || ''));
+                           if (normName) names.add(normName);
+                  }
+                  console.log(`🔎 Loaded ${docs.length} existing MongoDB vendor(s) for deduplication (phone & normalized name)`);
+                  return { phones, names, loaded: true };
+         } finally {
+                  await mongoose.disconnect();
+         }
+}
+
 function cleanAndDeduplicate(
          rawListings: RawListing[],
          minRating: number,
-         minReviews: number
+         minReviews: number,
+         existingDbPhones: Set<string>,
+         existingDbNames: Set<string>
 ) {
          const stats = {
                   totalScraped: rawListings.length,
@@ -444,15 +606,16 @@ function cleanAndDeduplicate(
                   rejectedInvalidPhone: 0,
                   rejectedOutsideArea: 0,
                   rejectedDuplicate: 0,
+                  rejectedDbDuplicate: 0,
                   kept: 0,
          };
 
          const seenPhones = new Set<string>();
-         const seenNameArea = new Set<string>();
+         const seenNames = new Set<string>();
          const cleanRecords: CleanVendorRecord[] = [];
 
          for (const item of rawListings) {
-                  if (item.category === 'Catering' && /\b(tiffin|mess|dhaba)\b/i.test(item.name)) {
+                  if (isExcludedNonWeddingBusiness(item.name, item.category, item.primaryType || '')) {
                            stats.rejectedExcludedKeyword++;
                            continue;
                   }
@@ -463,7 +626,7 @@ function cleanAndDeduplicate(
                   }
 
                   // Strictly keep Ara / Bhojpur / Bhojpur PIN (8021xx-8023xx) listings
-                  if (item.address && !/\b(ara|arrah|bhojpur|koilwar|piro|jagdishpur|shahpur|sandesh|bihiya|tarari|udwantnagar|charpokhari|sahar|agiaon|barhara|garhani|802[123]\d{2})\b/i.test(item.address)) {
+                  if (!isValidAraBhojpurAddress(item.address)) {
                            stats.rejectedOutsideArea++;
                            continue;
                   }
@@ -474,20 +637,25 @@ function cleanAndDeduplicate(
                            continue;
                   }
 
-                  const nameAreaKey = `${item.name.toLowerCase().replace(/[^a-z0-9]/g, '')}::${item.area.toLowerCase()}`;
-                  if (seenPhones.has(normalizedPhone) || seenNameArea.has(nameAreaKey)) {
+                  const normName = normalizeBusinessName(item.name);
+                  if (existingDbPhones.has(normalizedPhone) || (normName && existingDbNames.has(normName))) {
+                           stats.rejectedDbDuplicate++;
+                           continue;
+                  }
+
+                  if (seenPhones.has(normalizedPhone) || (normName && seenNames.has(normName))) {
                            stats.rejectedDuplicate++;
                            continue;
                   }
 
                   seenPhones.add(normalizedPhone);
-                  seenNameArea.add(nameAreaKey);
+                  if (normName) seenNames.add(normName);
 
                   cleanRecords.push({
                            name: item.name,
                            category: item.category,
                            area: item.area,
-                           address: item.address || `${item.area}, Bhojpur, Bihar`,
+                           address: item.address,
                            phone: normalizedPhone,
                            rating: Number(item.rating.toFixed(1)),
                            reviewCount: item.reviewCount,
@@ -495,6 +663,7 @@ function cleanAndDeduplicate(
                            placeholderImage: item.placeholderImage,
                            needsPhotos: true,
                            sourceQuery: item.sourceQuery,
+                           ...(item.primaryType ? { primaryType: item.primaryType } : {}),
                   });
          }
 
@@ -503,7 +672,7 @@ function cleanAndDeduplicate(
 }
 
 async function main() {
-         const { selectedConfigs, limitPerQuery, minRating, minReviews, mergeExisting } = parseCliArgs();
+         const { selectedConfigs, limitPerQuery, minRating, minReviews, mergeExisting, outArg } = parseCliArgs();
 
          if (selectedConfigs.length === 0) {
                   console.error('❌ No matching categories found.');
@@ -512,32 +681,46 @@ async function main() {
 
          console.log('🚀 Starting UtsavMate Vendor Discovery Pipeline');
          console.log(`   Categories: ${selectedConfigs.map((c) => c.category).join(', ')}`);
-         console.log(`   Filters: rating >= ${minRating}, reviewCount >= ${minReviews}, valid 10-digit Indian phone`);
+         console.log(`   Filters: rating >= ${minRating}, reviewCount >= ${minReviews}, valid 10-digit Indian phone, strict Ara/Bhojpur PIN 8021xx-8023xx`);
+
+         const { phones: existingDbPhones, names: existingDbNames } = await loadExistingMongoVendors();
 
          const placesKey = process.env.GOOGLE_PLACES_API_KEY;
          const rawListings = placesKey
                   ? await scrapeWithGooglePlacesApi(placesKey, selectedConfigs, limitPerQuery)
                   : await scrapeWithPlaywright(selectedConfigs, limitPerQuery);
 
-         const { cleanRecords: newRecords, stats } = cleanAndDeduplicate(rawListings, minRating, minReviews);
+         const { cleanRecords: newRecords, stats } = cleanAndDeduplicate(
+                  rawListings,
+                  minRating,
+                  minReviews,
+                  existingDbPhones,
+                  existingDbNames
+         );
 
          const repoRoot = path.resolve(__dirname, '../..');
          const dataDir = path.join(repoRoot, 'data');
          fs.mkdirSync(dataDir, { recursive: true });
 
-         const jsonPath = path.join(dataDir, 'vendors_ready.json');
-         const csvPath = path.join(dataDir, 'vendors_ready.csv');
+         const jsonPath = outArg
+                  ? path.resolve(repoRoot, outArg)
+                  : path.join(dataDir, 'vendors_ready.json');
+         const csvPath = jsonPath.replace(/\.json$/i, '.csv');
 
          let cleanRecords = newRecords;
          if (mergeExisting && fs.existsSync(jsonPath)) {
                   const existing: CleanVendorRecord[] = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
                   const mergedMap = new Map<string, CleanVendorRecord>();
+                  const mergedNames = new Set<string>();
                   for (const rec of existing) {
                            mergedMap.set(rec.phone, rec);
+                           mergedNames.add(normalizeBusinessName(rec.name));
                   }
                   for (const rec of newRecords) {
-                           if (!mergedMap.has(rec.phone)) {
+                           const nn = normalizeBusinessName(rec.name);
+                           if (!mergedMap.has(rec.phone) && !mergedNames.has(nn)) {
                                     mergedMap.set(rec.phone, rec);
+                                    mergedNames.add(nn);
                            }
                   }
                   cleanRecords = Array.from(mergedMap.values());
@@ -546,6 +729,7 @@ async function main() {
          // Sort highest rated & most reviewed first
          cleanRecords.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
 
+         fs.mkdirSync(path.dirname(jsonPath), { recursive: true });
          fs.writeFileSync(jsonPath, JSON.stringify(cleanRecords, null, 2));
 
          const headers = [
@@ -582,14 +766,15 @@ async function main() {
          fs.writeFileSync(csvPath, csvLines.join('\n') + '\n');
 
          console.log('\n📊 Discovery & Cleaning Summary:');
-         console.log(`   Total raw listings inspected : ${stats.totalScraped}`);
-         console.log(`   Skipped (tiffin/mess/dhaba)    : ${stats.rejectedExcludedKeyword}`);
+         console.log(`   Total raw listings inspected   : ${stats.totalScraped}`);
+         console.log(`   Skipped (excluded keywords)    : ${stats.rejectedExcludedKeyword}`);
          console.log(`   Skipped (rating < ${minRating} or reviews < ${minReviews}) : ${stats.rejectedLowQuality}`);
          console.log(`   Skipped (outside Ara/Bhojpur)  : ${stats.rejectedOutsideArea}`);
-         console.log(`   Skipped (no valid 10-digit phone): ${stats.rejectedInvalidPhone}`);
-         console.log(`   Skipped (duplicates)           : ${stats.rejectedDuplicate}`);
+         console.log(`   Skipped (invalid/dummy phone)  : ${stats.rejectedInvalidPhone}`);
+         console.log(`   Skipped (already in MongoDB)   : ${stats.rejectedDbDuplicate}`);
+         console.log(`   Skipped (batch duplicates)     : ${stats.rejectedDuplicate}`);
          console.log(`   ✅ New ready from this run     : ${stats.kept}`);
-         console.log(`   📦 Total in vendors_ready      : ${cleanRecords.length}`);
+         console.log(`   📦 Total saved in output       : ${cleanRecords.length}`);
 
          const byCat: Record<string, number> = {};
          for (const rec of cleanRecords) {

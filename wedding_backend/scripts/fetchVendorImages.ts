@@ -189,6 +189,17 @@ async function main() {
                                     await page.goto(rec.googleMapsUrl, { waitUntil: 'domcontentloaded', timeout: 35000 });
                                     await randomDelay(1400, 2300);
 
+                                    if (/consent\.google\.com/i.test(page.url())) {
+                                             const btn = page
+                                                      .locator('button[aria-label*="Reject all" i], button[aria-label*="Accept all" i], form button:has-text("Reject all"), form button:has-text("Accept all")')
+                                                      .first();
+                                             if ((await btn.count()) > 0) {
+                                                      await btn.click().catch(() => {});
+                                                      await page.waitForLoadState('domcontentloaded', { timeout: 20000 }).catch(() => {});
+                                                      await randomDelay(1400, 2200);
+                                             }
+                                    }
+
                                     if (await detectBlockedPage(page)) {
                                              throw new Error('Blocked by Google anti-bot/CAPTCHA gate. Stopping immediately.');
                                     }
