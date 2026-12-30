@@ -1,5 +1,26 @@
+const mongoose = require('mongoose');
 const Review = require('../models/Review');
 const Vendor = require('../models/Vendor');
+
+const recalculateVendorRating = async (vendorId) => {
+         const vendor = await Vendor.findById(vendorId);
+         if (!vendor) return;
+
+         const stats = await Review.aggregate([
+                  { $match: { vendorId: new mongoose.Types.ObjectId(vendorId), isApproved: true } },
+                  { $group: { _id: null, avgRating: { $avg: '$rating' }, count: { $sum: 1 } } },
+         ]);
+
+         if (stats.length > 0 && stats[0].count > 0) {
+                  vendor.rating = Number(stats[0].avgRating.toFixed(1));
+                  vendor.reviewCount = stats[0].count;
+                  await vendor.save();
+         } else if (vendor.source !== 'bulk_import') {
+                  vendor.rating = 0;
+                  vendor.reviewCount = 0;
+                  await vendor.save();
+         }
+};
 
 // @desc    Create a new review
 // @route   POST /api/reviews
@@ -8,8 +29,16 @@ const createReview = async (req, res) => {
          try {
                   const { vendorId, customerName, customerEmail, rating, comment } = req.body;
 
-                  // Check if vendor exists
-                  const vendor = await Vendor.findById(vendorId);
+                  if (!mongoose.Types.ObjectId.isValid(vendorId)) {
+                           return res.status(400).json({ message: 'Invalid vendorId' });
+                  }
+
+                  // Check if active non-deleted vendor exists
+                  const vendor = await Vendor.findOne({
+                           _id: vendorId,
+                           isDeleted: { $ne: true },
+                           isActive: { $ne: false },
+                  });
                   if (!vendor) {
                            return res.status(404).json({ message: 'Vendor not found' });
                   }
@@ -23,9 +52,12 @@ const createReview = async (req, res) => {
                            isApproved: false // Explicitly set to false, though default handles it
                   });
 
+                  const safeReview = review.toObject();
+                  delete safeReview.customerEmail;
+
                   res.status(201).json({
                            message: 'Review submitted successfully. Pending admin approval.',
-                           review
+                           review: safeReview
                   });
          } catch (error) {
                   console.error("Create review error:", error);
@@ -39,11 +71,16 @@ const createReview = async (req, res) => {
 const getVendorReviews = async (req, res) => {
          try {
                   const { vendorId } = req.params;
+                  if (!mongoose.Types.ObjectId.isValid(vendorId)) {
+                           return res.status(400).json({ message: 'Invalid vendorId' });
+                  }
 
                   const reviews = await Review.find({
                            vendorId,
                            isApproved: true
-                  }).sort({ createdAt: -1 });
+                  })
+                           .select('-customerEmail')
+                           .sort({ createdAt: -1 });
 
                   res.json(reviews);
          } catch (error) {
@@ -72,13 +109,19 @@ const getAllReviews = async (req, res) => {
 // @access  Private (Admin)
 const updateReviewStatus = async (req, res) => {
          try {
+                  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+                           return res.status(400).json({ message: 'Invalid review ID' });
+                  }
                   const { isApproved } = req.body;
                   const review = await Review.findByIdAndUpdate(
                            req.params.id,
-                           { isApproved },
+                           { isApproved: Boolean(isApproved) },
                            { new: true }
                   );
                   if (!review) return res.status(404).json({ message: 'Review not found' });
+
+                  await recalculateVendorRating(review.vendorId);
+
                   res.status(200).json({ message: `Review ${isApproved ? 'approved' : 'rejected'} successfully`, review });
          } catch (error) {
                   console.error("Error updating review status:", error);
@@ -91,8 +134,14 @@ const updateReviewStatus = async (req, res) => {
 // @access  Private (Admin)
 const deleteReview = async (req, res) => {
          try {
+                  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+                           return res.status(400).json({ message: 'Invalid review ID' });
+                  }
                   const review = await Review.findByIdAndDelete(req.params.id);
                   if (!review) return res.status(404).json({ message: 'Review not found' });
+
+                  await recalculateVendorRating(review.vendorId);
+
                   res.status(200).json({ message: 'Review deleted successfully' });
          } catch (error) {
                   console.error("Error deleting review:", error);

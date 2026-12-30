@@ -15,7 +15,7 @@ interface LeadCaptureModalProps {
          actionType: 'whatsapp' | 'call';
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = siteConfig.API_BASE;
 
 export default function LeadCaptureModal({ isOpen, onClose, onSuccess, vendorId, vendorName, vendorCategory, actionType }: LeadCaptureModalProps) {
          const [formData, setFormData] = useState({

@@ -13,7 +13,7 @@ interface PanditLeadModalProps {
          vendorPhone: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = siteConfig.API_BASE;
 
 const RITUALS = [
          'Wedding Puja (Vivah)', 'Griha Pravesh', 'Satyanarayan Puja', 'Mundan Sanskar', 'Engagement (Sagai)', 'Other'

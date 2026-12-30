@@ -9,7 +9,7 @@ interface LeadFormProps {
          isHighTicket?: boolean;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = siteConfig.API_BASE;
 
 export default function LeadForm({ vendorId, vendorName, isHighTicket }: LeadFormProps) {
          const [form, setForm] = useState({

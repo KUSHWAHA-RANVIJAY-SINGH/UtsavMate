@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Calendar, Phone, User, Loader2, CheckCircle2, Sparkles } from 'lucide-react';
+import { siteConfig } from '@/lib/constants';
 
 interface DecorationLeadModalProps {
     isOpen: boolean;
@@ -12,7 +13,7 @@ interface DecorationLeadModalProps {
     vendorPhone: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = siteConfig.API_BASE;
 
 const EVENT_TYPES = [
     'Wedding', 'Reception', 'Engagement (Sagai)', 'Haldi & Mehendi', 'Sangeet', 'Birthday Party', 'Corporate Event', 'Other'

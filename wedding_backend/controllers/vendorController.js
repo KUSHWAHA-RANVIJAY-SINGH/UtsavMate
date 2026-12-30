@@ -40,6 +40,17 @@ const findPublicIdForUrl = (vendor, url) => {
          return asset?.publicId || extractPublicIdFromUrl(url);
 };
 
+const escapeRegex = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const safeJsonParse = (value, fallback) => {
+         if (typeof value !== 'string') return value === undefined ? fallback : value;
+         try {
+                  return JSON.parse(value);
+         } catch {
+                  return fallback;
+         }
+};
+
 const clampNonNegative = (val, fallback = 0) => {
          if (val === '' || val === null || val === undefined) return fallback;
          const num = Number(val);
@@ -124,7 +135,7 @@ const getAllVendors = async (req, res) => {
 
                   // Support both old and new query parameters for location
                   const filterLocation = location || block;
-                  if (filterLocation) filter['location.block'] = new RegExp(filterLocation, 'i');
+                  if (filterLocation) filter['location.block'] = new RegExp(escapeRegex(filterLocation), 'i');
 
                   if (isPremium !== undefined) filter.isPremium = isPremium === 'true';
                   if (search) filter.$text = { $search: search };
@@ -282,7 +293,10 @@ const getCategoryCounts = async (req, res) => {
 const getVendorById = async (req, res) => {
          try {
                   const { id } = req.params;
-                  let query = { isDeleted: { $ne: true } };
+                  let query = {
+                           isDeleted: { $ne: true },
+                           isActive: { $ne: false },
+                  };
 
                   // Check if the id is a valid MongoDB ObjectId
                   if (mongoose.Types.ObjectId.isValid(id)) {
@@ -485,14 +499,19 @@ const updateVendorAdmin = async (req, res) => {
                   const vendor = await Vendor.findById(id);
                   if (!vendor) return res.status(404).json({ message: 'Vendor not found' });
 
-                  // Handle Image Deletion on Cloudinary
-                  const keptImages = existingGallery ? JSON.parse(existingGallery) : [];
-                  const imagesToDelete = vendor.portfolioImages.filter(img => !keptImages.includes(img));
+                  // Handle Image Deletion on Cloudinary (only when existingGallery is explicitly sent)
+                  const parsedGallery = existingGallery !== undefined ? safeJsonParse(existingGallery, null) : null;
+                  const keptImages = Array.isArray(parsedGallery)
+                           ? parsedGallery
+                           : (Array.isArray(vendor.portfolioImages) ? vendor.portfolioImages : []);
 
-                  for (const imgUrl of imagesToDelete) {
-                           const publicId = findPublicIdForUrl(vendor, imgUrl);
-                           if (publicId) {
-                                    await deleteImageFromCloudinary(publicId);
+                  if (Array.isArray(parsedGallery)) {
+                           const imagesToDelete = (vendor.portfolioImages || []).filter(img => !keptImages.includes(img));
+                           for (const imgUrl of imagesToDelete) {
+                                    const publicId = findPublicIdForUrl(vendor, imgUrl);
+                                    if (publicId) {
+                                             await deleteImageFromCloudinary(publicId);
+                                    }
                            }
                   }
 
@@ -532,35 +551,35 @@ const updateVendorAdmin = async (req, res) => {
                            portfolioImageAssets: [...keptAssets, ...newImageAssetEntries],
                            primaryVehicleName: primaryVehicleName || "",
                            vehicleType: vehicleType || "Others",
-                           vehicleDetails: typeof vehicleDetails === 'string' ? JSON.parse(vehicleDetails) : vehicleDetails,
-                           hallDetails: typeof hallDetails === 'string' ? JSON.parse(hallDetails) : hallDetails,
-                           vehiclePricing: typeof vehiclePricing === 'string' ? JSON.parse(vehiclePricing) : vehiclePricing,
+                           vehicleDetails: safeJsonParse(vehicleDetails, vendor.vehicleDetails),
+                           hallDetails: safeJsonParse(hallDetails, vendor.hallDetails),
+                           vehiclePricing: safeJsonParse(vehiclePricing, vendor.vehiclePricing),
                            vegPlatePrice: Number(vegPlatePrice) || 0,
                            nonVegPlatePrice: Number(nonVegPlatePrice) || 0,
                            // Pandit Specific Fields
                            experience: Number(experience) || 0,
-                           languages: typeof languages === 'string' ? JSON.parse(languages) : languages,
-                           rituals: typeof rituals === 'string' ? JSON.parse(rituals) : rituals,
+                           languages: safeJsonParse(languages, vendor.languages),
+                           rituals: safeJsonParse(rituals, vendor.rituals),
                            vedShakha: vedShakha || "",
                            availability: availability || "",
-                           serviceArea: typeof serviceArea === 'string' ? JSON.parse(serviceArea) : serviceArea,
+                           serviceArea: safeJsonParse(serviceArea, vendor.serviceArea),
                            travelCharges: travelCharges || "",
                            samagriArrangement: samagriArrangement || "",
-                           feeStructure: typeof feeStructure === 'string' ? JSON.parse(feeStructure) : feeStructure,
+                           feeStructure: safeJsonParse(feeStructure, vendor.feeStructure),
                                                        certifications: certifications || "",
                              yearsOfExperience: Number(yearsOfExperience) || 0,
                              teamSize: teamSize || "",
-                             servicesOffered: typeof servicesOffered === 'string' ? JSON.parse(servicesOffered) : servicesOffered,
-                             photographyStyle: typeof photographyStyle === 'string' ? JSON.parse(photographyStyle) : photographyStyle,
-                             equipment: typeof equipment === 'string' ? JSON.parse(equipment) : equipment,
-                             coverageOptions: typeof coverageOptions === 'string' ? JSON.parse(coverageOptions) : coverageOptions,
-                             deliverables: typeof deliverables === 'string' ? JSON.parse(deliverables) : deliverables,
+                             servicesOffered: safeJsonParse(servicesOffered, vendor.servicesOffered),
+                             photographyStyle: safeJsonParse(photographyStyle, vendor.photographyStyle),
+                             equipment: safeJsonParse(equipment, vendor.equipment),
+                             coverageOptions: safeJsonParse(coverageOptions, vendor.coverageOptions),
+                             deliverables: safeJsonParse(deliverables, vendor.deliverables),
                              turnaroundTime: turnaroundTime || "",
                              secondPhotographer: secondPhotographer || "Not available",
-                             pricingPackages: typeof pricingPackages === 'string' ? JSON.parse(pricingPackages) : pricingPackages,
+                             pricingPackages: safeJsonParse(pricingPackages, vendor.pricingPackages),
                              // Decoration Specific Fields
-                             decorationTypes: typeof decorationTypes === 'string' ? JSON.parse(decorationTypes) : decorationTypes,
-                             eventsCovered: typeof eventsCovered === 'string' ? JSON.parse(eventsCovered) : eventsCovered,
+                             decorationTypes: safeJsonParse(decorationTypes, vendor.decorationTypes),
+                             eventsCovered: safeJsonParse(eventsCovered, vendor.eventsCovered),
                              experienceYears: Number(experienceYears) || 0
                     };
 

@@ -197,6 +197,22 @@ export function hasRealVendorPhoto(
          });
 }
 
+/**
+ * Builds a valid WhatsApp click-to-chat URL for an Indian phone number.
+ * Strips non-digits, drops leading "91" only for 12-digit numbers (or leading "0"
+ * for 11-digit numbers), then prepends India country code "91".
+ */
+export function toWhatsAppUrl(phone: string, text?: string): string {
+         let digits = (phone || '').replace(/\D/g, '');
+         if (digits.length === 12 && digits.startsWith('91')) {
+                  digits = digits.slice(2);
+         } else if (digits.length === 11 && digits.startsWith('0')) {
+                  digits = digits.slice(1);
+         }
+         const base = `https://wa.me/91${digits}`;
+         return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+}
+
 export const BHOJPUR_BLOCKS = [
          'Ara',
          'Sandesh',

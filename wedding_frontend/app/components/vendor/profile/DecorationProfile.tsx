@@ -6,6 +6,7 @@ import LightboxGallery from '../../LightboxGallery';
 import { Vendor } from '../../VendorCard';
 import SharePopup from '../../vendor-profile/SharePopup';
 import DecorationLeadModal from './DecorationLeadModal';
+import { toWhatsAppUrl, formatLocation } from '@/lib/constants';
 
 interface DecorationProfileViewProps {
     vendor: Vendor & {
@@ -32,9 +33,10 @@ export default function DecorationProfile({ vendor }: DecorationProfileViewProps
         setIsModalOpen(true);
     };
 
-    const whatsappNumber = vendor.phone.startsWith('91') ? vendor.phone : `91${vendor.phone}`;
-    const whatsappMessage = encodeURIComponent(`Hi ${vendor.businessName}, I saw your decoration portfolio on UtsavMate and would like to discuss my event!`);
-    const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+    const whatsappLink = toWhatsAppUrl(
+        vendor.phone,
+        `Hi ${vendor.businessName}, I saw your decoration portfolio on UtsavMate and would like to discuss my event!`
+    );
 
     return (
         <div className="min-h-screen bg-slate-50 pb-24">
@@ -61,10 +63,8 @@ export default function DecorationProfile({ vendor }: DecorationProfileViewProps
                                 </h1>
                                 <div className="flex flex-col sm:flex-row sm:items-center text-slate-600 text-[15px] font-medium gap-3 sm:gap-6">
                                     <span className="flex items-center">
-                                        <MapPin size={18} className="mr-2 text-pink-600" />
-                                        {vendor.location?.village ? `${vendor.location.village}, ` : ''}
-                                        {vendor.location?.block ? `${vendor.location.block}, ` : ''}
-                                        {vendor.location?.district || 'Ara, Bihar'}
+                                        <MapPin size={18} className="mr-2 text-pink-600 shrink-0" />
+                                        {formatLocation(vendor.location?.village, vendor.location?.block, vendor.location?.district)}
                                     </span>
                                     {vendor.experienceYears ? (
                                         <span className="flex items-center text-pink-700 font-bold bg-pink-50 px-2.5 py-1 rounded-lg">

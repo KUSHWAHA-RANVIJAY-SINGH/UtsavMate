@@ -3,7 +3,8 @@ const router = express.Router();
 const multer = require('multer');
 const { protect } = require('../middleware/authMiddleware');
 const { createRateLimiter } = require('../middleware/rateLimit');
-const { uploadImageBuffer, deleteImageFromCloudinary } = require('../utils/cloudinary');
+const { uploadImageBuffer, deleteImageFromCloudinary, extractPublicIdFromUrl } = require('../utils/cloudinary');
+const Vendor = require('../models/Vendor');
 
 const uploadLimiter = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 30 });
 
@@ -45,16 +46,44 @@ router.post('/', protect, uploadLimiter, upload.single('file'), async (req, res)
          }
 });
 
-// Delete image endpoint (authenticated vendors/admins)
+// Delete image endpoint (authenticated admins or owning vendor)
 router.delete('/', protect, async (req, res) => {
          try {
                   const { publicId, url } = req.body || {};
                   const target = publicId || url;
-                  if (!target) {
+                  if (!target || typeof target !== 'string') {
                            return res.status(400).json({ error: 'publicId or url is required' });
                   }
 
-                  const result = await deleteImageFromCloudinary(target);
+                  const targetPublicId = target.startsWith('http')
+                           ? extractPublicIdFromUrl(target)
+                           : target;
+
+                  if (!targetPublicId) {
+                           return res.status(400).json({ error: 'Invalid Cloudinary asset identifier' });
+                  }
+
+                  if (req.user.role !== 'admin') {
+                           const vendor = await Vendor.findById(req.user._id)
+                                    .select('portfolioImages portfolioImageAssets')
+                                    .lean();
+                           if (!vendor) {
+                                    return res.status(403).json({ error: 'Forbidden: Vendor account not found' });
+                           }
+
+                           const ownedByAsset = (vendor.portfolioImageAssets || []).some(
+                                    (asset) => asset.publicId === targetPublicId || asset.url === target
+                           );
+                           const ownedByUrl = (vendor.portfolioImages || []).some(
+                                    (imgUrl) => imgUrl === target || extractPublicIdFromUrl(imgUrl) === targetPublicId
+                           );
+
+                           if (!ownedByAsset && !ownedByUrl) {
+                                    return res.status(403).json({ error: 'Forbidden: You can only delete your own images' });
+                           }
+                  }
+
+                  const result = await deleteImageFromCloudinary(targetPublicId);
                   res.json({ message: 'Image deletion processed', result });
          } catch (error) {
                   console.error('Delete Image Error:', error);

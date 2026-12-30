@@ -3,23 +3,13 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Check, MessageCircle, PhoneCall, ShieldCheck, Sparkles, ArrowLeft } from 'lucide-react';
-import { siteConfig } from '@/lib/constants';
+import { BHOJPUR_BLOCKS, CATEGORIES, siteConfig } from '@/lib/constants';
 
 const API_BASE = siteConfig.API_BASE;
 
-const SERVICE_CHIPS = [
-         { name: 'Marriage Hall / Lawn', icon: '🏛️' },
-         { name: 'Catering', icon: '🍽️' },
-         { name: 'Decoration', icon: '🎊' },
-         { name: 'Photography & Video', icon: '📸' },
-         { name: 'Makeup Artist', icon: '💄' },
-         { name: 'Band / DJ / Orchestra', icon: '🎺' },
-         { name: 'Car & Vehicle Rent', icon: '🚗' },
-         { name: 'Wedding Cards & Printing', icon: '💌' },
-         { name: 'Pandit & Ritual Services', icon: '🕉️' },
-];
+const SERVICE_CHIPS = CATEGORIES.map((cat) => ({ name: cat.name, icon: cat.emoji }));
 
-const AREA_OPTIONS = ['Ara', 'Koilwar', 'Jagdishpur', 'Bihta', 'Piro', 'Bihiya', 'Other'];
+const AREA_OPTIONS = [...BHOJPUR_BLOCKS, 'Other'];
 const BUDGET_OPTIONS = ['Under ₹50k', '₹50k–₹2L', '₹2L–₹5L', '₹5L+'];
 
 const HOW_IT_WORKS_STEPS = [

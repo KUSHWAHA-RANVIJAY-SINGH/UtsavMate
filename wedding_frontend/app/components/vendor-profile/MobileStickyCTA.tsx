@@ -3,7 +3,7 @@
 import { Phone, MessageCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import LeadCaptureModal from '../LeadCaptureModal';
-import { siteConfig } from '@/lib/constants';
+import { siteConfig, toWhatsAppUrl } from '@/lib/constants';
 
 interface MobileStickyCTAProps {
          vendorPhone: string;
@@ -34,7 +34,10 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
          const executeAction = (action: 'whatsapp' | 'call') => {
                   if (action === 'whatsapp') {
                            sessionStorage.setItem(`phone_revealed_${vendorId}`, 'true');
-                           const waUrl = `https://wa.me/91${vendorPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${vendorName}, I saw your profile on UtsavMate. Need a free quote for my wedding.`)}`;
+                           const waUrl = toWhatsAppUrl(
+                                    vendorPhone,
+                                    `Hi ${vendorName}, I saw your profile on UtsavMate. Need a free quote for my wedding.`
+                           );
                            window.open(waUrl, '_blank', 'noopener,noreferrer');
                   } else {
                            sessionStorage.setItem(`phone_revealed_${vendorId}`, 'true');
@@ -78,16 +81,7 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
          return (
                   <>
                            {/* Spacer to prevent content from hiding behind the sticky bar on mobile */}
-                           <div className="h-[120px] md:hidden w-full"></div>
-
-                           {/* Floating Round WhatsApp Button for Vendor (triggers lead form) */}
-                           <button
-                                    onClick={(e) => isHighTicket ? window.open(`https://wa.me/91${siteConfig.supportPhone}?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer') : handleActionClick('whatsapp', e)}
-                                    className="fixed bottom-[110px] right-4 sm:right-6 bg-[#25D366] text-white p-3.5 rounded-full shadow-2xl hover:scale-105 transition-transform z-[100] md:hidden flex items-center justify-center animate-bounce-slow"
-                                    aria-label={isHighTicket ? "WhatsApp Booking Desk" : "Chat with Vendor on WhatsApp"}
-                           >
-                                    <MessageCircle size={28} className="fill-white" />
-                           </button>
+                           <div className="h-[100px] md:hidden w-full"></div>
 
                            <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 p-3 pb-5 md:hidden shadow-[0_-10px_20px_rgba(0,0,0,0.05)] safe-area-pb flex flex-col gap-2">
                                     {isHighTicket && (
@@ -101,7 +95,7 @@ export default function MobileStickyCTA({ vendorPhone, vendorId, vendorName, ven
                                              {isHighTicket ? (
                                                       <>
                                                                <button
-                                                                        onClick={() => window.open(`https://wa.me/91${siteConfig.supportPhone}?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer')}
+                                                                        onClick={() => window.open(toWhatsAppUrl(siteConfig.supportPhone, `Hi UtsavMate Expert, I want to book ${vendorName} for my event.`), '_blank', 'noopener,noreferrer')}
                                                                         className="flex-1 min-h-[48px] flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] hover:bg-[#1ebd5c] text-white font-bold text-[14px] shadow-sm transition-colors active:scale-95"
                                                                >
                                                                         <span className="truncate">💬 WhatsApp</span>

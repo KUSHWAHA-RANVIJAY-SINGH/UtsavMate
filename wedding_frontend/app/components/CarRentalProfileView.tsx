@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import LightboxGallery from './LightboxGallery';
 import { Vendor } from './VendorCard';
+import { toWhatsAppUrl } from '@/lib/constants';
 
 interface CarRentalProfileViewProps {
          vendor: Vendor;
@@ -34,9 +35,10 @@ export default function CarRentalProfileView({ vendor }: CarRentalProfileViewPro
          const [activeTab, setActiveTab] = useState('overview');
          const [showFullPhone, setShowFullPhone] = useState(false);
 
-         const whatsappNumber = vendor.phone.startsWith('91') ? vendor.phone : `91${vendor.phone}`;
-         const whatsappMessage = encodeURIComponent(`Hi ${vendor.businessName}, I saw your ${vendor.primaryVehicleName || 'vehicle'} on UtsavMate and would like to check availability for my wedding!`);
-         const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+         const whatsappLink = toWhatsAppUrl(
+                  vendor.phone,
+                  `Hi ${vendor.businessName}, I saw your ${vendor.primaryVehicleName || 'vehicle'} on UtsavMate and would like to check availability for my wedding!`
+         );
 
          const navTabs = [
                   { id: 'overview', label: 'Overview' },

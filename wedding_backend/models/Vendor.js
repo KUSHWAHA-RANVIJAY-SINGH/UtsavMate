@@ -78,6 +78,11 @@ const vendorSchema = new mongoose.Schema(
                            type: Boolean,
                            default: true,
                   },
+                  isDeleted: {
+                           type: Boolean,
+                           default: false,
+                           index: true,
+                  },
                   isPremium: {
                            type: Boolean,
                            default: false,

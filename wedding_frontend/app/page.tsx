@@ -13,7 +13,7 @@ import type { Metadata } from 'next';
 export async function generateMetadata(): Promise<Metadata> {
          const title = 'Best Wedding Planners, Marriage Halls & Vendors in Ara, Bhojpur | UtsavMate';
          const description =
-                  'Find & book verified Marriage Halls, Decorators, Caterers, Photographers & Wedding Planners in Ara and Bhojpur, Bihar. Compare prices and get free WhatsApp quotes on UtsavMate.';
+                  'Find & compare curated Marriage Halls, Decorators, Caterers, Photographers & Wedding Planners in Ara and Bhojpur, Bihar. Check ratings and get free WhatsApp quotes on UtsavMate.';
 
          return {
                   title: { absolute: title },
@@ -120,7 +120,7 @@ export default async function CustomerHomePage() {
                                                       <div className="hidden sm:block w-1 h-1 rounded-full bg-slate-500"></div>
                                                       <div className="flex items-center gap-1.5 text-emerald-400 text-xs sm:text-sm font-semibold tracking-wide">
                                                                <svg fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                                               100% Verified Local Vendors
+                                                               Curated Local Vendors
                                                       </div>
                                              </div>
 
@@ -135,7 +135,7 @@ export default async function CustomerHomePage() {
                                              </h1>
 
                                              <p className="text-sm sm:text-base md:text-lg text-slate-200/90 max-w-2xl mx-auto text-center mb-4 md:mb-5 font-light leading-relaxed">
-                                                      Book verified Marriage Halls, Caterers, Makeup Artists &amp; Bhojpur wedding services at the best prices. Shaadi ki taiyari, ab hui aasaan!
+                                                      Discover Google-rated Marriage Halls, Caterers, Makeup Artists &amp; Bhojpur wedding services with direct WhatsApp booking. Shaadi ki taiyari, ab hui aasaan!
                                              </p>
 
                                              {/* Mobile First CTAs */}
@@ -200,26 +200,26 @@ export default async function CustomerHomePage() {
                            <section className="py-16 md:py-24 bg-white relative">
                                     <div className="max-w-7xl mx-auto px-4">
                                              {/* Real Weddings / Trust Display */}
-                                             <div className="border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-rose-50/50 rounded-3xl p-6 md:p-10 mb-16 md:mb-20 shadow-sm">
+                                             <div className="border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-rose-50/50 rounded-3xl p-6 md:p-10 shadow-sm">
                                                       <div className="flex flex-col md:flex-row items-center justify-between gap-8">
                                                                <div className="flex-1">
                                                                         <div className="flex items-center gap-2 mb-4">
                                                                                  <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                                                                 <span className="text-emerald-700 font-bold uppercase tracking-wider text-sm">Verified Trust System</span>
+                                                                                 <span className="text-emerald-700 font-bold uppercase tracking-wider text-sm">Local Quality Standard</span>
                                                                         </div>
-                                                                        <h3 className="text-2xl md:text-4xl font-bold text-slate-800 mb-4 font-display">100% Genuine Local Vendors</h3>
+                                                                        <h3 className="text-2xl md:text-4xl font-bold text-slate-800 mb-4 font-display">Curated Local Vendors</h3>
                                                                         <p className="text-slate-600 leading-relaxed max-w-lg text-sm md:text-base">
-                                                                                 We personally verify every vendor on UtsavMate. From Aadhar checks to reviewing their past work in Ara and Bhojpur, we ensure your special day is in safe hands.
+                                                                                 Every listing on UtsavMate is local-checked across Ara and Bhojpur using public Google ratings, active phone numbers, and real venue photos. Profiles marked with a blue Verified badge have been directly verified by our team.
                                                                         </p>
                                                                         <div className="mt-6 flex flex-wrap gap-3">
                                                                                  <span className="bg-white border border-slate-200 px-4 py-2 rounded-full text-xs font-semibold text-slate-700 flex items-center gap-2">
-                                                                                          <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Identity Checked
+                                                                                          <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Google-Rated &amp; Local-Checked
                                                                                  </span>
                                                                                  <span className="bg-white border border-slate-200 px-4 py-2 rounded-full text-xs font-semibold text-slate-700 flex items-center gap-2">
-                                                                                          <span className="w-2 h-2 rounded-full bg-blue-500"></span> Quality Assured
+                                                                                          <span className="w-2 h-2 rounded-full bg-blue-500"></span> Direct WhatsApp Booking
                                                                                  </span>
                                                                                  <span className="bg-white border border-slate-200 px-4 py-2 rounded-full text-xs font-semibold text-slate-700 flex items-center gap-2">
-                                                                                          <span className="w-2 h-2 rounded-full bg-amber-500"></span> Honest Pricing
+                                                                                          <span className="w-2 h-2 rounded-full bg-amber-500"></span> Zero Hidden Commission
                                                                                  </span>
                                                                         </div>
                                                                </div>
@@ -233,7 +233,7 @@ export default async function CustomerHomePage() {
                                                                                           className="object-cover"
                                                                                  />
                                                                                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4">
-                                                                                          <p className="text-white font-semibold text-xs sm:text-sm drop-shadow">Real Weddings in Bhojpur</p>
+                                                                                          <p className="text-white font-semibold text-xs sm:text-sm drop-shadow">Local Weddings in Bhojpur</p>
                                                                                  </div>
                                                                         </div>
                                                                         <div className="relative h-48 sm:h-60 md:h-64 rounded-2xl overflow-hidden shadow-md border border-amber-200/70 bg-slate-900 sm:translate-y-4">
@@ -250,45 +250,6 @@ export default async function CustomerHomePage() {
                                                                         </div>
                                                                </div>
                                                       </div>
-                                             </div>
-
-                                             <div className="text-center mb-12 md:mb-16">
-                                                      <div className="flex justify-center mb-4">
-                                                               {[...Array(5)].map((_, i) => (
-                                                                        <svg key={i} className="w-5 h-5 md:w-6 md:h-6 text-amber-500 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                                                               ))}
-                                                      </div>
-                                                      <h2 className="section-title text-3xl md:text-4xl">Love From Our Community</h2>
-                                                      <p className="section-subtitle mt-3">See what families in Ara & Bhojpur are saying about us.</p>
-                                                      <div className="w-20 h-1 bg-gradient-to-r from-amber-300 to-amber-500 mx-auto mt-6 rounded-full"></div>
-                                             </div>
-
-                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                                                      {[
-                                                               { name: "Rahul S.", location: "Nawada, Ara", feedback: "Found the perfect marriage hall and catering within a day. The pricing was completely transparent and saved us so much hassle!" },
-                                                               { name: "Priya P.", location: "Piro, Bhojpur", feedback: "The makeup artist was highly professional and right on time. Being able to compare prices upfront on my phone is a lifesaver." },
-                                                               { name: "Amit K.", location: "Jagdeo Nagar, Ara", feedback: "Booked our complete wedding package through UtsavMate. Trustworthy local vendors and really great support from the team!" }
-                                                      ].map(review => (
-                                                               <div key={review.name} className="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-100 hover:shadow-lg transition-shadow relative">
-                                                                        <div className="absolute top-6 right-6 text-amber-200">
-                                                                                 <svg className="w-10 h-10 md:w-12 md:h-12" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true"><path d="M9.352 4C4.456 7.456 1 13.12 1 19.36c0 5.088 3.072 8.064 6.624 8.064 3.36 0 5.856-2.688 5.856-5.856 0-3.168-2.208-5.472-5.088-5.472-.576 0-1.344.096-1.536.192.48-3.264 3.552-7.104 6.624-9.024L9.352 4zm16.512 0c-4.8 3.456-8.256 9.12-8.256 15.36 0 5.088 3.072 8.064 6.624 8.064 3.264 0 5.856-2.688 5.856-5.856 0-3.168-2.304-5.472-5.184-5.472-.576 0-1.248.096-1.44.192.48-3.264 3.456-7.104 6.528-9.024L25.864 4z" /></svg>
-                                                                        </div>
-                                                                        <div className="flex items-center gap-1 text-amber-500 mb-6 mt-2 relative z-10">
-                                                                                 {"★★★★★"}
-                                                                        </div>
-                                                                        <p className="text-slate-700 italic mb-8 leading-relaxed md:text-lg relative z-10 text-base">&ldquo;{review.feedback}&rdquo;</p>
-                                                                        <div className="flex items-center gap-4 relative z-10 pt-4 border-t border-slate-100">
-                                                                                 <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-xl">{review.name[0]}</div>
-                                                                                 <div>
-                                                                                          <p className="font-bold text-slate-900">{review.name}</p>
-                                                                                          <p className="text-sm text-slate-500 flex items-center gap-1">
-                                                                                                   <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                                                                                                   {review.location}
-                                                                                          </p>
-                                                                                 </div>
-                                                                        </div>
-                                                               </div>
-                                                      ))}
                                              </div>
                                     </div>
                            </section>
@@ -316,8 +277,8 @@ export default async function CustomerHomePage() {
                                                       {[
                                                                {
                                                                         icon: '🤝',
-                                                                        title: 'Local & Trusted',
-                                                                        desc: 'We verify every vendor personally. All partners are based locally in Ara & Bhojpur for reliable service.'
+                                                                        title: 'Local & Curated',
+                                                                        desc: 'Google-rated and locally checked wedding vendors based across Ara & Bhojpur for dependable service.'
                                                                },
                                                                {
                                                                         icon: '💎',

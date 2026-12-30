@@ -17,11 +17,18 @@ const {
 } = require('../controllers/vendorController');
 const { protect, requireAdmin, requireSelfOrAdmin } = require('../middleware/authMiddleware');
 
-// Multer setup for admin updates (memory storage for sharp processing)
+// Multer setup for admin updates (memory storage for Cloudinary upload)
 const storage = multer.memoryStorage();
 const upload = multer({
          storage: storage,
-         limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
+         limits: { fileSize: 15 * 1024 * 1024 }, // 15MB per image
+         fileFilter: (req, file, cb) => {
+                  if (file.mimetype && file.mimetype.startsWith('image/')) {
+                           cb(null, true);
+                  } else {
+                           cb(new Error('Invalid file type, only images are allowed!'), false);
+                  }
+         },
 });
 
 // Public read endpoints

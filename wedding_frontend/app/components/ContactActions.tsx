@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { MessageCircle, Phone } from 'lucide-react';
 import LeadCaptureModal from './LeadCaptureModal';
-import { siteConfig } from '@/lib/constants';
+import { siteConfig, toWhatsAppUrl } from '@/lib/constants';
 
 interface ContactActionsProps {
          vendorId: string;
@@ -44,7 +44,10 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
          const handleWhatsApp = () => {
                   setIsPhoneRevealed(true);
                   sessionStorage.setItem(`phone_revealed_${vendorId}`, 'true');
-                  const waUrl = `https://wa.me/91${vendorPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${vendorName}, I saw your profile on UtsavMate. What are your charges for a wedding on [Date]?`)}`;
+                  const waUrl = toWhatsAppUrl(
+                           vendorPhone,
+                           `Hi ${vendorName}, I saw your profile on UtsavMate. What are your charges for a wedding on [Date]?`
+                  );
                   window.open(waUrl, '_blank', 'noopener,noreferrer');
          };
 
@@ -148,7 +151,7 @@ export default function ContactActions({ vendorId, vendorName, vendorPhone, vend
                                     {isHighTicket ? (
                                              <>
                                                       <button
-                                                               onClick={() => window.open(`https://wa.me/91${siteConfig.supportPhone}?text=${encodeURIComponent(`Hi UtsavMate Expert, I want to book ${vendorName} for my event.`)}`, '_blank', 'noopener,noreferrer')}
+                                                               onClick={() => window.open(toWhatsAppUrl(siteConfig.supportPhone, `Hi UtsavMate Expert, I want to book ${vendorName} for my event.`), '_blank', 'noopener,noreferrer')}
                                                                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[17px] text-white bg-[#25D366] hover:bg-[#1ebd5c] shadow-[#25D366]/30 shadow-lg hover:shadow-[#25D366]/50 transition-all duration-300 active:scale-95"
                                                       >
                                                                💬 WhatsApp Booking Desk

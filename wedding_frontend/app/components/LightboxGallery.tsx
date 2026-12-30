@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
-import { VENDOR_FALLBACK_IMAGE } from './SafeImage';
+import SafeImage from './SafeImage';
 
 interface LightboxGalleryProps {
          images: string[];
@@ -48,16 +48,12 @@ export default function LightboxGallery({ images }: LightboxGalleryProps) {
                                                                onClick={() => openLightbox(isLast ? 0 : idx)}
                                                                className="aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 bg-slate-50 group relative cursor-pointer"
                                                       >
-                                                               {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                               <img
+                                                               <SafeImage
                                                                         src={img}
                                                                         alt={`Portfolio ${idx + 1}`}
-                                                                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                                                                        loading="lazy"
-                                                                        onError={(e) => {
-                                                                                 e.currentTarget.onerror = null;
-                                                                                 e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                                        }}
+                                                                        fill
+                                                                        sizes="(max-width: 768px) 50vw, 33vw"
+                                                                        className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
                                                                />
                                                                <div className={`absolute inset-0 transition-colors duration-300 ${isLast ? 'bg-black/50 group-hover:bg-black/60' : 'bg-black/0 group-hover:bg-black/10'}`}></div>
 
@@ -74,7 +70,7 @@ export default function LightboxGallery({ images }: LightboxGalleryProps) {
 
                            {isOpen && (
                                     <div
-                                             className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
+                                             className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-sm"
                                              onClick={closeLightbox}
                                     >
                                              <button
@@ -91,17 +87,13 @@ export default function LightboxGallery({ images }: LightboxGalleryProps) {
                                                       <ChevronLeft size={36} />
                                              </button>
 
-                                             <div className="relative max-w-5xl w-full h-[80vh] flex items-center justify-center p-4">
-                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                      <img
+                                             <div className="relative max-w-5xl w-full h-[80vh] flex items-center justify-center p-4" onClick={(e) => e.stopPropagation()}>
+                                                      <SafeImage
                                                                src={images[currentIndex]}
-                                                               alt={`Expanded ${currentIndex}`}
-                                                               className="max-w-full max-h-full object-contain shadow-2xl rounded-sm"
-                                                               onClick={(e) => e.stopPropagation()}
-                                                               onError={(e) => {
-                                                                        e.currentTarget.onerror = null;
-                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                               }}
+                                                               alt={`Expanded ${currentIndex + 1}`}
+                                                               fill
+                                                               sizes="100vw"
+                                                               className="object-contain shadow-2xl rounded-sm"
                                                       />
                                              </div>
 

@@ -1,14 +1,17 @@
 import { Shield, BadgeCheck, MapPin, CheckCircle, Star } from 'lucide-react';
 import { Vendor } from '../VendorCard';
+import { formatLocation } from '@/lib/constants';
 
 interface VendorHighlightsProps {
          vendor: Vendor;
 }
 
 export default function VendorHighlights({ vendor }: VendorHighlightsProps) {
-         const locationStr = [vendor.location.village, vendor.location.block, vendor.location.district]
-                  .filter(Boolean)
-                  .join(', ');
+         const locationStr = formatLocation(
+                  vendor.location?.village,
+                  vendor.location?.block,
+                  vendor.location?.district
+         );
 
          return (
                   <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">

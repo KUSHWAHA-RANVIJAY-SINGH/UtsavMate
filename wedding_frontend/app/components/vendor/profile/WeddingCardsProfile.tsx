@@ -6,6 +6,7 @@ import LightboxGallery from '../../LightboxGallery';
 import CustomRequestModal from '../../CustomRequestModal';
 import SharePopup from '../../vendor-profile/SharePopup';
 import { Vendor } from '../../VendorCard';
+import { toWhatsAppUrl, formatLocation } from '@/lib/constants';
 
 interface WeddingCardProfileViewProps {
          vendor: Vendor & {
@@ -45,9 +46,10 @@ export default function WeddingCardsProfile({ vendor }: WeddingCardProfileViewPr
                   window.location.href = `tel:${vendor.phone}`;
          };
 
-         const whatsappNumber = vendor.phone.startsWith('91') ? vendor.phone : `91${vendor.phone}`;
-         const whatsappMessage = encodeURIComponent(`Hi ${vendor.businessName}, I saw your card designs on UtsavMate and would like to get a quote!`);
-         const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+         const whatsappLink = toWhatsAppUrl(
+                  vendor.phone,
+                  `Hi ${vendor.businessName}, I saw your card designs on UtsavMate and would like to get a quote!`
+         );
 
          return (
                   <div className="min-h-screen bg-slate-50 pb-24">
@@ -73,10 +75,8 @@ export default function WeddingCardsProfile({ vendor }: WeddingCardProfileViewPr
                                                                                  {vendor.businessName}
                                                                         </h1>
                                                                         <div className="flex items-center text-slate-600 text-lg font-medium">
-                                                                                 <MapPin size={18} className="mr-2 text-amber-600" />
-                                                                                 {vendor.location?.village ? `${vendor.location.village}, ` : ''}
-                                                                                 {vendor.location?.block ? `${vendor.location.block}, ` : ''}
-                                                                                 {vendor.location?.district || 'Ara, Bihar'}
+                                                                                 <MapPin size={18} className="mr-2 text-amber-600 shrink-0" />
+                                                                                 {formatLocation(vendor.location?.village, vendor.location?.block, vendor.location?.district)}
                                                                         </div>
                                                                </div>
 

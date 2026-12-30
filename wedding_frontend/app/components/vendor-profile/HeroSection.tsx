@@ -3,6 +3,7 @@ import SafeImage from '../SafeImage';
 import { Vendor } from '../VendorCard';
 import WishlistButton from '../WishlistButton';
 import ShareProfileButton from './ShareProfileButton';
+import { formatLocation } from '@/lib/constants';
 
 interface HeroSectionProps {
          vendor: Vendor;
@@ -11,9 +12,11 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ vendor, emoji, gradient }: HeroSectionProps) {
-         const locationStr = [vendor.location.village, vendor.location.block, vendor.location.district]
-                  .filter(Boolean)
-                  .join(', ');
+         const locationStr = formatLocation(
+                  vendor.location?.village,
+                  vendor.location?.block,
+                  vendor.location?.district
+         );
 
          return (
                   <div className="relative w-full bg-slate-900 md:rounded-3xl overflow-hidden shadow-sm">
@@ -66,7 +69,7 @@ export default function HeroSection({ vendor, emoji, gradient }: HeroSectionProp
                                     <div className="absolute top-5 right-5 flex items-center gap-3">
                                              <ShareProfileButton
                                                       vendorName={vendor.businessName}
-                                                      vendorDistrict={vendor.location.district}
+                                                      vendorDistrict={vendor.location?.district || 'Bhojpur'}
                                                       vendorPrice={vendor.pricingStartingAt}
                                                       slug={vendor.slug}
                                                       vendorId={vendor._id}

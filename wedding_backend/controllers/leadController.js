@@ -1,12 +1,49 @@
 // controllers/leadController.js – Lead CRUD and status management
+const mongoose = require('mongoose');
 const Lead = require('../models/Lead');
+const Vendor = require('../models/Vendor');
 
 // @desc  Create a new lead (quote request from customer)
 // @route POST /api/leads
 const createLead = async (req, res) => {
          try {
-                  const lead = await Lead.create(req.body);
-                  await lead.populate('vendorId', 'businessName ownerName phone');
+                  const {
+                           customerName,
+                           customerPhone,
+                           customerEmail,
+                           eventDate,
+                           eventLocation,
+                           ritualNeeded,
+                           message,
+                           vendorId,
+                  } = req.body || {};
+
+                  if (!mongoose.Types.ObjectId.isValid(vendorId)) {
+                           return res.status(400).json({ message: 'Invalid vendorId' });
+                  }
+
+                  const vendorExists = await Vendor.exists({
+                           _id: vendorId,
+                           isDeleted: { $ne: true },
+                           isActive: { $ne: false },
+                  });
+                  if (!vendorExists) {
+                           return res.status(404).json({ message: 'Vendor not found' });
+                  }
+
+                  const lead = await Lead.create({
+                           customerName,
+                           customerPhone,
+                           customerEmail,
+                           eventDate,
+                           eventLocation,
+                           ritualNeeded,
+                           message,
+                           vendorId,
+                           status: 'Pending',
+                  });
+
+                  await lead.populate('vendorId', 'businessName ownerName serviceCategory');
                   res.status(201).json(lead);
          } catch (error) {
                   res.status(400).json({ message: 'Failed to create lead', error: error.message });

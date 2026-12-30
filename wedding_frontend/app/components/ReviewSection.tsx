@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCustomerAuth } from '../context/AuthContext';
 import { Star, Loader2, User as UserIcon } from 'lucide-react';
+import { siteConfig } from '@/lib/constants';
 
 interface Review {
          _id: string;
@@ -12,7 +13,7 @@ interface Review {
          createdAt: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://functionwale.onrender.com';
+const API_BASE = siteConfig.API_BASE;
 
 export default function ReviewSection({ vendorId, vendorName }: { vendorId: string; vendorName: string }) {
          const { user, loginWithGoogle } = useCustomerAuth();

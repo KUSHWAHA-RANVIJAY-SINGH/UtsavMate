@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import { sanitizeHtml } from '@/lib/sanitize';
-import { VENDOR_FALLBACK_IMAGE } from './SafeImage';
+import { siteConfig, toWhatsAppUrl, formatLocation } from '@/lib/constants';
+import SafeImage from './SafeImage';
+import { VendorFallbackCard } from './VendorFallbackCard';
 import {
          MapPin,
          CheckCircle2,
@@ -95,30 +97,27 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
 
          const handleBookingSubmit = (e: React.FormEvent) => {
                   e.preventDefault();
-                  const text = `Hi UtsavMate! I have a booking request: %0A*Vehicle:* ${vendor.businessName} %0A*Name:* ${bookingData.name} %0A*Date:* ${bookingData.date} %0A*Location:* ${bookingData.location} %0A*Phone:* ${bookingData.phone}`;
-                  window.open(`https://wa.me/9135173003?text=${text}`, '_blank');
+                  const text = `Hi UtsavMate! I have a booking request:\n*Vehicle:* ${vendor.businessName}\n*Name:* ${bookingData.name}\n*Date:* ${bookingData.date}\n*Location:* ${bookingData.location}\n*Phone:* ${bookingData.phone}`;
+                  window.open(toWhatsAppUrl(siteConfig.supportPhone, text), '_blank', 'noopener,noreferrer');
                   setIsBookingModalOpen(false);
                   setBookingData({ name: '', phone: '', date: '', location: '' });
          };
 
-
-         const whatsappNumber = "9135173003";
-         const whatsappMessage = encodeURIComponent(`Hi UtsavMate, I want to book ${vendor.businessName} (Car Rental). Please share availability.`);
-         const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+         const whatsappLink = toWhatsAppUrl(
+                  siteConfig.supportPhone,
+                  `Hi UtsavMate, I want to book ${vendor.businessName} (Car Rental). Please share availability.`
+         );
 
          const hasAc = vendor.vehicleDetails?.isAc?.toLowerCase().includes('non') ? false : true;
          const isSelfDrive = vendor.vehicleDetails?.driverIncluded?.toLowerCase() === 'no';
 
-         // Fallback images if vendor has none or too few
-         const images = vendor.portfolioImages?.length > 0 ? vendor.portfolioImages : [
-                  'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=2070&auto=format&fit=crop',
-                  'https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=2070&auto=format&fit=crop',
-                  'https://images.unsplash.com/photo-1550355291-bbee04a92027?q=80&w=2036&auto=format&fit=crop',
-                  'https://images.unsplash.com/photo-1583121274602-3e2820c69888?q=80&w=2070&auto=format&fit=crop',
-                  'https://images.unsplash.com/photo-1503376713745-ea48a25c1384?q=80&w=2073&auto=format&fit=crop'
-         ];
+         // Real vendor photos only (exclude dead legacy S3 URLs; never show fake stock cars)
+         const images = (vendor.portfolioImages || []).filter(
+                  (url) => typeof url === 'string' && url.trim().length > 0 && !/amazonaws\.com/i.test(url)
+         );
 
          const handleOpenGallery = (index: number = 0) => {
+                  if (images.length === 0) return;
                   setActiveImageIndex(index);
                   setShowGalleryModal(true);
          };
@@ -145,14 +144,14 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                       <div className="flex items-center gap-1 text-slate-600">
                                                                <span>•</span>
                                                                <CheckCircle2 size={16} className="text-blue-500" />
-                                                               <span>Superhost</span>
+                                                               <span>Verified</span>
                                                       </div>
                                              )}
                                              <div className="flex items-center gap-1">
                                                       <span>•</span>
-                                                      <MapPin size={16} />
+                                                      <MapPin size={16} className="shrink-0" />
                                                       <span className="underline cursor-pointer hover:text-slate-900">
-                                                               {vendor.location?.district || 'Bhojpur'}, Bihar
+                                                               {formatLocation(vendor.location?.village, vendor.location?.block, vendor.location?.district)}
                                                       </span>
                                              </div>
                                     </div>
@@ -160,123 +159,79 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
 
                            {/* Hero Image Gallery (Airbnb Style) */}
                            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
-
-                                    {/* Desktop Grid (Hidden on Mobile) */}
-                                    <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-2 h-[50vh] min-h-[400px] max-h-[600px] rounded-2xl overflow-hidden relative group">
-
-                                             {/* Main Large Image */}
-                                             <div
-                                                      className="col-span-2 row-span-2 relative cursor-pointer group/img overflow-hidden"
-                                                      onClick={() => handleOpenGallery(0)}
-                                             >
-                                                      <img
-                                                               src={images[0]}
-                                                               alt="Main view"
-                                                               className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
-                                                               onError={(e) => {
-                                                                        e.currentTarget.onerror = null;
-                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                               }}
-                                                      />
-                                                      <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
+                                    {images.length === 0 ? (
+                                             <div className="h-[320px] md:h-[420px] rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm">
+                                                      <VendorFallbackCard category={vendor.serviceCategory} />
                                              </div>
+                                    ) : (
+                                             <>
+                                                      {/* Desktop Grid (Hidden on Mobile) */}
+                                                      <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-2 h-[50vh] min-h-[400px] max-h-[600px] rounded-2xl overflow-hidden relative group">
 
-                                             {/* Top Right 1 */}
-                                             <div
-                                                      className="col-span-1 row-span-1 relative cursor-pointer group/img overflow-hidden"
-                                                      onClick={() => handleOpenGallery(1)}
-                                             >
-                                                      <img
-                                                               src={images[1] || images[0]}
-                                                               alt="Gallery 1"
-                                                               className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
-                                                               onError={(e) => {
-                                                                        e.currentTarget.onerror = null;
-                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                               }}
-                                                      />
-                                                      <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
-                                             </div>
-
-                                             {/* Top Right 2 */}
-                                             <div
-                                                      className="col-span-1 row-span-1 relative cursor-pointer group/img overflow-hidden"
-                                                      onClick={() => handleOpenGallery(2)}
-                                             >
-                                                      <img
-                                                               src={images[2] || images[0]}
-                                                               alt="Gallery 2"
-                                                               className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
-                                                               onError={(e) => {
-                                                                        e.currentTarget.onerror = null;
-                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                               }}
-                                                      />
-                                                      <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
-                                             </div>
-
-                                             {/* Bottom Right 1 */}
-                                             <div
-                                                      className="col-span-1 row-span-1 relative cursor-pointer group/img overflow-hidden"
-                                                      onClick={() => handleOpenGallery(3)}
-                                             >
-                                                      <img
-                                                               src={images[3] || images[0]}
-                                                               alt="Gallery 3"
-                                                               className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
-                                                               onError={(e) => {
-                                                                        e.currentTarget.onerror = null;
-                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                               }}
-                                                      />
-                                                      <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
-                                             </div>
-
-                                             {/* Bottom Right 2 */}
-                                             <div
-                                                      className="col-span-1 row-span-1 relative cursor-pointer group/img overflow-hidden"
-                                                      onClick={() => handleOpenGallery(4)}
-                                             >
-                                                      <img
-                                                               src={images[4] || images[0]}
-                                                               alt="Gallery 4"
-                                                               className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
-                                                               onError={(e) => {
-                                                                        e.currentTarget.onerror = null;
-                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                               }}
-                                                      />
-                                                      <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
-                                             </div>
-
-                                             <button
-                                                      onClick={() => handleOpenGallery(0)}
-                                                      className="absolute bottom-6 right-6 bg-white border border-slate-900 text-slate-900 flex items-center gap-2 px-4 py-1.5 rounded-lg font-medium text-sm hover:bg-slate-50 transition-colors shadow-sm"
-                                             >
-                                                      <ImageIcon size={16} />
-                                                      Show all photos
-                                             </button>
-                                    </div>
-
-                                    {/* Mobile Slider (Hidden on Desktop) */}
-                                    <div className="md:hidden -mx-4 relative h-64 sm:h-80 flex overflow-x-auto snap-x snap-mandatory scrollbar-hide">
-                                             {images.map((img, i) => (
-                                                      <div key={i} className="min-w-full h-full snap-center relative">
-                                                               <img
-                                                                        src={img}
-                                                                        alt={`Slide ${i}`}
-                                                                        className="w-full h-full object-cover"
-                                                                        onError={(e) => {
-                                                                                 e.currentTarget.onerror = null;
-                                                                                 e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                                        }}
-                                                               />
-                                                               <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">
-                                                                        {i + 1} / {images.length}
+                                                               {/* Main Large Image */}
+                                                               <div
+                                                                        className="col-span-2 row-span-2 relative cursor-pointer group/img overflow-hidden bg-slate-900"
+                                                                        onClick={() => handleOpenGallery(0)}
+                                                               >
+                                                                        <SafeImage
+                                                                                 src={images[0]}
+                                                                                 alt={`${vendor.businessName} main view`}
+                                                                                 fill
+                                                                                 priority
+                                                                                 sizes="(max-width: 1024px) 100vw, 50vw"
+                                                                                 className="object-cover group-hover/img:scale-105 transition-transform duration-500"
+                                                                        />
+                                                                        <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
                                                                </div>
+
+                                                               {[1, 2, 3, 4].map((slot) => {
+                                                                        const slotImg = images[slot] || images[0];
+                                                                        return (
+                                                                                 <div
+                                                                                          key={slot}
+                                                                                          className="col-span-1 row-span-1 relative cursor-pointer group/img overflow-hidden bg-slate-900"
+                                                                                          onClick={() => handleOpenGallery(images[slot] ? slot : 0)}
+                                                                                 >
+                                                                                          <SafeImage
+                                                                                                   src={slotImg}
+                                                                                                   alt={`${vendor.businessName} gallery ${slot}`}
+                                                                                                   fill
+                                                                                                   sizes="25vw"
+                                                                                                   className="object-cover group-hover/img:scale-105 transition-transform duration-500"
+                                                                                          />
+                                                                                          <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
+                                                                                 </div>
+                                                                        );
+                                                               })}
+
+                                                               <button
+                                                                        onClick={() => handleOpenGallery(0)}
+                                                                        className="absolute bottom-6 right-6 bg-white border border-slate-900 text-slate-900 flex items-center gap-2 px-4 py-1.5 rounded-lg font-medium text-sm hover:bg-slate-50 transition-colors shadow-sm"
+                                                               >
+                                                                        <ImageIcon size={16} />
+                                                                        Show all photos
+                                                               </button>
                                                       </div>
-                                             ))}
-                                    </div>
+
+                                                      {/* Mobile Slider (Hidden on Desktop) */}
+                                                      <div className="md:hidden -mx-4 relative h-64 sm:h-80 flex overflow-x-auto snap-x snap-mandatory scrollbar-hide">
+                                                               {images.map((img, i) => (
+                                                                        <div key={i} className="min-w-full h-full snap-center relative bg-slate-900">
+                                                                                 <SafeImage
+                                                                                          src={img}
+                                                                                          alt={`${vendor.businessName} slide ${i + 1}`}
+                                                                                          fill
+                                                                                          sizes="100vw"
+                                                                                          className="object-cover"
+                                                                                 />
+                                                                                 <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">
+                                                                                          {i + 1} / {images.length}
+                                                                                 </div>
+                                                                        </div>
+                                                               ))}
+                                                      </div>
+                                             </>
+                                    )}
                            </div>
 
                            {/* Main Two-Column Layout */}
@@ -459,15 +414,15 @@ export default function CarVendorProfile({ vendor }: CarVendorProfileProps) {
                                                                <ChevronLeft size={24} />
                                                       </button>
 
-                                                      <img
-                                                               src={images[activeImageIndex]}
-                                                               alt={`Gallery ${activeImageIndex}`}
-                                                               className="max-h-full max-w-full object-contain"
-                                                               onError={(e) => {
-                                                                        e.currentTarget.onerror = null;
-                                                                        e.currentTarget.src = VENDOR_FALLBACK_IMAGE;
-                                                               }}
-                                                      />
+                                                      <div className="relative w-full max-w-5xl h-[80vh]">
+                                                               <SafeImage
+                                                                        src={images[activeImageIndex]}
+                                                                        alt={`${vendor.businessName} photo ${activeImageIndex + 1}`}
+                                                                        fill
+                                                                        sizes="100vw"
+                                                                        className="object-contain"
+                                                               />
+                                                      </div>
 
                                                       <button
                                                                onClick={() => setActiveImageIndex((curr) => curr < images.length - 1 ? curr + 1 : 0)}

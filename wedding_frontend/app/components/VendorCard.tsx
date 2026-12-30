@@ -22,6 +22,7 @@ export interface Vendor {
          description?: string;
          isPremium: boolean;
          isVerified: boolean;
+         isClaimed?: boolean;
          rating: number;
          reviewCount: number;
          reviews?: {

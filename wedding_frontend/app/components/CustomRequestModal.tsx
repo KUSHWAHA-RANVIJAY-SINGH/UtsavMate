@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Calendar, Phone, User, Loader2, FileText, CheckCircle2, MessageSquare } from 'lucide-react';
-import { siteConfig } from '@/lib/constants';
+import { siteConfig, toWhatsAppUrl } from '@/lib/constants';
 
 interface CustomRequestModalProps {
          isOpen: boolean;
@@ -12,7 +12,7 @@ interface CustomRequestModalProps {
          vendorName: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://functionwale.onrender.com';
+const API_BASE = siteConfig.API_BASE;
 
 const DESIGN_PREFERENCES = [
          'Traditional', 'Modern', 'Minimalist', 'Floral', 'Custom'
@@ -78,9 +78,10 @@ export default function CustomRequestModal({ isOpen, onClose, vendorId, vendorNa
          const renderSuccessState = () => {
                   if (!successData) return null;
 
-                  const whatsappMessage = encodeURIComponent(`Hi ${successData.businessName}, I just requested a custom wedding card design on UtsavMate for my event on ${formData.eventDate}. My name is ${formData.customerName}. Please share design ideas and quote.`);
-                  const whatsappNumber = successData.phone.startsWith('91') ? successData.phone : `91${successData.phone}`;
-                  const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+                  const whatsappLink = toWhatsAppUrl(
+                           successData.phone,
+                           `Hi ${successData.businessName}, I just requested a custom wedding card design on UtsavMate for my event on ${formData.eventDate}. My name is ${formData.customerName}. Please share design ideas and quote.`
+                  );
 
                   return (
                            <div className="text-center p-6 space-y-6">

@@ -22,7 +22,7 @@ import PanditProfile from '../../components/vendor/profile/PanditProfile';
 import PhotographyProfile from '../../components/vendor/profile/PhotographyProfile';
 import DecorationProfile from '../../components/vendor/profile/DecorationProfile';
 import CarVendorProfile from '../../components/CarVendorProfile';
-import { getCategoryEmoji, getCategoryGradient, siteConfig, formatLocation, hasRealVendorPhoto } from '@/lib/constants';
+import { getCategoryEmoji, getCategoryGradient, siteConfig, formatLocation, hasRealVendorPhoto, toWhatsAppUrl } from '@/lib/constants';
 import { sanitizeHtml } from '@/lib/sanitize';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? siteConfig.API_BASE;
@@ -60,7 +60,7 @@ function getVendorSeoDetails(vendor: Vendor) {
          const hasRating = (vendor.rating || 0) > 0 && (vendor.reviewCount || 0) > 0;
          const description = hasRating
                   ? `Rated ${vendor.rating.toFixed(1)}★ (${vendor.reviewCount} reviews). Book ${vendor.businessName} for ${vendor.serviceCategory} in ${locationPhrase}, Bihar. Get free quotes on UtsavMate.`
-                  : `Book ${vendor.businessName} for ${vendor.serviceCategory} in ${locationPhrase}, Bihar. Verified wedding services & direct booking on UtsavMate.`;
+                  : `Book ${vendor.businessName} for ${vendor.serviceCategory} in ${locationPhrase}, Bihar. Direct WhatsApp booking & local quotes on UtsavMate.`;
 
          return { cleanArea, locationPhrase, coverImage, title, description, hasRating };
 }
@@ -298,6 +298,20 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                </div>
                                                       </section>
 
+                                                      {vendor.isClaimed === false && (
+                                                               <div className="rounded-2xl border border-amber-200/70 bg-amber-50/50 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm text-slate-600">
+                                                                        <span>Own this business? Update photos, pricing &amp; unlock a Verified badge.</span>
+                                                                        <a
+                                                                                 href={toWhatsAppUrl(siteConfig.supportPhone, `Hi, I want to claim my UtsavMate listing: ${vendor.businessName}`)}
+                                                                                 target="_blank"
+                                                                                 rel="noopener noreferrer"
+                                                                                 className="font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-2 whitespace-nowrap"
+                                                                        >
+                                                                                 Claim &amp; verify your profile &rarr;
+                                                                        </a>
+                                                               </div>
+                                                      )}
+
                                              </div>
 
                                              {/* Right Sidebar Column */}
@@ -314,7 +328,7 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                         <div className="mt-4 pt-4 border-t border-slate-100">
                                                                                  <ShareProfileButton
                                                                                           vendorName={vendor.businessName}
-                                                                                          vendorDistrict={vendor.location.district}
+                                                                                          vendorDistrict={vendor.location?.district || 'Bhojpur'}
                                                                                           vendorPrice={vendor.pricingStartingAt}
                                                                                           slug={vendor.slug}
                                                                                           vendorId={vendor._id}
@@ -329,9 +343,9 @@ export default async function VendorDetailsPage({ params }: { params: Promise<{ 
                                                                         </div>
                                                                ) : (
                                                                         <div className="bg-slate-800 rounded-2xl p-6 text-white text-center shadow-md border border-slate-700">
-                                                                                 <h4 className="font-bold text-amber-400 mb-2">Book via UtsavMate</h4>
+                                                                                 <h4 className="font-bold text-amber-400 mb-2">Direct WhatsApp Booking</h4>
                                                                                  <p className="text-sm text-slate-300 leading-relaxed">
-                                                                                          Trusted by thousands of families for their special occasions. Secure & verify.
+                                                                                          Connect directly with local wedding providers in Ara &amp; Bhojpur. Free quotes, zero hidden commission.
                                                                                  </p>
                                                                         </div>
                                                                )}

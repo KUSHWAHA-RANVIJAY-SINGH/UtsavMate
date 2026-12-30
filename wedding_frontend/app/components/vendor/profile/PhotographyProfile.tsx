@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { toWhatsAppUrl } from '@/lib/constants';
 import {
          MapPin,
          CheckCircle2,
@@ -67,9 +68,10 @@ export default function PhotographyProfile({ vendor }: PhotographyProfileProps) 
                   // Optional: track as lead or interaction
          };
 
-         const whatsappNumber = vendor.phone.startsWith('91') ? vendor.phone : `91${vendor.phone}`;
-         const whatsappMessage = encodeURIComponent(`Hello ${vendor.businessName}, I saw your photography portfolio on UtsavMate and would like to discuss my event!`);
-         const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+         const whatsappLink = toWhatsAppUrl(
+                  vendor.phone,
+                  `Hello ${vendor.businessName}, I saw your photography portfolio on UtsavMate and would like to discuss my event!`
+         );
 
          const FeatureBadge = ({ icon: Icon, label, sublabel }: { icon: LucideIcon, label: string, sublabel?: string }) => (
                   <div className="flex items-center gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
